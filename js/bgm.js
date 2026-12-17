@@ -93,6 +93,8 @@
   }
   function loadFile(name) {
     if (loading[name]) return; loading[name] = true;
+    // 파일을 더블클릭해 연 경우(file://)에는 브라우저가 음원을 읽지 못하므로 8비트 곡으로 대신
+    if (location.protocol === 'file:') { failed[name] = true; return start(); }
     fetch(FILES[name]).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)))
       .then((b) => { bufs[name] = b; if (want === name) start(); })
