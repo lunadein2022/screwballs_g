@@ -1,0 +1,146 @@
+// 게임 데이터: 캐릭터, 대사, 스테이지.
+// 모든 인물·방송사·프로그램은 가상입니다. 실존 인물과 연결되는 이름·외모·실제 발언은 쓰지 않습니다.
+(function () {
+  const D = (G.data = {});
+
+  D.cast = {
+    maru:  { id: 'maru',  name: '마루', role: '맏언니 · 리더', hair: '#2b1d14', hairStyle: 'short', top: '#e85d75', bottom: '#3a3a5a', phase: 0,
+             quote: '다 좋은데… 동전이 나 싫어하면 어떡해?', desc: '무심한 척, 제일 먼저 챙기는 사람.' },
+    bomi:  { id: 'bomi',  name: '봄이', role: '분위기 메이커', hair: '#8a3b22', hairStyle: 'bob', top: '#ffb13b', bottom: '#4a5a8a', phase: 1,
+             quote: '저 이런 거 진짜 잘해요. 아마도요!', desc: '웃음 버튼이 고장 난 언니.' },
+    dochi: { id: 'dochi', name: '도치', role: '투덜 개그맨', hair: '#151515', hairStyle: 'short', glasses: true, top: '#5aa469', bottom: '#2e2e3a', phase: 2,
+             quote: '동전으로 정한다고요? 계약서에 그런 말 없었는데.', desc: '투덜대면서 제일 열심히 하는 사람.' },
+    yoon:  { id: 'yoon',  name: '윤', role: '키다리 츤데레', hair: '#3b2a4a', hairStyle: 'swept', tall: 4, top: '#3f6fd8', bottom: '#22223a', phase: 3,
+             quote: '저 키 크다고 다 잘하는 거 아니에요.', desc: '말은 차가운데 리액션이 제일 큰 사람.' },
+    haram: { id: 'haram', name: '하람', role: '막내', hair: '#f0c84a', hairStyle: 'spiky', top: '#ffffff', bottom: '#5a8ad8', phase: 4,
+             quote: '형, 누나들! 막내 하람입니다! 시키면 다 해요!', desc: '의욕이 체력을 앞지르는 막내.' },
+    // 제작진
+    me:    { id: 'me',    name: '나 (신입 PD)', hair: '#4a2e1e', hairStyle: 'ponytail', top: '#7a6ad8', bottom: '#333', headset: true, phase: 5 },
+    cp:    { id: 'cp',    name: '오 CP', hair: '#777', hairStyle: 'short', glasses: true, top: '#6b6b6b', bottom: '#333', phase: 6 },
+  };
+  D.members = ['maru', 'bomi', 'dochi', 'yoon', 'haram'];
+
+  // 대사 스크립트
+  // bg: 배경 / show: 화면에 세울 인물 / who: 말하는 사람(없으면 내레이션) / mood: {id: 표정}
+  // sfx: 효과음 / shake: 화면 흔들림 / banner: 전광판 문구
+  D.scripts = {
+    prologue: [
+      { bg: 'office', show: [], text: '어느 여름, 한빛방송 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
+      { show: ['cp', 'me'], who: 'cp', text: '새 예능 기획안, 이번 주까지야. 신입, 뭐 있어?' },
+      { who: 'me', text: '…동전이요.' },
+      { who: 'cp', mood: { cp: 'shock' }, text: '동전?' },
+      { who: 'me', mood: { cp: 'normal' }, text: '출연자가 뭘 하든, 마지막 결정은 동전이 하는 거예요. 앞면이냐, 뒷면이냐.' },
+      { sfx: 'coin', text: '테이블 위로 굴러간 동전 하나가, 회의실 공기를 바꿨다.' },
+      { who: 'cp', text: '운에 맡기는 예능이라… 웃기기만 하면 되지. 멤버는?' },
+      { who: 'me', mood: { me: 'happy' }, text: '다섯 명이요. 이상하게 안 어울리는데, 같이 있으면 웃긴 사람들.' },
+      { who: 'cp', mood: { cp: 'happy' }, text: '그럼 데려와 봐. 섭외부터 해.' },
+    ],
+    cast_outro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], text: '첫 녹화 날. 스튜디오 조명이 켜졌다.' },
+      { who: 'maru', text: '잘 부탁해요, PD님. 근데 진짜 다 동전으로 정해요?' },
+      { who: 'dochi', text: '동전 던지는 건 제가 할게요. 제가 손맛이 좀 있어서.' },
+      { who: 'yoon', text: '손맛이랑 동전이 무슨 상관인데요.' },
+      { who: 'haram', mood: { haram: 'happy' }, text: '파이팅!!! 아, 아직 시작 안 했어요?' },
+      { who: 'bomi', mood: { bomi: 'happy', haram: 'normal' }, text: '하람아, 그 텐션 첫 회에 다 쓰면 안 돼~' },
+      { text: '그렇게 다섯 명과 동전 하나가 모였다.\n아무도 몰랐다. 이 동전이 몇 번이나 공중에서 돌게 될지.' },
+    ],
+    ep1_intro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '첫 미션은 \'동전 퀴즈\'! 동전에 관한 문제와… 여러분에 관한 문제입니다.' },
+      { who: 'yoon', mood: { yoon: 'shock' }, text: '저희에 관한 거요? 만난 지 하루 됐는데?' },
+      { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, text: '그러니까 재밌는 거지!' },
+      { who: 'me', text: '녹화 전에 동전부터 던집니다. 맞히면 행운, 틀리면… 벌칙이에요.' },
+    ],
+    ep1_outro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '생각보다… 재밌네?' },
+      { who: 'dochi', text: '생각보다라뇨. 제가 있는데.' },
+      { text: '첫 방송이 나갔다. 숫자는 작았지만, 댓글창이 조금씩 시끄러워지기 시작했다.' },
+    ],
+    ep2_intro: [
+      { bg: 'studio', show: ['bomi', 'maru', 'dochi'], who: 'me', text: '오늘은 단체 줄넘기! 봄이 님, 도치 님이 줄을 돌리고 마루 님이 뜁니다.' },
+      { who: 'maru', mood: { maru: 'shock' }, text: '내가 뛰는 거야? 내 무릎이 이 날을 기억할 텐데.' },
+      { who: 'dochi', text: '누나, 줄 박자만 보세요. 발밑에 오기 직전!' },
+      { who: 'bomi', mood: { bomi: 'happy', maru: 'normal' }, text: '안 돼~ 마루 언니 뛰는 거 꼭 봐야 돼!' },
+    ],
+    ep2_outro: [
+      { bg: 'studio', show: ['bomi', 'maru', 'dochi'], who: 'maru', mood: { maru: 'sad' }, text: '…나 내일 출근 못 할 것 같아.' },
+      { who: 'bomi', mood: { bomi: 'happy' }, text: '언니 오늘 레전드였어!' },
+      { text: '그 주, \'마루 줄넘기\' 클립이 처음으로 여기저기 공유되기 시작했다.' },
+    ],
+    ep3_intro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '오늘은 눈치게임! 숫자를 외치며 일어나되, 겹치거나 꼴찌면 벌칙입니다.' },
+      { who: 'yoon', text: '이건 눈치가 아니라 심리전이죠.' },
+      { who: 'dochi', text: '하람아, 형 얼굴 보지 마. 표정 다 읽힌다.' },
+      { who: 'haram', mood: { haram: 'happy' }, text: '저 이번엔 진짜 안 져요! (하람을 조작합니다)' },
+    ],
+    ep3_outro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'haram', mood: { haram: 'happy' }, text: '봤죠?! 봤죠?!' },
+      { who: 'yoon', text: '…운이었어.' },
+      { who: 'maru', mood: { maru: 'happy' }, text: '운도 실력이야. 우리 프로가 원래 그런 프로잖아.' },
+      { text: '회차가 쌓였다. 웃음도, 팬도.\n그리고 매주 같은 시간을 기다려 주는 사람들도.' },
+    ],
+    // 특별 챕터: 폐지 → 연말 시상식 → 눈 오던 밤
+    sp1_a: [
+      { bg: 'office_night', show: [], text: '1년 반이 지난 12월. 다음 개편 편성표가 나왔다.' },
+      { text: '아무리 찾아도, 거기에 \'앞면뒷면\'은 없었다.' },
+      { show: ['cp', 'me'], who: 'cp', mood: { cp: 'sad' }, text: '…미안하다. 위에서 결정이 났어.' },
+      { who: 'me', text: '시청률 때문이에요?' },
+      { who: 'cp', text: '그것만은 아니야. 회사 사정이… 다들 어렵다.' },
+      { show: [], text: '복도에서 다른 PD들과 마주쳤다. 아무도 먼저 말을 꺼내지 못했다.\n눈이 마주치면, 그냥 같이 울었다.' },
+      { bg: 'night', banner: '앞면뒷면을 지켜주세요. 우리는 아직 더 웃고 싶어요.', text: '그 주, 방송국 앞에 트럭 한 대가 섰다.\n전광판엔 팬들이 보낸 문장이 밤새 흘렀다.' },
+      { text: '동전은 아직 공중에 있었다. 다만, 떨어질 곳이 정해져 있을 뿐.' },
+    ],
+    sp1_b: [
+      { bg: 'hall', show: [], text: '그리고 연말. 한빛방송 연예대상.' },
+      { sfx: 'win', text: '"쇼·버라이어티 부문 우수상… 앞면뒷면, 윤!"' },
+      { show: ['yoon'], who: 'yoon', mood: { yoon: 'shock' }, text: '…어. 저요?' },
+      { who: 'yoon', mood: { yoon: 'sad' }, text: '아… 진짜 안 울려고 했는데.' },
+      { who: 'yoon', text: '저 원래 이런 거 안 어울리는 사람인 거, 다들 아시잖아요.' },
+      { who: 'yoon', text: '근데 이 사람들 만난 게… 제 인생에서 제일 운 좋은 동전이었어요.' },
+      { show: ['maru', 'bomi', 'yoon', 'dochi', 'haram'], mood: { maru: 'sad', bomi: 'sad', dochi: 'sad', haram: 'sad', yoon: 'sad' }, who: 'yoon', text: '마루 누나, 봄이 누나, 도치 형, 하람아.\n우리… 진짜, 진짜 잘했어요.' },
+      { text: '객석 어딘가에서 누군가 먼저 울기 시작했다.\n그리고 아무도, 멈추지 못했다.' },
+    ],
+    sp1_snow_intro: [
+      { bg: 'night', show: [], text: '시상식이 끝나고 밖으로 나오자, 눈이 내리고 있었다.' },
+      { text: '건물 앞엔 몇 시간을 기다린 팬들이 서 있었다.\n손이 빨갛게 얼어 있었다.' },
+      { show: ['maru'], who: 'maru', text: '…다들 왜 아직 여기 있어. 춥잖아.' },
+      { who: 'maru', text: '잠깐만. 인사는 하고 가야지.' },
+    ],
+    sp1_c: [
+      { bg: 'night', show: ['maru'], who: 'maru', text: '얼른 들어가. 감기 걸린다.' },
+      { text: '팬들은 쉽게 돌아가지 않았다.\n마루도 쉽게 들어가지 않았다.' },
+      { who: 'maru', mood: { maru: 'happy' }, text: '…우리 또 봐요. 동전, 아직 안 떨어졌거든.' },
+      { show: [], text: '그날 밤, 눈이 아주 많이 왔다.' },
+      { text: '— 다음 이야기: 「보릿고개」\n그리고 새로운 이름, 「덜컹덜컹 원정대」 —' },
+    ],
+  };
+
+  // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
+  D.stages = [
+    { id: 'ep1', no: 1, title: '첫 녹화', sub: '동전 퀴즈', game: 'quiz', intro: 'ep1_intro', outro: 'ep1_outro', stars: [40, 65, 90],
+      quiz: [
+        // 동전 도안 출처: 한국은행 화폐 안내 (README 참고)
+        { q: '100원 동전 앞면에 새겨진 인물은?', a: ['이순신 장군', '세종대왕', '신사임당', '율곡 이이'] },
+        { q: '500원 동전에 그려진 새는?', a: ['학', '까치', '독수리', '비둘기'] },
+        { q: '10원 동전에 그려진 탑은?', a: ['다보탑', '석가탑', '첨성대', '숭례문'] },
+        { q: '50원 동전에 그려진 것은?', a: ['벼 이삭', '무궁화', '소나무', '거북선'] },
+        { q: '섭외 때 "키 크다고 다 잘하는 거 아니에요"라고 한 멤버는?', a: ['윤', '도치', '하람', '마루'] },
+        { q: '"시키면 다 해요!"를 외친 막내의 이름은?', a: ['하람', '봄이', '윤', '도치'] },
+      ] },
+    { id: 'ep2', no: 2, title: '줄넘기 대소동', sub: '타이밍 액션', game: 'jumprope', intro: 'ep2_intro', outro: 'ep2_outro', stars: [30, 60, 90] },
+    { id: 'ep3', no: 3, title: '눈치 한 판', sub: '심리전', game: 'nunchi', intro: 'ep3_intro', outro: 'ep3_outro', stars: [40, 80, 120] },
+  ];
+  // 시즌 1 회차별 '기준 시청률'(%) — 원작 1~70회 시청률 곡선 (docs/reference/season1_ratings.csv 참고)
+  // 실제 게임에서 시즌 1은 70개 스테이지. 플레이 결과(별)에 따라 기준값 위에 보너스가 붙음.
+  D.ratingCurve = [1.7, 1.7, 1.5, 1.2, 2.0, 1.6, 1.8, 1.7, 1.6, 2.1, 1.3, 2.4, 1.1, 1.5, 1.1, 1.5, 3.0, 2.7, 2.3, 1.5,
+    2.0, 1.8, 1.6, 2.4, 1.3, 1.6, 2.2, 1.8, 1.4, 2.1, 1.9, 1.3, 1.8, 1.9, 1.9, 1.4, 1.1, 1.9, 1.3, 1.4,
+    1.4, 1.4, 1.4, 1.7, 1.6, 1.4, 1.9, 1.2, 1.3, 1.2, 1.4, 1.6, 1.7, 1.5, 1.1, 0.8, 1.3, 1.5, 2.1, 1.4,
+    1.2, 1.5, 2.1, 1.6, 1.2, 1.7, 1.6, 1.2, 1.1, 1.6];
+  D.SEASON1_EPISODES = 70;
+
+  D.special = { id: 'sp1', title: '눈 오던 밤', sub: '특별 챕터' };
+
+  D.fanLines = [
+    '기다릴게요, 진짜로!', '감기 조심하세요!', '앞면뒷면 최고예요', '덕분에 1년 반 행복했어요',
+    '꼭 다시 만나요!', '울지 마세요 언니…', '우리 아직 안 끝났어요', '고마워요, 진짜 고마워요',
+  ];
+})();

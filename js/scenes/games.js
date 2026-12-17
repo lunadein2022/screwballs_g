@@ -1,0 +1,238 @@
+// 미니게임 3종: 퀴즈 · 줄넘기 · 눈치게임
+// 실제 게임에서는 이런 '틀'을 10~15종 만들고, 회차마다 데이터(문제·대사·난이도)만 바꿔 끼웁니다.
+(function () {
+  const D = () => G.data;
+
+  // ================= 동전 퀴즈 =================
+  const Q = (G.scenes.quiz = {});
+  const GOOD = ['천재다!', '오~ 이걸 맞혀?', '방송 분량 나왔다!', '박수 주세요!'];
+  const BAD = ['그것도 몰라?!', '아 진짜~', '편집해 주세요…', '동전한테 사과해!'];
+  Q.enter = function (arg) {
+    this.stage = arg.stage; this.mod = arg.mod; this.cd = undefined; this.finished = false;
+    this.t = 0; this.score = 0; this.i = 0;
+    this.qs = G.shuffle(this.stage.quiz).slice(0, 5).map((q) => ({ q: q.q, ans: q.a[0], opts: G.shuffle(q.a) }));
+    this.limit = 10 / this.mod.hard;
+    this.ask();
+  };
+  Q.ask = function () { this.timer = this.limit; this.state = 'ask'; this.picked = null; this.react = null; };
+  Q.answer = function (opt) {
+    const q = this.qs[this.i];
+    this.picked = opt; this.state = 'reveal'; this.rt = 0;
+    const ok = opt === q.ans;
+    if (ok) { this.score += 12 + Math.ceil((this.timer / this.limit) * 8); G.sfx('good'); }
+    else { G.sfx('bad'); G.shake(0.2); }
+    this.react = { id: G.pick(D().members), ok, line: G.pick(ok ? GOOD : BAD) };
+  };
+  Q.frame = function (dt) {
+    this.t += dt;
+    const ctx = G.ctx;
+    G.art.bg(ctx, 'studio', this.t);
+    G.rect(0, 0, 480, 270, 'rgba(10,8,20,0.45)');
+    D().members.forEach((id, k) => {
+      const x = 80 + k * 80;
+      const r = this.react;
+      const mood = r ? (r.ok ? 'happy' : r.id === id ? 'shock' : 'normal') : 'normal';
+      G.art.char(ctx, D().cast[id], x, 266, 2, { t: this.t, mood, armsUp: r && r.ok && r.id === id });
+      if (r && r.id === id) G.bubble(r.line, x, 214);
+    });
+    G.gameHud(this);
+    if (!G.countdown(this, dt)) return;
+    if (this.finished) return;
+
+    const q = this.qs[this.i];
+    G.panel(30, 30, 420, 62);
+    G.text('Q' + (this.i + 1) + '/5', 42, 38, { size: 11, color: '#c0335a', shadow: false, bold: true });
+    G.wrap(q.q, 390, 13).forEach((ln, k) => G.text(ln, 42, 54 + k * 17, { size: 13, color: '#1b1630', shadow: false }));
+    // 시간 막대
+    G.rect(30, 94, 420, 6, '#1b1630');
+    G.rect(31, 95, 418 * Math.max(0, this.timer / this.limit), 4, this.timer < 3 ? '#ff5f7e' : '#ffd95a');
+
+    q.opts.forEach((opt, k) => {
+      const x = 30 + (k % 2) * 215, y = 106 + Math.floor(k / 2) * 40;
+      let color = '#fff8e7';
+      if (this.state === 'reveal') color = opt === q.ans ? '#8fe08a' : opt === this.picked ? '#ff9fb8' : '#cfc6b4';
+      const clicked = G.button(x, y, 205, 34, (k + 1) + '. ' + opt, { key: 'Digit' + (k + 1), color });
+      if (clicked && this.state === 'ask') this.answer(opt);
+    });
+
+    if (this.state === 'ask') {
+      this.timer -= dt;
+      if (this.timer <= 0) { this.timer = 0; this.answer(null); this.react.line = '시간 초과!'; }
+    } else {
+      this.rt += dt;
+      if (this.rt > 1.3) {
+        this.i++;
+        if (this.i >= this.qs.length) { this.i = this.qs.length - 1; G.finishGame(this); }
+        else this.ask();
+      }
+    }
+  };
+
+  // ================= 줄넘기 =================
+  const J = (G.scenes.jumprope = {});
+  const GOAL = 25;
+  J.enter = function (arg) {
+    this.stage = arg.stage; this.mod = arg.mod; this.cd = undefined; this.finished = false;
+    this.t = 0; this.score = 0; this.jumps = 0; this.lives = 3;
+    this.theta = Math.PI; // 위에서 시작
+    this.omega = ((Math.PI * 2) / 1.5) * this.mod.hard;
+    this.jumpT = -1; this.pause = 0; this.mood = 'normal'; this.msg = null; this.msgT = 0;
+  };
+  J.jumpH = function () {
+    if (this.jumpT < 0) return 0;
+    const D_ = 0.5, p = this.jumpT / D_;
+    return 4 * 38 * p * (1 - p);
+  };
+  J.frame = function (dt) {
+    this.t += dt;
+    const ctx = G.ctx;
+    G.art.bg(ctx, 'studio', this.t);
+    G.rect(0, 0, 480, 270, 'rgba(10,8,20,0.45)');
+    const C = D().cast;
+    const hy = 206, lx = 128, rx = 352, feet = 232;
+    const jh = this.jumpH();
+    const c = 150 + 116 * Math.cos(this.theta);
+    const front = Math.sin(this.theta) < 0;
+    const drawRope = () => {
+      ctx.strokeStyle = '#ff5f7e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(lx, hy); ctx.quadraticCurveTo(240, c, rx, hy); ctx.stroke();
+    };
+    if (!front) drawRope();
+    G.art.char(ctx, C.bomi, 112, feet, 3, { t: this.t, mood: 'happy' });
+    G.art.char(ctx, C.dochi, 368, feet, 3, { t: this.t, flip: true, mood: this.lives < 3 ? 'happy' : 'normal' });
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(240, feet, 18 - jh / 5, 4, 0, 0, Math.PI * 2); ctx.fill();
+    G.art.char(ctx, C.maru, 240, feet - jh, 3, { t: this.t, mood: this.mood, armsUp: jh > 4, still: jh > 0 });
+    if (front) drawRope();
+
+    G.gameHud(this);
+    G.text('줄넘기 ' + this.jumps + ' / ' + GOAL, 12, 28, { size: 13, color: '#fff', bold: true });
+    for (let i = 0; i < 3; i++) G.art.heart(440 + i * 10, 30, i < this.lives ? '#ff5f7e' : '#555');
+    G.text('줄이 발밑에 오기 직전에 탭 / 스페이스!', 240, 252, { size: 11, align: 'center', color: '#e8e0ff' });
+    if (this.msg && this.msgT > 0) { this.msgT -= dt; G.bubble(this.msg, 240, 130); }
+    if (!G.countdown(this, dt)) return;
+
+    if ((G.input.tap || G.pressed('Space', 'ArrowUp', 'KeyZ')) && this.jumpT < 0) { this.jumpT = 0; G.sfx('jump'); }
+    if (this.jumpT >= 0) { this.jumpT += dt; if (this.jumpT > 0.5) this.jumpT = -1; }
+
+    if (this.pause > 0) { this.pause -= dt; return; }
+    const prev = this.theta;
+    this.theta += this.omega * dt;
+    const TWO = Math.PI * 2;
+    if (Math.floor(prev / TWO) < Math.floor(this.theta / TWO)) {
+      // 줄이 발밑을 지나는 순간
+      if (this.jumpH() > 8) {
+        this.jumps++; this.score += 4; this.mood = 'happy';
+        this.omega = Math.min(this.omega * 1.035, TWO / 0.62);
+        G.sfx('blip');
+        if (this.jumps % 5 === 0) { this.msg = G.pick(['마루 언니 미쳤다!', '무릎 괜찮아요?!', '이게 되네?!']); this.msgT = 1; }
+      } else {
+        this.lives--; this.mood = 'shock'; this.pause = 0.9;
+        this.theta = Math.ceil(this.theta / TWO) * TWO - Math.PI; // 위로 되돌림
+        G.sfx('bad'); G.shake(0.3);
+        this.msg = G.pick(['걸렸다!!', '아아악!', '다시 다시!']); this.msgT = 1;
+      }
+      if (this.jumps >= GOAL || this.lives <= 0) G.finishGame(this);
+    }
+  };
+
+  // ================= 눈치게임 =================
+  const N = (G.scenes.nunchi = {});
+  const ROUNDS = 4, WINDOW = 0.3;
+  N.enter = function (arg) {
+    this.stage = arg.stage; this.mod = arg.mod; this.cd = undefined; this.finished = false;
+    this.t = 0; this.score = 0; this.round = 0; this.wins = 0;
+    this.newRound();
+  };
+  N.newRound = function () {
+    this.round++;
+    this.rt = 0; this.next = 1; this.state = 'play'; this.endT = 0; this.resultText = '';
+    this.player = { called: false, time: 0, num: 0 };
+    const npcs = ['maru', 'bomi', 'dochi', 'yoon'];
+    let times;
+    do {
+      times = npcs.map(() => G.rand(0.9, 5.2) / this.mod.hard).sort((a, b) => a - b);
+    } while (times.some((v, i) => i > 0 && v - times[i - 1] < 0.4));
+    const order = G.shuffle(npcs);
+    this.npcs = order.map((id, k) => {
+      const callT = times[k];
+      const tw = [callT - 0.4];
+      const fakes = G.randi(0, 2);
+      for (let f = 0; f < fakes; f++) tw.push(G.rand(0.3, Math.max(0.4, callT - 0.8)));
+      return { id, callT, called: false, num: 0, twitches: tw };
+    });
+  };
+  N.endRound = function (win, text) {
+    this.state = 'end'; this.endT = 0; this.resultText = text;
+    if (win) { this.wins++; this.score += 10 + this.player.num * 6; G.sfx('good'); }
+    else { G.sfx('bad'); G.shake(0.3); }
+  };
+  N.frame = function (dt) {
+    this.t += dt;
+    const ctx = G.ctx;
+    G.art.bg(ctx, 'studio', this.t);
+    G.rect(0, 0, 480, 270, 'rgba(10,8,20,0.35)');
+    const seats = ['maru', 'bomi', 'dochi', 'yoon', 'haram'];
+    seats.forEach((id, k) => {
+      const x = 60 + k * 90;
+      let up = 0, mood = 'normal', arms = false, num = 0;
+      if (id === 'haram') {
+        if (this.player.called) { up = 14; arms = true; num = this.player.num; mood = 'happy'; }
+      } else {
+        const n = this.npcs.find((v) => v.id === id);
+        if (n.called) { up = 14; arms = true; num = n.num; mood = 'happy'; }
+        else if (n.twitches.some((tt) => this.rt >= tt && this.rt < tt + 0.15)) up = 4;
+      }
+      if (this.state === 'end' && this.loser && this.loser.includes(id)) mood = 'shock';
+      G.rect(x - 22, 224, 44, 10, '#6e4f33');
+      G.art.char(ctx, D().cast[id], x, 228 - up, 2.5, { t: this.t, mood, armsUp: arms });
+      if (num) G.bubble(num + '!', x, 228 - up - 66, { size: 13, fill: id === 'haram' ? '#fff1c1' : '#fff' });
+      if (id === 'haram') G.text('▲ 나', x, 238, { size: 10, align: 'center', color: '#ffd95a', bold: true });
+    });
+    G.gameHud(this);
+    G.text('ROUND ' + Math.min(this.round, ROUNDS) + ' / ' + ROUNDS, 12, 28, { size: 12, color: '#fff', bold: true });
+    G.text('탭 / 스페이스: 일어나며 숫자 외치기 · 들썩이는 멤버를 조심!', 240, 252, { size: 10, align: 'center', color: '#e8e0ff' });
+    if (!G.countdown(this, dt)) return;
+
+    if (this.state === 'play') {
+      G.text('다음 숫자', 240, 40, { size: 11, align: 'center', color: '#e8e0ff' });
+      G.text(String(this.next), 240, 54, { size: 34, align: 'center', color: '#ffd95a', bold: true });
+      this.rt += dt;
+      // NPC가 일어남
+      for (const n of this.npcs) {
+        if (!n.called && this.rt >= n.callT) {
+          n.called = true; n.num = this.next++; G.sfx('blip');
+          if (this.player.called && Math.abs(this.player.time - n.callT) < WINDOW) {
+            this.loser = ['haram', n.id];
+            return this.endRound(false, '겹쳤다!! ' + D().cast[n.id].name + '랑 동시에 ' + n.num + '!');
+          }
+        }
+      }
+      // 플레이어 입력
+      if (!this.player.called && (G.input.tap || G.pressed('Space', 'Enter', 'KeyZ'))) {
+        const clash = this.npcs.find((n) => n.called && this.rt - n.callT < WINDOW);
+        this.player.called = true; this.player.time = this.rt; this.player.num = this.next++;
+        if (clash) {
+          this.loser = ['haram', clash.id];
+          return this.endRound(false, '겹쳤다!! ' + D().cast[clash.id].name + '랑 동시에!');
+        }
+      }
+      if (!this.player.called && this.npcs.every((n) => n.called)) {
+        this.loser = ['haram'];
+        return this.endRound(false, '꼴찌!! 하람이 벌칙~');
+      }
+      if (this.player.called && this.rt - this.player.time > WINDOW) {
+        this.loser = [];
+        return this.endRound(true, '성공! ' + this.player.num + '번으로 살아남았다 (+' + (10 + this.player.num * 6) + ')');
+      }
+    } else {
+      this.endT += dt;
+      G.panel(90, 40, 300, 50, { fill: this.loser.length ? '#ffd9de' : '#fff1c1' });
+      G.text(this.resultText, 240, 58, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
+      if (this.endT > 1.6) {
+        if (this.round >= ROUNDS) G.finishGame(this);
+        else this.newRound();
+      }
+    }
+  };
+})();
