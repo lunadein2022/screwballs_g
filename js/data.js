@@ -100,6 +100,46 @@
       { who: 'yoon', pose: { yoon: 'camera' }, text: '그래도 이건 찍어 둬야겠다. 장우영이 이긴 날.' },
       { who: 'haram', mood: { haram: 'happy' }, pose: { yoon: null, haram: 'cheer' }, text: '형! 잘 나오게 찍어 주세요!' },
       { who: 'maru', mood: { maru: 'happy' }, text: '운도 실력이야. 우리 프로가 원래 그런 프로잖아.' },
+    ],
+    ep4_intro: [
+      { bg: 'field', show: ['me'], who: 'me', pose: { me: 'point' }, text: '오늘은 운동회 특집! 첫 종목은 5인6각입니다.' },
+      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], enter: 'run', pose: { me: null }, text: '다섯 사람의 발목이 끈 하나로 묶였다.' },
+      { who: 'yoon', mood: { yoon: 'shock' }, text: '제 다리가 제일 긴데, 이거 공정한 거 맞아요?' },
+      { who: 'bomi', pose: { bomi: 'shout' }, text: '구령은 내가 한다! 하나, 둘! 하나, 둘!' },
+      { who: 'dochi', mood: { dochi: 'shock' }, pose: { bomi: null }, text: '누나, 그 박자면 저 날아가요.' },
+      { who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'run' }, text: '빨리 가는 것보다 같이 가는 게 중요하대요!' },
+    ],
+    ep4_outro: [
+      { bg: 'field', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'sad' }, text: '…끈 풀어 줘. 다리에 감각이 없어.' },
+      { who: 'yoon', text: '결승선에서 다섯 명이 동시에 넘어진 건 처음 봐요.' },
+      { who: 'bomi', mood: { bomi: 'happy' }, pose: { bomi: 'cheer' }, text: '그래도 같이 넘어졌잖아! 그게 팀이지!' },
+      { pose: { bomi: null }, text: '방송이 나간 뒤, 다섯 명이 한꺼번에 넘어지는 장면이 짤로 돌기 시작했다.' },
+    ],
+    ep5_intro: [
+      { bg: 'studio', show: ['cp', 'me'], who: 'cp', pose: { cp: 'tablet' }, text: 'PD님, 물풍선 몇 개 준비할까요?' },
+      { who: 'me', pose: { cp: null, me: 'shout' }, text: '많이요. 아주 많이요.' },
+      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', pose: { me: null }, text: '벌칙 걸린 분은 물벼락 피하기! 그림자를 잘 보세요.' },
+      { who: 'maru', mood: { maru: 'shock' }, text: '나야? 나 오늘 머리 하고 왔는데!' },
+      { who: 'dochi', pose: { dochi: 'idea' }, text: '누나, 위 말고 바닥을 보세요. 그림자가 먼저 와요.' },
+      { who: 'haram', pose: { dochi: null, haram: 'cheer' }, text: '누나! 동전 떨어지면 꼭 받으세요!' },
+    ],
+    ep5_outro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'sad' }, text: '…머리 다시 하러 가야겠다.' },
+      { who: 'bomi', mood: { bomi: 'happy' }, text: '언니, 젖은 머리도 잘 어울려~' },
+      { who: 'yoon', pose: { yoon: 'camera' }, text: '이건 기록으로 남겨야 돼요.' },
+      { who: 'maru', mood: { maru: 'shock' }, pose: { yoon: null }, text: '우재야, 너 그거 지워.' },
+    ],
+    ep6_intro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '오늘은 텔레파시 게임! 숙 님이 순서를 부르면, 손 든 순서를 그대로 따라 하세요.' },
+      { who: 'maru', pose: { maru: 'shout' }, text: '내가 진행이야? 좋아, 다들 집중!' },
+      { who: 'yoon', pose: { maru: null }, text: '순서 외우는 거면 쉽죠. 머리 쓰는 건 제 쪽이니까.' },
+      { who: 'dochi', text: '우재야, 지난주에 너 리모컨 어디 뒀는지도 까먹었잖아.' },
+      { who: 'bomi', mood: { bomi: 'happy' }, pose: { bomi: 'wink' }, text: '우리 이제 눈빛만 봐도 알잖아. 그치?' },
+    ],
+    ep6_outro: [
+      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'cheer' }, text: '우리 진짜 통했어요!' },
+      { who: 'maru', mood: { maru: 'happy' }, pose: { haram: null }, text: '통하긴 뭘 통해. 우영이 너 세 번 틀렸어.' },
+      { who: 'bomi', mood: { bomi: 'happy' }, text: '그래도 마지막엔 맞혔잖아~' },
       { text: '회차가 쌓였다. 웃음도, 팬도.\n그리고 매주 같은 시간을 기다려 주는 사람들도.' },
     ],
     // 특별 챕터: 폐지 → 연말 시상식 → 눈 오던 밤
@@ -152,6 +192,9 @@
       ] },
     { id: 'ep2', no: 2, title: '줄넘기 대소동', sub: '타이밍 액션', game: 'jumprope', intro: 'ep2_intro', outro: 'ep2_outro', stars: [30, 60, 90] },
     { id: 'ep3', no: 3, title: '눈치 한 판', sub: '심리전', game: 'nunchi', intro: 'ep3_intro', outro: 'ep3_outro', stars: [40, 80, 120] },
+    { id: 'ep4', no: 4, title: '운동회 대작전', sub: '5인6각 레이스', game: 'race', intro: 'ep4_intro', outro: 'ep4_outro', stars: [40, 100, 150] },
+    { id: 'ep5', no: 5, title: '물벼락 주의보', sub: '물풍선 피하기', game: 'dodge', intro: 'ep5_intro', outro: 'ep5_outro', stars: [50, 90, 125] },
+    { id: 'ep6', no: 6, title: '텔레파시 통했다', sub: '순서 기억', game: 'memory', intro: 'ep6_intro', outro: 'ep6_outro', stars: [40, 90, 140] },
   ];
   // 시즌 1 회차별 '기준 시청률'(%) — 원작 1~70회 시청률 곡선 (docs/reference/season1_ratings.csv 참고)
   // 실제 게임에서 시즌 1은 70개 스테이지. 플레이 결과(별)에 따라 기준값 위에 보너스가 붙음.
