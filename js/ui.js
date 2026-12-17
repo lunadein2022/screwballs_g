@@ -141,6 +141,7 @@
   };
   // 화면 아래 조작 안내: [[키, 설명], ...]
   U.hints = function (list, o = {}) {
+    if (G.isTouch) return; // 휴대폰·태블릿에서는 키보드 안내를 숨김
     let x = o.x || 12; const y = o.y || G.H - 18;
     for (const [k, l] of list) x += U.keycap(x, y, k, l, o);
   };

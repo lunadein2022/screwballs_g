@@ -10,12 +10,13 @@
     ctx = canvas.getContext('2d');
     G.ctx = ctx;
     window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 200));
     resize();
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       const p = toLogical(e);
       input.tap = p; input.down = true; input.pos = p;
-      G.unlockAudio();
+      G.unlockAudio(); G.mobileFullscreen();
     });
     canvas.addEventListener('pointermove', (e) => { input.pos = toLogical(e); });
     window.addEventListener('pointerup', () => { input.down = false; });
@@ -47,11 +48,17 @@
     requestAnimationFrame(loop);
   };
 
-  // 창 크기에 맞춰 늘리되, 가능하면 정수 배율(2배·3배)로 맞춰 픽셀이 고르게 보이게
+  // 터치 기기(휴대폰·태블릿)인지: 안내 문구를 키보드 대신 터치 기준으로
+  G.isTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+  // 창 크기에 맞춰 늘림. 세이프 에어리어(노치·홈 막대)는 body의 padding으로 빼고 그 안쪽 크기에 맞춤.
+  // PC에서는 가능하면 정수 배율로(픽셀이 고르게), 휴대폰·태블릿에서는 화면을 꽉 채우도록 정수로 깎지 않음
   function resize() {
     const dpr = window.devicePixelRatio || 1;
-    let fit = Math.min(window.innerWidth / G.W, window.innerHeight / G.H);
-    if (fit >= 1) fit = Math.max(1, Math.floor(fit * dpr) / dpr);
+    const cs = getComputedStyle(document.body);
+    const aw = document.body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = document.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let fit = Math.min(aw / G.W, ah / G.H);
+    if (fit >= 1 && !G.isTouch) fit = Math.max(1, Math.floor(fit * dpr) / dpr);
     G.S = Math.max(1, Math.round(fit * dpr));
     canvas.width = G.W * G.S;
     canvas.height = G.H * G.S;
@@ -61,8 +68,22 @@
   G.toggleFullscreen = function () {
     try {
       if (document.fullscreenElement) document.exitFullscreen();
-      else document.documentElement.requestFullscreen();
+      else { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
     } catch (e) { /* 전체 화면 미지원 */ }
+  };
+  // 휴대폰·태블릿: 첫 터치 때 한 번 전체 화면 + 가로 고정을 시도 (안드로이드 크롬 등 지원하는 브라우저만,
+  // 아이폰 사파리는 지원하지 않으므로 '홈 화면에 추가'로 열면 주소창 없이 전체 화면이 됨)
+  let triedFull = false;
+  G.mobileFullscreen = function () {
+    if (triedFull || !G.isTouch) return;
+    triedFull = true;
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    const el = document.documentElement;
+    if (standalone || !el.requestFullscreen || document.fullscreenElement) return;
+    try {
+      const r = el.requestFullscreen({ navigationUI: 'hide' });
+      if (r && r.then) r.then(() => { try { const o = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (o && o.catch) o.catch(() => {}); } catch (e) {} }).catch(() => {});
+    } catch (e) { /* 미지원 */ }
   };
 
   function toLogical(e) {
