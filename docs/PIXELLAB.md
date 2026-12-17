@@ -1,34 +1,32 @@
 # PixelLab 에셋 가이드
 
-지금 화면의 캐릭터와 배경은 `js/art.js`에서 코드로 그린 **임시 픽셀아트**입니다. PixelLab에서 만든 PNG를 정해진 경로에 넣으면 코드 수정 없이 캐릭터가 교체됩니다.
+캐릭터 스프라이트는 [PixelLab API](https://www.pixellab.ai/pixellab-api)로 만들었습니다. `assets/characters/<id>.png`에 있으면 게임이 자동으로 읽고, 없으면 `js/art.js`의 코드 도트로 대신합니다.
 
-## 캐릭터 교체 방법
-1. PixelLab에서 캐릭터를 정면(또는 살짝 측면) 서 있는 자세로, **배경을 투명하게** 생성합니다.
-2. `assets/characters/<id>.png`로 저장합니다.
-3. 게임이 시작될 때 자동으로 읽어서, 같은 id의 코드 그림 대신 그립니다. 원래 비율을 유지한 채 캐릭터 키에 맞춰 크기가 조절됩니다.
+## 지금 들어 있는 스프라이트
 
-| id | 캐릭터 | 키 비율 | 프롬프트 초안 (영문 권장) |
+| id | 캐릭터 | 반영한 특징 | 캔버스 |
 |---|---|---|---|
-| `maru` | 마루 · 맏언니 리더 | 보통 | `cute chibi korean woman, short dark brown hair, pink sweater, navy pants, confident calm smile, pixel art, transparent background` |
-| `bomi` | 봄이 · 분위기 메이커 | 보통 | `cute chibi korean woman, auburn bob hair, orange hoodie, blue jeans, big laughing face, pixel art, transparent background` |
-| `dochi` | 도치 · 투덜 개그맨 | 보통 | `cute chibi korean man, short black hair, round glasses, green shirt, grumpy funny expression, pixel art, transparent background` |
-| `yoon` | 윤 · 키다리 츤데레 | 큼 | `cute chibi very tall slim korean man, swept dark purple hair, blue jacket, cool expression, pixel art, transparent background` |
-| `haram` | 하람 · 막내 | 보통 | `cute chibi young korean man, spiky blonde hair, white t-shirt, light blue pants, energetic grin, pixel art, transparent background` |
-| `me` | 신입 PD (플레이어) | 보통 | `cute chibi tv producer, ponytail, purple jacket, headset, pixel art, transparent background` |
-| `cp` | 오 CP | 보통 | `cute chibi middle-aged tv chief producer, gray short hair, glasses, gray cardigan, pixel art, transparent background` |
+| `maru` | 마루 · 맏언니 | 단발, 키 작음, 여성 | 64×84 |
+| `bomi` | 봄이 · 분위기 메이커 | 짧은 머리, 키 아주 큼, 마름, 여성 | 64×112 |
+| `dochi` | 도치 · 투덜 개그맨 | 키 작음, 남성, 동그란 안경 | 64×84 |
+| `yoon` | 윤 · 키다리 츤데레 | 마름, 키 아주 큼, 남성 | 64×112 |
+| `haram` | 하람 · 막내 | 보통 체격, 키 큰 편, 남성, 금발 | 64×104 |
+| `me`, `cp` | 신입 PD, 오 CP | 제작진 | 64×96 |
+| `fan0`~`fan7` | 눈 오던 밤의 팬들 | 롱패딩, 목도리 | 64×96 |
 
-> 실존 인물의 얼굴이나 사진을 참고 이미지로 넣지 마세요. 가상 IP 버전의 전제가 깨집니다.
+## 그림체를 맞춘 방법
+1. `create-image-pixflux`로 마루와 봄이를 만들었습니다. 설명문만 쓰고, 초기 이미지는 넣지 않았습니다. 이 두 장이 **그림체 기준**입니다.
+2. 나머지 캐릭터는 같은 엔드포인트에 기준 그림을 **초기 이미지**(`init_image_strength` 120)로 넣어 만들었습니다. 키 작은 캐릭터는 마루를, 키 큰 캐릭터는 봄이를 기준으로 썼습니다.
+3. 초기 이미지의 옷 색을 따라가는 문제는 **팔레트 교체**(특정 색 계열만 바꾸기)로 고쳤습니다. 크레딧이 들지 않습니다.
+4. 시도했지만 쓰지 않은 방법: `create-image-bitforge`의 스타일 이미지(기준 그림의 색과 얼굴을 그대로 베낌), 설명문만으로 한 명씩 생성(그림체가 제각각).
 
-## 다음에 필요한 에셋 (우선순위 순)
-1. 캐릭터 표정 4종: 기본, 웃음, 놀람, 눈물
-2. 캐릭터 동작: 걷기, 점프, 손 흔들기, 만세
-3. 배경: 회의실, 스튜디오, 시상식장, 눈 오는 방송국 앞, 회차 지도
-4. UI: 동전 앞면·뒷면, 별, 하트, 버튼 틀
-5. 시즌 2 의상 세트 (원정대 작업복)
+키 차이는 캔버스 높이로 냈습니다(84~112px). 그래서 모든 캐릭터의 픽셀 밀도가 같습니다.
 
-## 권장 규격
-- 캐릭터 한 프레임: 세로 48~64px, 투명 배경 PNG
-- 배경: 480×270px (게임 기본 해상도)
-- 팔레트: 멤버마다 대표 색 하나씩 유지 (마루 분홍, 봄이 주황, 도치 초록, 윤 파랑, 하람 흰색과 노랑)
+## 다음에 만들 것 (우선순위 순)
+1. 표정 세트: 웃음, 놀람, 눈물. 지금은 스프라이트 위에 하트, 느낌표, 눈물방울을 그려서 대신합니다.
+2. 회차별 의상 세트: 예를 들어 체육복, 한복, 시상식 정장, 롱패딩.
+3. 회차별 배경: 원작 회차의 장소 유형에 맞춘 270×480 세로 배경.
 
-PixelLab 사용법과 요금은 공식 사이트를 확인하세요: [pixellab.ai](https://www.pixellab.ai)
+## 크레딧 기록
+- 체험 플랜 40회 중 **23회** 사용 (시험 생성 포함).
+- `create-character-pro`처럼 일관성 전용 기능은 캐릭터 하나에 10~25회가 든다고 명세에 적혀 있습니다([OpenAPI 명세](https://api.pixellab.ai/v2/openapi.json)).

@@ -4,15 +4,15 @@
   const D = (G.data = {});
 
   D.cast = {
-    maru:  { id: 'maru',  name: '마루', role: '맏언니 · 리더', hair: '#2b1d14', hairStyle: 'short', top: '#e85d75', bottom: '#3a3a5a', phase: 0,
+    maru:  { id: 'maru',  name: '마루', role: '맏언니 · 리더', hair: '#2b1d14', hairStyle: 'bob', tall: -2, top: '#e85d75', bottom: '#3a3a5a', phase: 0,
              quote: '다 좋은데… 동전이 나 싫어하면 어떡해?', desc: '무심한 척, 제일 먼저 챙기는 사람.' },
-    bomi:  { id: 'bomi',  name: '봄이', role: '분위기 메이커', hair: '#8a3b22', hairStyle: 'bob', top: '#ffb13b', bottom: '#4a5a8a', phase: 1,
+    bomi:  { id: 'bomi',  name: '봄이', role: '분위기 메이커', hair: '#8a3b22', hairStyle: 'short', tall: 6, top: '#ffb13b', bottom: '#4a5a8a', phase: 1,
              quote: '저 이런 거 진짜 잘해요. 아마도요!', desc: '웃음 버튼이 고장 난 언니.' },
-    dochi: { id: 'dochi', name: '도치', role: '투덜 개그맨', hair: '#151515', hairStyle: 'short', glasses: true, top: '#5aa469', bottom: '#2e2e3a', phase: 2,
+    dochi: { id: 'dochi', name: '도치', role: '투덜 개그맨', hair: '#151515', hairStyle: 'short', glasses: true, tall: -2, top: '#5aa469', bottom: '#2e2e3a', phase: 2,
              quote: '동전으로 정한다고요? 계약서에 그런 말 없었는데.', desc: '투덜대면서 제일 열심히 하는 사람.' },
-    yoon:  { id: 'yoon',  name: '윤', role: '키다리 츤데레', hair: '#3b2a4a', hairStyle: 'swept', tall: 4, top: '#3f6fd8', bottom: '#22223a', phase: 3,
+    yoon:  { id: 'yoon',  name: '윤', role: '키다리 츤데레', hair: '#3b2a4a', hairStyle: 'swept', tall: 6, top: '#3f6fd8', bottom: '#22223a', phase: 3,
              quote: '저 키 크다고 다 잘하는 거 아니에요.', desc: '말은 차가운데 리액션이 제일 큰 사람.' },
-    haram: { id: 'haram', name: '하람', role: '막내', hair: '#f0c84a', hairStyle: 'spiky', top: '#ffffff', bottom: '#5a8ad8', phase: 4,
+    haram: { id: 'haram', name: '하람', role: '막내', hair: '#f0c84a', hairStyle: 'spiky', tall: 3, top: '#ffffff', bottom: '#5a8ad8', phase: 4,
              quote: '형, 누나들! 막내 하람입니다! 시키면 다 해요!', desc: '의욕이 체력을 앞지르는 막내.' },
     // 제작진
     me:    { id: 'me',    name: '나 (신입 PD)', hair: '#4a2e1e', hairStyle: 'ponytail', top: '#7a6ad8', bottom: '#333', headset: true, phase: 5 },

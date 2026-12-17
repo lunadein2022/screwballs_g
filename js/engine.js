@@ -1,6 +1,6 @@
 // 엔진: 캔버스, 입력, 장면 전환, UI 헬퍼, 효과음, 저장
 (function () {
-  const G = (window.G = { W: 480, H: 270, t: 0, S: 1, scenes: {}, scene: null, fade: null });
+  const G = (window.G = { W: 270, H: 480, t: 0, S: 1, scenes: {}, scene: null, fade: null });
   let canvas, ctx;
   const input = { tap: null, down: false, pos: { x: -99, y: -99 }, keys: new Set(), pressed: new Set() };
   G.input = input;

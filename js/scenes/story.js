@@ -1,7 +1,8 @@
-// 비주얼노벨식 대사 장면
+// 비주얼노벨식 대사 장면 (세로 화면: 위쪽 무대, 아래쪽 대사창)
 (function () {
   const S = (G.scenes.story = {});
   const D = () => G.data;
+  const BOX_Y = 362, BOX_H = 108, TEXT_W = 230, SIZE = 13, LINE = 19;
 
   S.enter = function (arg) {
     this.lines = D().scripts[arg.script] || [];
@@ -27,8 +28,10 @@
     if (L.shake) G.shake();
     this.line = L;
     this.chars = 0;
-    this.wrapped = G.wrap(L.text, 420, 13);
+    this.wrapped = G.wrap(L.text, TEXT_W, SIZE);
   };
+
+  S.fullLen = function () { return this.wrapped.reduce((s, l) => s + l.length, 0); };
 
   S.frame = function (dt) {
     const ctx = G.ctx;
@@ -37,56 +40,54 @@
 
     // 전광판
     if (this.banner) {
-      G.rect(0, 14, 480, 22, '#111');
-      G.rect(0, 16, 480, 18, '#1b0d0d');
+      G.rect(0, 190, G.W, 26, '#111');
+      G.rect(0, 193, G.W, 20, '#1b0d0d');
       ctx.font = `13px ${G.FONT}`;
-      const w = ctx.measureText(this.banner).width + 80;
-      const x = 480 - ((this.t * 50) % (w + 480));
-      G.text(this.banner, x, 18, { size: 13, color: '#ff9f43', shadow: false });
+      const w = ctx.measureText(this.banner).width;
+      const x = G.W - ((this.t * 45) % (w + G.W + 20));
+      G.text(this.banner, x, 196, { size: 13, color: '#ff9f43', shadow: false });
     }
 
-    // 인물
+    // 인물: 최대 5명이 한 줄로
     const n = this.show.length;
     const who = this.line && this.line.who;
+    const gap = n >= 5 ? 50 : 62;
     this.show.forEach((id, k) => {
       const ch = D().cast[id];
-      const cx = n === 1 ? 240 : 70 + (340 / Math.max(1, n - 1)) * k;
+      const cx = G.W / 2 + (k - (n - 1) / 2) * gap;
       const talking = who === id && this.chars < this.fullLen();
-      G.art.char(ctx, ch, cx, 200 - (who === id ? 2 : 0), 3, { t: this.t, mood: this.mood[id], talk: talking, flip: cx > 260 });
+      G.art.char(ctx, ch, cx, G.art.FLOOR, 3, { t: this.t, mood: this.mood[id], talk: talking, flip: cx > G.W / 2 + 1 });
+      if (who === id) G.rect(cx - 3, G.art.FLOOR + 3, 6, 3, '#ffcf4a');
     });
 
-    // 대사창
     const L = this.line;
     if (!L) return;
-    G.panel(14, 196, 452, 68, { fill: who ? '#fff8e7' : '#efe6ff' });
+    // 대사창
+    G.panel(8, BOX_Y, G.W - 16, BOX_H, { fill: who ? '#fff8e7' : '#efe6ff' });
     if (who) {
       const name = D().cast[who] ? D().cast[who].name : who;
       ctx.font = `bold 12px ${G.FONT}`;
       const nw = ctx.measureText(name).width + 16;
-      G.rect(24, 186, nw, 18, '#1b1630');
-      G.rect(26, 188, nw - 4, 14, '#ffcf4a');
-      G.text(name, 32, 189, { size: 12, color: '#1b1630', shadow: false, bold: true });
+      G.rect(16, BOX_Y - 12, nw, 18, '#1b1630');
+      G.rect(18, BOX_Y - 10, nw - 4, 14, '#ffcf4a');
+      G.text(name, 24, BOX_Y - 9, { size: 12, color: '#1b1630', shadow: false, bold: true });
     }
     const before = Math.floor(this.chars);
-    this.chars = Math.min(this.fullLen(), this.chars + dt * 38);
+    this.chars = Math.min(this.fullLen(), this.chars + dt * 30);
     if (Math.floor(this.chars) > before && Math.floor(this.chars) % 3 === 0) G.sfx('type');
     let left = Math.floor(this.chars);
     this.wrapped.forEach((ln, k) => {
       if (left <= 0) return;
-      const part = ln.slice(0, left);
+      G.text(ln.slice(0, left), 20, BOX_Y + 14 + k * LINE, { size: SIZE, color: '#1b1630', shadow: false });
       left -= ln.length;
-      G.text(part, 28, 208 + k * 17, { size: 13, color: '#1b1630', shadow: false });
     });
-    if (this.chars >= this.fullLen() && Math.sin(this.t * 6) > 0) G.text('▼', 448, 246, { size: 10, color: '#1b1630', shadow: false });
+    if (this.chars >= this.fullLen() && Math.sin(this.t * 6) > 0) G.text('▼', G.W - 26, BOX_Y + BOX_H - 20, { size: 10, color: '#1b1630', shadow: false });
 
-    // 건너뛰기
-    if (G.button(408, 6, 66, 20, 'SKIP ▶▶', { size: 10, color: '#d8d0f0' })) { G.go(this.next[0], this.next[1]); return; }
+    if (G.button(G.W - 70, 8, 62, 22, 'SKIP ▶▶', { size: 10, color: '#d8d0f0' })) { G.go(this.next[0], this.next[1]); return; }
 
     if (G.confirm()) {
       if (this.chars < this.fullLen()) this.chars = this.fullLen();
       else this.advance();
     }
   };
-
-  S.fullLen = function () { return this.wrapped.reduce((s, l) => s + l.length, 0); };
 })();
