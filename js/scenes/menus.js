@@ -54,7 +54,7 @@
       if (h0 !== undefined && t - h0 < 0.45) y -= Math.sin(((t - h0) / 0.45) * Math.PI) * 16;
       ctx.fillStyle = 'rgba(27,22,48,0.25)';
       ctx.beginPath(); ctx.ellipse(m.x, feet, 20, 4, 0, 0, Math.PI * 2); ctx.fill();
-      G.art.char(ctx, ch, m.x, Math.round(y), 6, { t, still: true });
+      G.art.char(ctx, ch, m.x, Math.round(y), 3, { t, still: true });
     });
 
     // 로고: 동전 + 두 줄 자막풍 글자
@@ -69,7 +69,7 @@
     };
     const wob = Math.sin(t * 2) * 0.02;
     logo('홍김', W / 2 - 22, 104, 0.2, -0.08 + wob, '#ffffff');
-    logo('동전', W / 2 + 26, 150, 0.35, -0.08 - wob, CORAL);
+    logo('도라', W / 2 + 26, 150, 0.35, -0.08 - wob, CORAL);
     // 반짝이
     for (let i = 0; i < 4; i++) {
       const ph = (t * 0.9 + i * 0.27) % 1, a = Math.sin(ph * Math.PI);
@@ -82,7 +82,7 @@
       ctx.save(); ctx.translate(W / 2, 190); ctx.scale(rk, 1);
       G.rect(-104, 2, 12, 18, '#c23b40'); G.rect(92, 2, 12, 18, '#c23b40');
       G.rect(-94, -2, 188, 20, NAVY); G.rect(-92, 0, 184, 16, '#ffffff');
-      G.text('동전 하나로 시작된 예능 이야기', 0, 8, { size: 11, align: 'center', base: 'middle', color: NAVY, shadow: false, bold: true });
+      G.text('홍김동전에서 도라이버까지', 0, 8, { size: 11, align: 'center', base: 'middle', color: NAVY, shadow: false, bold: true });
       ctx.restore();
     }
 
@@ -148,7 +148,7 @@
         const ch = D().cast[id];
         G.rect(x + 2, yy + 2, CARD_W - 4, CARD_H - 4, this.sel === id ? '#fff1c1' : '#fff8e7');
         ctx.save(); ctx.beginPath(); ctx.rect(x + 2, yy + 2, CARD_W - 4, CARD_H - 22); ctx.clip();
-        G.art.char(ctx, ch, x + CARD_W / 2, yy + CARD_H - 22, 2.7, { t: this.t, mood: this.sel === id ? 'happy' : 'normal' });
+        G.art.char(ctx, ch, x + CARD_W / 2, yy + 8 + G.art.height(ch, 3), 3, { t: this.t, mood: this.sel === id ? 'happy' : 'normal' });
         ctx.restore();
         G.rect(x + 2, yy + CARD_H - 20, CARD_W - 4, 18, '#1b1630');
         G.text(ch.name, x + CARD_W / 2, yy + CARD_H - 17, { size: 12, align: 'center', color: '#ffd95a', shadow: false, bold: true });
