@@ -127,7 +127,7 @@
         this.jumps++; this.score += 4; this.mood = 'happy';
         this.omega = Math.min(this.omega * 1.035, TWO / 0.62);
         G.sfx('blip');
-        if (this.jumps % 5 === 0) { this.msg = G.pick(['마루 언니 미쳤다!', '무릎 괜찮아요?!', '이게 되네?!']); this.msgT = 1; }
+        if (this.jumps % 5 === 0) { this.msg = G.pick(['숙이 언니 미쳤다!', '무릎 괜찮아요?!', '이게 되네?!']); this.msgT = 1; }
       } else {
         this.lives--; this.mood = 'shock'; this.pause = 0.9;
         this.theta = Math.ceil(this.theta / TWO) * TWO - Math.PI;
@@ -217,12 +217,12 @@
         this.player.called = true; this.player.time = this.rt; this.player.num = this.next++;
         if (clash) {
           this.loser = ['haram', clash.id];
-          return this.endRound(false, '겹쳤다!! ' + D().cast[clash.id].name + '랑 동시에!');
+          return this.endRound(false, '겹쳤다!! ' + G.josa(D().cast[clash.id].name, '이랑', '랑') + ' 동시에!');
         }
       }
       if (!this.player.called && this.npcs.every((n) => n.called)) {
         this.loser = ['haram'];
-        return this.endRound(false, '꼴찌!! 하람이 벌칙~');
+        return this.endRound(false, '꼴찌!! 장우영 벌칙~');
       }
       if (this.player.called && this.rt - this.player.time > WINDOW) {
         return this.endRound(true, this.player.num + '번으로 살아남았다! +' + (10 + this.player.num * 6));

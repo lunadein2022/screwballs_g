@@ -6,7 +6,7 @@
   };
 
   // ---------------- 운명의 동전 ----------------
-  // 고른 면이 나오면 '행운'(점수 ×1.5, 앞면단), 아니면 '벌칙'(난이도↑, 클리어 시 뒷면단 크게)
+  // 고른 면이 나오면 '행운'(점수 ×1.5, 동전지갑), 아니면 '벌칙'(난이도↑, 클리어 시 저금통 크게)
   const C = (G.scenes.coin = {});
   C.enter = function (arg) {
     this.stage = arg.stage; this.t = 0; this.state = 'choose'; this.call = null; this.face = null; this.ft = 0;
@@ -24,7 +24,7 @@
       G.art.coin(ctx, W / 2, 150, 36, Math.sin(this.t * 1.5) * 0.5, '?');
       G.panel(16, 352, W - 32, 50);
       G.text('어느 면이 나올까요?', W / 2, 360, { size: 13, align: 'center', color: '#1b1630', shadow: false, bold: true });
-      G.text('맞히면 행운(앞면단 ♥) · 틀리면 벌칙(뒷면단 ♥♥)', W / 2, 381, { size: 10, align: 'center', color: '#5a5470', shadow: false });
+      G.text('맞히면 행운(동전지갑 ♥) · 틀리면 벌칙(저금통 ♥♥)', W / 2, 381, { size: 10, align: 'center', color: '#5a5470', shadow: false });
       const pick = (f) => { this.call = f; this.state = 'flip'; this.ft = 0; this.face = Math.random() < 0.5 ? '앞' : '뒤'; G.sfx('jump'); };
       if (G.button(20, 414, 110, 40, '앞면', { key: ['ArrowLeft', 'KeyA'], bold: true, size: 15 })) pick('앞');
       if (G.button(140, 414, 110, 40, '뒷면', { key: ['ArrowRight', 'KeyD'], bold: true, size: 15, color: '#9fd0ef' })) pick('뒤');
@@ -47,7 +47,7 @@
       const luck = this.mod.type === 'luck';
       G.panel(16, 352, W - 32, 50, { fill: luck ? '#fff1c1' : '#ffd9de' });
       G.text(this.face + '면! ' + (luck ? '맞혔다!' : '빗나갔다…'), W / 2, 360, { size: 14, align: 'center', color: '#1b1630', shadow: false, bold: true });
-      G.text(luck ? '행운: 점수 ×1.5 · 앞면단 응원' : '벌칙: 난이도 UP · 이겨내면 뒷면단 열광', W / 2, 382, { size: 10, align: 'center', color: luck ? '#a06a00' : '#c0335a', shadow: false });
+      G.text(luck ? '행운: 점수 ×1.5 · 동전지갑 응원' : '벌칙: 난이도 UP · 이겨내면 저금통 열광', W / 2, 382, { size: 10, align: 'center', color: luck ? '#a06a00' : '#c0335a', shadow: false });
       if (G.button(45, 414, 180, 40, '녹화 시작! ▶', { key: ['Space', 'Enter'], bold: true, size: 15 })) {
         G.go(this.stage.game, { stage: this.stage, mod: this.mod });
       }
@@ -73,7 +73,7 @@
         s.stars[this.stage.id] = this.star;
         s.epRating[this.stage.id] = this.epRating;
       }
-      // 시즌1 팬덤은 둘: 행운을 사랑하는 '앞면단', 벌칙의 웃음을 사랑하는 '뒷면단'
+      // 시즌1 팬덤은 둘: 행운을 사랑하는 '동전지갑', 벌칙의 웃음을 사랑하는 '저금통'
       // (시즌2에서는 하나의 팬덤으로 합쳐짐 — docs/DESIGN.md)
       const main = this.mod.fandom === 'B' ? 'B' : 'A';
       this.gainA = this.star * (main === 'A' ? 10 : 3);
@@ -100,8 +100,8 @@
     if (this.star > 0) {
       G.text('이번 회 시청률 ' + this.epRating.toFixed(1) + '%', W / 2, 148, { size: 13, align: 'center', color: '#1b1630', shadow: false, bold: true });
       G.text('(기준 ' + this.base.toFixed(1) + '% + 별 보너스)', W / 2, 166, { size: 10, align: 'center', color: '#5a5470', shadow: false });
-      G.text('앞면단 +' + this.gainA + '   뒷면단 +' + this.gainB, W / 2, 184, { size: 12, align: 'center', color: '#1b1630', shadow: false });
-      G.text(this.mod.type === 'penalty' ? '벌칙을 이겨냈다! 뒷면단 열광' : '행운의 회차! 앞면단 환호', W / 2, 204, { size: 11, align: 'center', color: '#c0335a', shadow: false });
+      G.text('동전지갑 +' + this.gainA + '   저금통 +' + this.gainB, W / 2, 184, { size: 12, align: 'center', color: '#1b1630', shadow: false });
+      G.text(this.mod.type === 'penalty' ? '벌칙을 이겨냈다! 저금통 열광' : '행운의 회차! 동전지갑 환호', W / 2, 204, { size: 11, align: 'center', color: '#c0335a', shadow: false });
     } else {
       G.text('편집으로도 못 살리겠다…', W / 2, 160, { size: 13, align: 'center', color: '#1b1630', shadow: false });
       G.text('재촬영!', W / 2, 182, { size: 13, align: 'center', color: '#c0335a', shadow: false, bold: true });

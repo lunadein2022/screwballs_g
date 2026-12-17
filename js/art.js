@@ -179,7 +179,7 @@
         R(0, F - 10, W, 3, '#ff8a3d');
         if (name === 'studio') {
           A.coin(ctx, W / 2, 110, 30, Math.sin(t * 0.8) * 0.35, '앞');
-          G.text('앞면뒷면', W / 2, 150, { size: 18, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
+          G.text('홍김동전', W / 2, 150, { size: 18, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
         }
         break;
       }
@@ -198,7 +198,7 @@
         R(0, F - 30, W, H, '#7cc95a');
         for (let y = F - 30; y < H; y += 10) for (let x = (y / 10) % 2 ? 0 : 6; x < W; x += 12) R(x, y, 2, 3, '#69b84a');
         // 촬영 깃발
-        R(18, F - 64, 2, 40, '#555'); R(20, F - 64, 22, 14, '#ff5f7e'); G.text('HBS', 31, F - 62, { size: 8, align: 'center', color: '#fff', shadow: false, bold: true });
+        R(18, F - 64, 2, 40, '#555'); R(20, F - 64, 22, 14, '#ff5f7e'); G.text('KBS', 31, F - 62, { size: 8, align: 'center', color: '#fff', shadow: false, bold: true });
         break;
       }
       case 'hall': {
@@ -207,7 +207,7 @@
         R(0, 0, W, 24, '#7a1e33');
         R(0, F - 10, W, H, '#2a1a10');
         R(60, F - 60, 150, 50, '#c79a2e'); R(60, F - 60, 150, 4, '#ffe08a');
-        G.text('한빛방송 연예대상', W / 2, 36, { size: 14, align: 'center', color: '#ffe08a', bold: true });
+        G.text('KBS 연예대상', W / 2, 36, { size: 14, align: 'center', color: '#ffe08a', bold: true });
         for (let i = 0; i < 26; i++) {
           const x = (i * 53 + t * 20) % W, y = (i * 37) % (F - 40);
           if (Math.sin(t * 3 + i) > 0.6) R(x, y, 2, 2, '#ffe08a');
@@ -223,7 +223,7 @@
           R(x, y, 12, 12, (x * 7 + y * 3) % 5 !== 0 ? '#f5d77a' : '#2c3160');
         }
         R(W / 2 - 34, F - 60, 68, 60, '#f5d77a'); R(W / 2 - 2, F - 60, 4, 60, '#1a1d3a');
-        G.text('HBS', W / 2, 52, { size: 14, align: 'center', color: '#9fb4ff', bold: true });
+        G.text('KBS', W / 2, 52, { size: 14, align: 'center', color: '#9fb4ff', bold: true });
         R(0, F, W, H, '#d9e4f5');
         break;
       }

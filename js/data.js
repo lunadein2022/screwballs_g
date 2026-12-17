@@ -1,20 +1,23 @@
 // 게임 데이터: 캐릭터, 대사, 스테이지.
-// 모든 인물·방송사·프로그램은 가상입니다. 실존 인물과 연결되는 이름·외모·실제 발언은 쓰지 않습니다.
+// 비공식 팬메이드. 프로그램·멤버 실명 사용 (제작진 측 양해를 받았다고 사용자가 전달, 2026-12-17).
+// 대사는 모두 새로 쓴 것이며 실제 방송 발언을 옮기지 않습니다. 제작진(나, 오 CP)은 가상 인물입니다.
 (function () {
   const D = (G.data = {});
 
   D.cast = {
-    maru:  { id: 'maru',  name: '마루', role: '맏언니 · 리더', hair: '#2b1d14', hairStyle: 'bob', tall: -2, top: '#e85d75', bottom: '#3a3a5a', phase: 0,
-             quote: '다 좋은데… 동전이 나 싫어하면 어떡해?', desc: '무심한 척, 제일 먼저 챙기는 사람.' },
-    bomi:  { id: 'bomi',  name: '봄이', role: '분위기 메이커', hair: '#8a3b22', hairStyle: 'short', tall: 6, top: '#ffb13b', bottom: '#4a5a8a', phase: 1,
-             quote: '저 이런 거 진짜 잘해요. 아마도요!', desc: '웃음 버튼이 고장 난 언니.' },
-    dochi: { id: 'dochi', name: '도치', role: '투덜 개그맨', hair: '#151515', hairStyle: 'short', glasses: true, tall: -2, top: '#5aa469', bottom: '#2e2e3a', phase: 2,
-             quote: '동전으로 정한다고요? 계약서에 그런 말 없었는데.', desc: '투덜대면서 제일 열심히 하는 사람.' },
-    yoon:  { id: 'yoon',  name: '윤', role: '키다리 츤데레', hair: '#3b2a4a', hairStyle: 'swept', tall: 6, top: '#3f6fd8', bottom: '#22223a', phase: 3,
-             quote: '저 키 크다고 다 잘하는 거 아니에요.', desc: '말은 차가운데 리액션이 제일 큰 사람.' },
-    haram: { id: 'haram', name: '하람', role: '막내', hair: '#f0c84a', hairStyle: 'spiky', tall: 3, top: '#ffffff', bottom: '#5a8ad8', phase: 4,
-             quote: '형, 누나들! 막내 하람입니다! 시키면 다 해요!', desc: '의욕이 체력을 앞지르는 막내.' },
-    // 제작진
+    // 외모 특징(헤어·체형)은 사용자가 정해 준 내용: 김숙(단발·키 작음), 홍진경(짧은 머리·키 아주 큼·마름),
+    // 조세호(키 작음·통통), 주우재(마름·키 아주 큼), 장우영(보통 체형·키 큰 편)
+    maru:  { id: 'maru',  name: '김숙', role: '멤버', hair: '#2b1d14', hairStyle: 'bob', tall: -2, top: '#e85d75', bottom: '#3a3a5a', phase: 0,
+             quote: '다 좋은데… 동전이 나 싫어하면 어떡해?', desc: '단발 · 키 작음' },
+    bomi:  { id: 'bomi',  name: '홍진경', role: '멤버', hair: '#8a3b22', hairStyle: 'short', tall: 6, top: '#ffb13b', bottom: '#4a5a8a', phase: 1,
+             quote: '저 이런 거 진짜 잘해요. 아마도요!', desc: '짧은 머리 · 키 아주 큼 · 마름' },
+    dochi: { id: 'dochi', name: '조세호', role: '멤버', hair: '#151515', hairStyle: 'short', glasses: true, tall: -2, top: '#5aa469', bottom: '#2e2e3a', phase: 2,
+             quote: '동전으로 정한다고요? 계약서에 그런 말 없었는데.', desc: '키 작음 · 통통' },
+    yoon:  { id: 'yoon',  name: '주우재', role: '멤버', hair: '#3b2a4a', hairStyle: 'swept', tall: 6, top: '#3f6fd8', bottom: '#22223a', phase: 3,
+             quote: '저 키 크다고 다 잘하는 거 아니에요.', desc: '마름 · 키 아주 큼' },
+    haram: { id: 'haram', name: '장우영', role: '멤버', hair: '#f0c84a', hairStyle: 'spiky', tall: 3, top: '#ffffff', bottom: '#5a8ad8', phase: 4,
+             quote: '형, 누나들! 시키면 다 해요!', desc: '보통 체형 · 키 큰 편' },
+    // 제작진 (가상 인물)
     me:    { id: 'me',    name: '나 (신입 PD)', hair: '#4a2e1e', hairStyle: 'ponytail', top: '#7a6ad8', bottom: '#333', headset: true, phase: 5 },
     cp:    { id: 'cp',    name: '오 CP', hair: '#777', hairStyle: 'short', glasses: true, top: '#6b6b6b', bottom: '#333', phase: 6 },
   };
@@ -25,7 +28,7 @@
   // sfx: 효과음 / shake: 화면 흔들림 / banner: 전광판 문구
   D.scripts = {
     prologue: [
-      { bg: 'office', show: [], text: '어느 여름, 한빛방송 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
+      { bg: 'office', show: [], text: '어느 여름, KBS 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
       { show: ['cp', 'me'], who: 'cp', text: '새 예능 기획안, 이번 주까지야. 신입, 뭐 있어?' },
       { who: 'me', text: '…동전이요.' },
       { who: 'cp', mood: { cp: 'shock' }, text: '동전?' },
@@ -41,7 +44,7 @@
       { who: 'dochi', text: '동전 던지는 건 제가 할게요. 제가 손맛이 좀 있어서.' },
       { who: 'yoon', text: '손맛이랑 동전이 무슨 상관인데요.' },
       { who: 'haram', mood: { haram: 'happy' }, text: '파이팅!!! 아, 아직 시작 안 했어요?' },
-      { who: 'bomi', mood: { bomi: 'happy', haram: 'normal' }, text: '하람아, 그 텐션 첫 회에 다 쓰면 안 돼~' },
+      { who: 'bomi', mood: { bomi: 'happy', haram: 'normal' }, text: '우영아, 그 텐션 첫 회에 다 쓰면 안 돼~' },
       { text: '그렇게 다섯 명과 동전 하나가 모였다.\n아무도 몰랐다. 이 동전이 몇 번이나 공중에서 돌게 될지.' },
     ],
     ep1_intro: [
@@ -56,21 +59,21 @@
       { text: '첫 방송이 나갔다. 숫자는 작았지만, 댓글창이 조금씩 시끄러워지기 시작했다.' },
     ],
     ep2_intro: [
-      { bg: 'field', show: ['bomi', 'maru', 'dochi'], who: 'me', text: '오늘은 단체 줄넘기! 봄이 님, 도치 님이 줄을 돌리고 마루 님이 뜁니다.' },
+      { bg: 'field', show: ['bomi', 'maru', 'dochi'], who: 'me', text: '오늘은 단체 줄넘기! 진경 님, 세호 님이 줄을 돌리고 숙 님이 뜁니다.' },
       { who: 'maru', mood: { maru: 'shock' }, text: '내가 뛰는 거야? 내 무릎이 이 날을 기억할 텐데.' },
       { who: 'dochi', text: '누나, 줄 박자만 보세요. 발밑에 오기 직전!' },
-      { who: 'bomi', mood: { bomi: 'happy', maru: 'normal' }, text: '안 돼~ 마루 언니 뛰는 거 꼭 봐야 돼!' },
+      { who: 'bomi', mood: { bomi: 'happy', maru: 'normal' }, text: '안 돼~ 숙이 언니 뛰는 거 꼭 봐야 돼!' },
     ],
     ep2_outro: [
       { bg: 'field', show: ['bomi', 'maru', 'dochi'], who: 'maru', mood: { maru: 'sad' }, text: '…나 내일 출근 못 할 것 같아.' },
       { who: 'bomi', mood: { bomi: 'happy' }, text: '언니 오늘 레전드였어!' },
-      { text: '그 주, \'마루 줄넘기\' 클립이 처음으로 여기저기 공유되기 시작했다.' },
+      { text: '그 주, \'숙이 언니 줄넘기\' 클립이 처음으로 여기저기 공유되기 시작했다.' },
     ],
     ep3_intro: [
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '오늘은 눈치게임! 숫자를 외치며 일어나되, 겹치거나 꼴찌면 벌칙입니다.' },
       { who: 'yoon', text: '이건 눈치가 아니라 심리전이죠.' },
-      { who: 'dochi', text: '하람아, 형 얼굴 보지 마. 표정 다 읽힌다.' },
-      { who: 'haram', mood: { haram: 'happy' }, text: '저 이번엔 진짜 안 져요! (하람을 조작합니다)' },
+      { who: 'dochi', text: '우영아, 형 얼굴 보지 마. 표정 다 읽힌다.' },
+      { who: 'haram', mood: { haram: 'happy' }, text: '저 이번엔 진짜 안 져요! (장우영을 조작합니다)' },
     ],
     ep3_outro: [
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'haram', mood: { haram: 'happy' }, text: '봤죠?! 봤죠?!' },
@@ -81,22 +84,22 @@
     // 특별 챕터: 폐지 → 연말 시상식 → 눈 오던 밤
     sp1_a: [
       { bg: 'office_night', show: [], text: '1년 반이 지난 12월. 다음 개편 편성표가 나왔다.' },
-      { text: '아무리 찾아도, 거기에 \'앞면뒷면\'은 없었다.' },
+      { text: '아무리 찾아도, 거기에 \'홍김동전\'은 없었다.' },
       { show: ['cp', 'me'], who: 'cp', mood: { cp: 'sad' }, text: '…미안하다. 위에서 결정이 났어.' },
       { who: 'me', text: '시청률 때문이에요?' },
       { who: 'cp', text: '그것만은 아니야. 회사 사정이… 다들 어렵다.' },
       { show: [], text: '복도에서 다른 PD들과 마주쳤다. 아무도 먼저 말을 꺼내지 못했다.\n눈이 마주치면, 그냥 같이 울었다.' },
-      { bg: 'night', banner: '앞면뒷면을 지켜주세요. 우리는 아직 더 웃고 싶어요.', text: '그 주, 방송국 앞에 트럭 한 대가 섰다.\n전광판엔 팬들이 보낸 문장이 밤새 흘렀다.' },
+      { bg: 'night', banner: '홍김동전을 지켜주세요. 우리는 아직 더 웃고 싶어요.', text: '그 주, 방송국 앞에 트럭 한 대가 섰다.\n전광판엔 팬들이 보낸 문장이 밤새 흘렀다.' },
       { text: '동전은 아직 공중에 있었다. 다만, 떨어질 곳이 정해져 있을 뿐.' },
     ],
     sp1_b: [
-      { bg: 'hall', show: [], text: '그리고 연말. 한빛방송 연예대상.' },
-      { sfx: 'win', text: '"쇼·버라이어티 부문 우수상… 앞면뒷면, 윤!"' },
+      { bg: 'hall', show: [], text: '그리고 연말. KBS 연예대상.' },
+      { sfx: 'win', text: '"우수상… 홍김동전, 주우재!"' },
       { show: ['yoon'], who: 'yoon', mood: { yoon: 'shock' }, text: '…어. 저요?' },
       { who: 'yoon', mood: { yoon: 'sad' }, text: '아… 진짜 안 울려고 했는데.' },
       { who: 'yoon', text: '저 원래 이런 거 안 어울리는 사람인 거, 다들 아시잖아요.' },
       { who: 'yoon', text: '근데 이 사람들 만난 게… 제 인생에서 제일 운 좋은 동전이었어요.' },
-      { show: ['maru', 'bomi', 'yoon', 'dochi', 'haram'], mood: { maru: 'sad', bomi: 'sad', dochi: 'sad', haram: 'sad', yoon: 'sad' }, who: 'yoon', text: '마루 누나, 봄이 누나, 도치 형, 하람아.\n우리… 진짜, 진짜 잘했어요.' },
+      { show: ['maru', 'bomi', 'yoon', 'dochi', 'haram'], mood: { maru: 'sad', bomi: 'sad', dochi: 'sad', haram: 'sad', yoon: 'sad' }, who: 'yoon', text: '숙이 누나, 진경이 누나, 세호 형, 우영아.\n우리… 진짜, 진짜 잘했어요.' },
       { text: '객석 어딘가에서 누군가 먼저 울기 시작했다.\n그리고 아무도, 멈추지 못했다.' },
     ],
     sp1_snow_intro: [
@@ -107,10 +110,10 @@
     ],
     sp1_c: [
       { bg: 'night', show: ['maru'], who: 'maru', text: '얼른 들어가. 감기 걸린다.' },
-      { text: '팬들은 쉽게 돌아가지 않았다.\n마루도 쉽게 들어가지 않았다.' },
+      { text: '팬들은 쉽게 돌아가지 않았다.\n숙이 언니도 쉽게 들어가지 않았다.' },
       { who: 'maru', mood: { maru: 'happy' }, text: '…우리 또 봐요. 동전, 아직 안 떨어졌거든.' },
       { show: [], text: '그날 밤, 눈이 아주 많이 왔다.' },
-      { text: '— 다음 이야기: 「보릿고개」\n그리고 새로운 이름, 「덜컹덜컹 원정대」 —' },
+      { text: '— 다음 이야기: 「보릿고개」\n그리고 새로운 이름, 「도라이버」 —' },
     ],
   };
 
@@ -123,8 +126,8 @@
         { q: '500원 동전에 그려진 새는?', a: ['학', '까치', '독수리', '비둘기'] },
         { q: '10원 동전에 그려진 탑은?', a: ['다보탑', '석가탑', '첨성대', '숭례문'] },
         { q: '50원 동전에 그려진 것은?', a: ['벼 이삭', '무궁화', '소나무', '거북선'] },
-        { q: '섭외 때 "키 크다고 다 잘하는 거 아니에요"라고 한 멤버는?', a: ['윤', '도치', '하람', '마루'] },
-        { q: '"시키면 다 해요!"를 외친 막내의 이름은?', a: ['하람', '봄이', '윤', '도치'] },
+        { q: '섭외 때 "키 크다고 다 잘하는 거 아니에요"라고 한 멤버는?', a: ['주우재', '조세호', '장우영', '김숙'] },
+        { q: '섭외 때 "시키면 다 해요!"라고 한 멤버는?', a: ['장우영', '홍진경', '주우재', '조세호'] },
       ] },
     { id: 'ep2', no: 2, title: '줄넘기 대소동', sub: '타이밍 액션', game: 'jumprope', intro: 'ep2_intro', outro: 'ep2_outro', stars: [30, 60, 90] },
     { id: 'ep3', no: 3, title: '눈치 한 판', sub: '심리전', game: 'nunchi', intro: 'ep3_intro', outro: 'ep3_outro', stars: [40, 80, 120] },
@@ -140,7 +143,7 @@
   D.special = { id: 'sp1', title: '눈 오던 밤', sub: '특별 챕터' };
 
   D.fanLines = [
-    '기다릴게요, 진짜로!', '감기 조심하세요!', '앞면뒷면 최고예요', '덕분에 1년 반 행복했어요',
+    '기다릴게요, 진짜로!', '감기 조심하세요!', '홍김동전 최고예요', '덕분에 1년 반 행복했어요',
     '꼭 다시 만나요!', '울지 마세요 언니…', '우리 아직 안 끝났어요', '고마워요, 진짜 고마워요',
   ];
 })();

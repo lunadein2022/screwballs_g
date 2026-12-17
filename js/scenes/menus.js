@@ -4,27 +4,119 @@
   const sv = () => G.save.data;
 
   // ---------------- 타이틀 ----------------
+  // 시안 v2: 한 가지 주인공 색(노랑) + 포인트(코랄) + 남색 외곽선. 큼직한 자막풍 로고, 단체 사진 구도, 계속 움직이는 화면.
   const T = (G.scenes.title = {});
-  T.enter = function () { this.t = 0; };
+  const NAVY = '#1b1630', CORAL = '#ff5a5f', SUN = '#ffd23f', SUN2 = '#ffc21a', CREAM = '#fff6e0';
+  const CONF = ['#ff5a5f', '#4fd1c5', '#ffffff', '#5aa9ff', '#ff9ec7'];
+  // 단체 사진 배치: 뒷줄(키 큰 멤버) → 앞줄(키 작은 멤버) 순으로 그림
+  const LINEUP = [
+    { id: 'bomi', x: 62, row: 0 }, { id: 'haram', x: 135, row: 0 }, { id: 'yoon', x: 208, row: 0 },
+    { id: 'maru', x: 98, row: 1 }, { id: 'dochi', x: 172, row: 1 },
+  ];
+  const ease = (k) => { k = G.clamp(k, 0, 1); const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }; // 살짝 튕기는 등장
+  T.enter = function () {
+    this.t = 0; this.hop = {}; this.nextHop = 2.2;
+    this.conf = Array.from({ length: 34 }, () => ({ x: G.rand(0, G.W), y: G.rand(-480, 0), v: G.rand(22, 46), w: G.rand(0, 6), c: G.pick(CONF), s: G.randi(2, 3) }));
+  };
   T.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W;
-    G.art.bg(ctx, 'stage', this.t);
-    const spin = this.t * 5;
-    G.art.coin(ctx, W / 2, 96 + Math.sin(this.t * 2) * 4, 34, spin, Math.cos(spin) > 0 ? '앞' : '뒤');
-    G.text('앞면뒷면', W / 2, 146, { size: 36, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
-    G.text('동전 하나로 시작된 예능 이야기', W / 2, 192, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
-    D().members.forEach((id, k) => G.art.char(ctx, D().cast[id], W / 2 + (k - 2) * 50, 330, 3, { t: this.t }));
+    const t = this.t, ctx = G.ctx, W = G.W, H = G.H;
+    if (t < 2 && G.input.tap && t > 0.15) { this.t = 2; G.input.tap = null; } // 탭하면 등장 연출 건너뛰기
+
+    // 배경: 회전하는 햇살 + 무대 바닥
+    G.rect(0, 0, W, H, SUN);
+    ctx.save(); ctx.translate(W / 2, 150); ctx.rotate(t * 0.12); ctx.fillStyle = SUN2;
+    for (let i = 0; i < 14; i++) { ctx.rotate((Math.PI * 2) / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-60, -600); ctx.lineTo(60, -600); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    // 망점 무늬 (위쪽 가장자리)
+    for (let y = 4; y < 60; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < W; x += 8) { const r = 1.6 - y / 50; if (r > 0) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(x, y, Math.ceil(r * 2), Math.ceil(r * 2)); } }
+    const FLOOR = 392;
+    G.rect(0, FLOOR, W, H - FLOOR, CORAL);
+    for (let x = -20 + ((t * 20) % 40); x < W; x += 40) { ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x + 20, FLOOR); ctx.lineTo(x + 6, H); ctx.lineTo(x - 14, H); ctx.fill(); }
+    G.rect(0, FLOOR, W, 3, NAVY); G.rect(0, FLOOR + 3, W, 3, '#ff8a8d');
+
+    // 꽃가루
+    for (const c of this.conf) {
+      c.y += c.v * dt; c.x += Math.sin(t * 2 + c.w) * 8 * dt;
+      if (c.y > FLOOR) { c.y = G.rand(-40, -5); c.x = G.rand(0, W); }
+      const ww = Math.max(1, Math.round(Math.abs(Math.cos(t * 4 + c.w)) * c.s));
+      G.rect(c.x, c.y, ww, c.s, c.c);
+    }
+
+    // 멤버: 아래에서 하나씩 튀어 올라 등장, 가끔 한 명씩 점프
+    if (t > this.nextHop) { const m = G.pick(LINEUP); this.hop[m.id] = t; this.nextHop = t + G.rand(1.2, 2.4); }
+    LINEUP.forEach((m, k) => {
+      const ch = D().cast[m.id]; if (!ch) return;
+      const appear = ease((t - 0.7 - k * 0.12) / 0.45);
+      const feet = FLOOR + 2 + m.row * 14;
+      let y = feet + (1 - appear) * 220;
+      const h0 = this.hop[m.id];
+      if (h0 !== undefined && t - h0 < 0.45) y -= Math.sin(((t - h0) / 0.45) * Math.PI) * 16;
+      ctx.fillStyle = 'rgba(27,22,48,0.25)';
+      ctx.beginPath(); ctx.ellipse(m.x, feet, 20, 4, 0, 0, Math.PI * 2); ctx.fill();
+      G.art.char(ctx, ch, m.x, Math.round(y), 6, { t, still: true });
+    });
+
+    // 로고: 동전 + 두 줄 자막풍 글자
+    const pop = (d) => ease((t - d) / 0.4);
+    const cs = pop(0.05);
+    if (cs > 0) { const spin = t * 4; G.art.coin(ctx, W / 2, 48 + Math.sin(t * 2.2) * 3, 24 * cs, spin, Math.cos(spin) > 0 ? '앞' : '뒤'); }
+    const logo = (str, x, y, d, rot, col) => {
+      const k = pop(d); if (k <= 0) return;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+      G.outline(str, 0, 0, { size: 46, color: col, stroke: NAVY, sw: 9, depth: 6, depthColor: NAVY });
+      ctx.restore();
+    };
+    const wob = Math.sin(t * 2) * 0.02;
+    logo('홍김', W / 2 - 22, 104, 0.2, -0.08 + wob, '#ffffff');
+    logo('동전', W / 2 + 26, 150, 0.35, -0.08 - wob, CORAL);
+    // 반짝이
+    for (let i = 0; i < 4; i++) {
+      const ph = (t * 0.9 + i * 0.27) % 1, a = Math.sin(ph * Math.PI);
+      const sx = [38, 226, 58, 214][i], sy = [84, 100, 166, 172][i], r = Math.round(a * 5);
+      if (r > 0) { G.rect(sx - r, sy, r * 2 + 1, 1, '#fff'); G.rect(sx, sy - r, 1, r * 2 + 1, '#fff'); }
+    }
+    // 리본 띠
+    const rk = pop(0.5);
+    if (rk > 0) {
+      ctx.save(); ctx.translate(W / 2, 190); ctx.scale(rk, 1);
+      G.rect(-104, 2, 12, 18, '#c23b40'); G.rect(92, 2, 12, 18, '#c23b40');
+      G.rect(-94, -2, 188, 20, NAVY); G.rect(-92, 0, 184, 16, '#ffffff');
+      G.text('동전 하나로 시작된 예능 이야기', 0, 8, { size: 11, align: 'center', base: 'middle', color: NAVY, shadow: false, bold: true });
+      ctx.restore();
+    }
+
+    // 시작 버튼: 두툼한 입체 + 숨쉬듯 커졌다 작아짐 + 빛이 스쳐 지나감
     const hasSave = Object.keys(sv().cleared).length > 0;
-    if (G.button(55, 356, 160, 34, hasSave ? '이어하기' : '시작하기', { key: ['Space', 'Enter'], bold: true, size: 14 })) {
-      if (hasSave) G.go('map');
-      else G.go('story', { script: 'prologue', next: ['casting'] });
+    const bx = 45, by = 412, bw = 180, bh = 38;
+    const hover = G.hit(G.input.pos, bx, by, bw, bh), down = hover && G.input.down;
+    const pulse = down ? 0.97 : 1 + Math.sin(t * 4) * 0.025;
+    const bk = pop(0.9);
+    if (bk > 0) {
+      ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(pulse * bk, pulse * bk); ctx.translate(-bw / 2, -bh / 2);
+      const dy = down ? 4 : 0;
+      G.rect(0, 5, bw, bh, NAVY);
+      G.rect(0, dy, bw, bh, NAVY);
+      G.rect(3, dy + 3, bw - 6, bh - 6, hover ? '#ffd23f' : SUN);
+      G.rect(3, dy + 3, bw - 6, 5, 'rgba(255,255,255,0.6)');
+      G.rect(3, dy + bh - 8, bw - 6, 5, 'rgba(0,0,0,0.12)');
+      ctx.save(); ctx.beginPath(); ctx.rect(3, dy + 3, bw - 6, bh - 6); ctx.clip();
+      const sx = ((t * 120) % (bw + 160)) - 60; ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath(); ctx.moveTo(sx, dy); ctx.lineTo(sx + 14, dy); ctx.lineTo(sx - 6, dy + bh); ctx.lineTo(sx - 20, dy + bh); ctx.fill();
+      ctx.restore();
+      G.outline(hasSave ? '이어하기' : '시작하기', bw / 2, dy + bh / 2 + 1, { size: 17, color: '#ffffff', stroke: NAVY, sw: 5 });
+      ctx.restore();
     }
-    if (hasSave && G.button(80, 400, 110, 24, '처음부터', { size: 11, color: '#d8d0f0' })) {
-      G.save.reset();
-      G.go('story', { script: 'prologue', next: ['casting'] });
+    const tapped = t > 1 && (G.hit(G.input.tap, bx, by, bw, bh + 5) || G.pressed('Space', 'Enter'));
+    if (tapped) {
+      G.input.tap = null; G.sfx('coin');
+      if (hasSave) G.go('map'); else G.go('story', { script: 'prologue', next: ['casting'] });
     }
-    G.text('PROTOTYPE · 팬메이드 · 비상업', W / 2, 456, { size: 10, align: 'center', color: '#7a4a10', shadow: false });
+    if (hasSave) {
+      G.text('처음부터 하기', W / 2, 458, { size: 10, align: 'center', color: '#ffffff', shadow: false, bold: true });
+      if (G.hit(G.input.tap, W / 2 - 40, 454, 80, 16)) { G.input.tap = null; G.save.reset(); G.sfx('blip'); G.go('story', { script: 'prologue', next: ['casting'] }); }
+    }
+    G.text('비공식 팬메이드 · 비상업', W / 2, 470, { size: 9, align: 'center', color: 'rgba(255,255,255,0.85)', shadow: false });
   };
 
   // ---------------- 섭외 (튜토리얼) ----------------
@@ -94,12 +186,12 @@
     G.art.bg(ctx, 'map', this.t);
     const s = sv();
     G.rect(0, 0, W, 56, '#ff5f7e'); G.rect(0, 54, W, 2, '#1b1630');
-    G.text('앞면뒷면 · 시즌 1', 10, 8, { size: 14, color: '#ffffff', bold: true });
+    G.text('홍김동전 · 시즌 1', 10, 8, { size: 14, color: '#ffffff', bold: true });
     if (G.button(W - 62, 6, 54, 20, '타이틀', { size: 10, color: '#d8d0f0' })) G.go('title');
     const aired = D().stages.filter((st) => s.epRating[st.id] !== undefined).pop();
     G.text('시청률 ' + (aired ? s.epRating[aired.id].toFixed(1) + '%' : '-'), 10, 34, { size: 11, color: '#ffffff' });
-    G.text('앞면단 ' + s.fandomA, 110, 34, { size: 11, color: '#fff3a0' });
-    G.text('뒷면단 ' + s.fandomB, 186, 34, { size: 11, color: '#ffffff' });
+    G.text('동전지갑 ' + s.fandomA, 110, 34, { size: 11, color: '#fff3a0' });
+    G.text('저금통 ' + s.fandomB, 186, 34, { size: 11, color: '#ffffff' });
 
     const items = [{ id: 'prologue', no: 0, title: '프롤로그', sub: '기획 회의 · 멤버 섭외', kind: 'story' }]
       .concat(D().stages.map((st) => Object.assign({ kind: 'stage' }, st)))
@@ -136,7 +228,7 @@
     G.rect(12, y, W - 24, 56, '#1b1630');
     G.rect(14, y + 2, W - 28, 52, '#2c2550');
     G.text('COMING SOON  ·  보릿고개 →', 24, y + 9, { size: 10, color: '#9a90c0', shadow: false, bold: true });
-    G.text('덜컹덜컹 원정대', 24, y + 27, { size: 13, color: '#ffd95a', shadow: false, bold: true });
+    G.text('도라이버', 24, y + 27, { size: 13, color: '#ffd95a', shadow: false, bold: true });
     G.text('실제 게임: 시즌 1은 ' + D().SEASON1_EPISODES + '개 스테이지', W / 2, G.H - 18, { size: 10, align: 'center', color: '#7a6a50', shadow: false });
   };
 })();

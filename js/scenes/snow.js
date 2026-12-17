@@ -1,5 +1,5 @@
 // 특별 챕터 「눈 오던 밤」: 실패 없는 감정 장면 (세로 화면, 가로로 긴 팬 줄을 카메라가 따라감)
-// 마루를 움직여 기다린 팬들에게 한 명씩 인사합니다.
+// 김숙을 움직여 기다린 팬들에게 한 명씩 인사합니다.
 (function () {
   const D = () => G.data;
   const S = (G.scenes.snow = {});
@@ -40,7 +40,7 @@
     G.rect(0, FAN_Y - 4 - this.ground, W, G.H, '#eef3fb');
     for (let x = 0; x < W; x += 8) G.rect(x, FAN_Y - 5 - this.ground + ((x / 8) % 2), 8, 2, '#ffffff');
 
-    // 카메라가 마루를 따라감
+    // 카메라가 김숙을 따라감
     this.cam += (G.clamp(this.x - W / 2, 0, WORLD - W) - this.cam) * Math.min(1, dt * 5);
     const cam = Math.round(this.cam);
     const greeted = this.fans.filter((f) => f.greeted).length;

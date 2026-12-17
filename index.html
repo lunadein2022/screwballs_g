@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>앞면뒷면 — 프로토타입</title>
-  <meta name="claude:search" content="가상의 예능 프로그램 「앞면뒷면」을 따라가는 픽셀아트 스토리 게임 프로토타입. 기획 회의와 멤버 섭외 튜토리얼, 동전 던지기로 행운과 벌칙을 정한 뒤 퀴즈·줄넘기·눈치게임 미니게임을 플레이하고, 폐지와 연말 시상식, 눈 오는 밤 팬 인사로 이어지는 특별 챕터를 감상한다. 비주얼노벨과 미니게임 모음이 섞인 레트로 도트 게임." />
+  <title>홍김동전 — 팬메이드 게임</title>
+  <meta name="claude:search" content="KBS2 예능 「홍김동전」과 후속 「도라이버」를 따라가는 비공식 팬메이드 픽셀아트 스토리 게임 프로토타입. 기획 회의와 멤버 섭외 튜토리얼, 동전 던지기로 행운과 벌칙을 정한 뒤 퀴즈·줄넘기·눈치게임 미니게임을 플레이하고, 폐지와 연말 시상식, 눈 오는 밤 팬 인사로 이어지는 특별 챕터를 감상한다. 비주얼노벨과 미니게임 모음이 섞인 레트로 도트 게임." />
   <!-- 한글 픽셀 폰트 Galmuri (SIL OFL): https://github.com/quiple/galmuri -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
   <style>
     html, body { margin: 0; height: 100%; background: #0a0814; overflow: hidden; touch-action: none; }
     body { display: flex; align-items: center; justify-content: center; }
@@ -27,7 +27,7 @@
     G.art.loadOverrides(Object.keys(G.data.cast).concat(['fan0', 'fan1', 'fan2', 'fan3', 'fan4', 'fan5', 'fan6', 'fan7']));
     const start = () => G.init('title');
     if (document.fonts && document.fonts.load) {
-      Promise.race([document.fonts.load('12px "Galmuri11"'), new Promise((r) => setTimeout(r, 1500))]).then(start, start);
+      Promise.race([Promise.all([document.fonts.load('12px "Galmuri11"'), document.fonts.load('bold 12px "Galmuri11"'), document.fonts.load('14px "Galmuri14"')]), new Promise((r) => setTimeout(r, 1500))]).then(start, start);
     } else start();
   </script>
 </body>

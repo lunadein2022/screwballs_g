@@ -100,6 +100,8 @@
   G.pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   G.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   G.shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // 받침 여부에 따라 조사 고르기 (예: 김숙이랑 / 조세호랑)
+  G.josa = (w, withJ, noJ) => { const c = w.charCodeAt(w.length - 1); return w + ((c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28) ? withJ : noJ); };
   G.shake = (t) => { G.shakeT = t || 0.25; };
   G.hit = (p, x, y, w, h) => p && p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
   G.pressed = (...codes) => codes.some((c) => input.pressed.has(c));
@@ -118,6 +120,23 @@
     }
     ctx.fillStyle = o.color || '#fff';
     ctx.fillText(str, x, y);
+  };
+  // 두꺼운 외곽선 글자 (예능 자막풍). depth를 주면 아래로 입체 그림자
+  G.outline = function (str, x, y, o = {}) {
+    const size = o.size || 16;
+    ctx.font = `${o.bold === false ? '' : 'bold '}${size}px ${o.font || G.FONT}`;
+    ctx.textAlign = o.align || 'center';
+    ctx.textBaseline = o.base || 'middle';
+    ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+    const sw = o.sw || Math.max(3, Math.round(size / 6));
+    if (o.depth) {
+      ctx.strokeStyle = o.depthColor || '#1b1630'; ctx.lineWidth = sw;
+      ctx.strokeText(str, x, y + o.depth);
+      ctx.fillStyle = o.depthColor || '#1b1630'; ctx.fillText(str, x, y + o.depth);
+    }
+    ctx.strokeStyle = o.stroke || '#1b1630'; ctx.lineWidth = sw;
+    ctx.strokeText(str, x, y);
+    ctx.fillStyle = o.color || '#fff'; ctx.fillText(str, x, y);
   };
   G.wrap = function (str, maxW, size) {
     ctx.font = `${size || 12}px ${G.FONT}`;
