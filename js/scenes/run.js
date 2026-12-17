@@ -1,7 +1,7 @@
 // 중심 게임: 「녹화장 런」 — 세트장을 달리는 횡스크롤 점프 액션 (가로 640×360)
 // 기본은 발판을 밟아 가는 점프, 코스 중간 '운명의 동전' 관문에서
 //   행운 → 질주 구간(속도 발판 · 동전 길, 동전 2배), 벌칙 → 벌칙 구간(소품 장애물 · 떨어지는 물풍선)
-// 멤버 다섯 명이 한 줄로 달리고, 맨 앞 멤버만 조작. 부딪히면 맨 앞 멤버가 잠시 빠지고 다음 멤버가 이어 달림.
+// 달리기는 자동, 플레이어는 점프만(Space·↑·Z, 길게 누르면 높이). 멤버 다섯 명이 한 줄로 달리고, 부딪히면 맨 앞 멤버가 잠시 빠지고 다음 멤버가 이어 달림.
 // 체크포인트(큐 사인)를 지나면 빠졌던 멤버가 돌아옴. 퀴즈 문: 위·아래 두 길 중 정답 쪽으로 통과.
 (function () {
   const D = () => G.data;
@@ -171,19 +171,12 @@
   R.update = function (dt) {
     const p = this.p, L = this.L, c = G.ui.C, K = G.input.keys;
     const sec = this.secAt(p.x + PW / 2);
-    const left = K.has('ArrowLeft') || K.has('KeyA'), right = K.has('ArrowRight') || K.has('KeyD');
     const held = K.has('Space') || K.has('ArrowUp') || K.has('KeyW') || K.has('KeyZ');
     if (G.pressed('Space', 'ArrowUp', 'KeyW', 'KeyZ')) p.buf = 0.12;
-    if (G.pressed('KeyX', 'ShiftLeft', 'ShiftRight') && this.team.length > 1) {
-      this.team.push(this.team.shift()); G.sfx('blip');
-      this.say = { who: this.team[0], line: G.pick(['교대!', '나 나간다!', '맡겨 줘!']), t: 1.2 };
-    }
-    // 달리기: 누르고 있으면 점점 빨라짐 (질주 구간은 최고 속도가 높음)
-    const acc = p.ground ? 1000 : 700;
-    if (right) { p.vx += acc * dt; p.face = 1; }
-    else if (left) { p.vx -= acc * dt; p.face = -1; }
-    else { const f = (p.ground ? 1300 : 260) * dt; p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx) * f; }
+    // 달리기는 자동: 늘 오른쪽으로 달리고, 플레이어는 점프만 (질주 구간은 더 빠름)
     const maxV = p.dash > 0 ? 330 : sec === 'luck' ? 235 : 165;
+    p.face = 1;
+    if (p.vx < maxV) p.vx = Math.min(maxV, p.vx + (p.ground ? 900 : 600) * dt);
     if (Math.abs(p.vx) > maxV) p.vx = Math.sign(p.vx) * Math.max(maxV, Math.abs(p.vx) - 500 * dt);
     p.dash = Math.max(0, p.dash - dt);
     // 점프: 코요테 타임 · 입력 버퍼 · 짧게 누르면 낮게
@@ -408,7 +401,7 @@
       const on = this.team.includes(id), lead = this.team[0] === id;
       mx += G.ui.chip(mx, G.H - 20, D().cast[id].name, { bg: lead ? c.sun : on ? '#fff' : '#b9b3c6', fg: on ? c.navy : '#6f6884', size: 9 }) + 3;
     });
-    G.ui.hints([['←→', '달리기'], ['Space', '점프'], ['X', '교대']], { x: W - 214, y: G.H - 19 });
+    G.ui.hints([['Space', '점프 (길게 누르면 높이)']], { x: W - 190, y: G.H - 19 });
   };
 
   R.drawGate = function (dt) {
