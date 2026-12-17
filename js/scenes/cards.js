@@ -3,16 +3,19 @@
 //   카드의 면(앞/뒤)이 동전과 같으면 '행운': 웃음 ×2 (동전지갑)
 //   다르면 '벌칙': 타이밍 한 번 — 성공하면 웃음 +2씩 (저금통), 실패하면 그 카드는 0
 //   서로 다른 멤버를 함께 내면 '케미': 한 명 늘 때마다 웃음 +1
+// 미션의 목표 웃음(6→14)을 넘기면 클리어, 못 넘기면 NG. NG 3번이면 녹화 중단. 벌칙 타이밍은 미션이 갈수록 좁고 빨라짐.
 // 미션의 목표 웃음을 넘기면 클리어. 카드 능력·케미는 게임 규칙일 뿐, 실제 인물에 대한 설명이 아님. 대사는 모두 창작.
 (function () {
   const D = () => G.data;
   const MISSIONS = [
-    { title: '오프닝 인사', goal: 5 },
-    { title: '동전 퀴즈 코너', goal: 6 },
-    { title: '몸풀기 게임', goal: 7 },
-    { title: '복불복 벌칙 타임', goal: 8 },
-    { title: '클로징 한마디', goal: 9 },
+    { title: '오프닝 인사', goal: 6 },
+    { title: '동전 퀴즈 코너', goal: 8 },
+    { title: '몸풀기 게임', goal: 10 },
+    { title: '복불복 벌칙 타임', goal: 12 },
+    { title: '클로징 한마디', goal: 14 },
   ];
+  // 미션을 못 채우면 NG. NG가 3번이면 녹화 중단
+  const NG_MAX = 3;
   // 멤버마다 두 장: 앞면 카드 하나, 뒷면 카드 하나 (웃음 값만 다름)
   const DECK = [
     ['maru', '앞', 2], ['maru', '뒤', 3], ['bomi', '앞', 3], ['bomi', '뒤', 2], ['dochi', '앞', 2], ['dochi', '뒤', 2],
@@ -28,7 +31,7 @@
     this.stage = arg.stage;
     this.mod = { type: 'luck', label: '미션 1/5', scoreMul: 1, hard: 1, fandom: 'A' };
     this.t = 0; this.cd = undefined; this.finished = false;
-    this.score = 0; this.round = 0; this.luckN = 0; this.penN = 0; this.clearN = 0;
+    this.score = 0; this.round = 0; this.luckN = 0; this.penN = 0; this.clearN = 0; this.ng = 0; this.aborted = false;
     this.draw = G.shuffle(DECK.map(([id, face, pow], i) => ({ id, face, pow, key: i })));
     this.discard = []; this.hand = [];
     this.refill();
@@ -72,7 +75,7 @@
     if (this.penCards.length) this.penN++;
     this.say = [];
     if (this.luckCards[0]) this.say.push({ id: this.luckCards[0].id, line: G.pick(LUCK) });
-    if (this.penCards[0]) this.say.push({ id: this.penCards[0].id, line: G.pick(PEN) });
+    if (this.penCards[0] && !this.say.some((x) => x.id === this.penCards[0].id)) this.say.push({ id: this.penCards[0].id, line: G.pick(PEN) });
     G.sfx(this.luckCards.length >= this.penCards.length ? 'good' : 'bad');
     if (this.penCards.length) G.shake(0.2);
     G.ui.burst(320, 128, 18, this.luckCards.length ? [c.sun, '#fff', c.mint] : [c.coral, c.purple, '#fff']);
@@ -80,7 +83,8 @@
   };
   K.startPenalty = function () {
     this.state = 'penalty'; this.st = 0;
-    this.zone = G.rand(0.2, 0.7); this.zoneW = 0.2; this.pen = null;
+    this.zoneW = 0.18 - this.round * 0.02; this.zone = G.rand(0.1, 0.9 - this.zoneW); this.pen = null;
+    this.barSpeed = 0.9 + this.round * 0.25;
   };
   K.endPenalty = function (ok) {
     this.pen = ok;
@@ -91,18 +95,19 @@
       G.sfx('good'); G.ui.burst(320, 170, 14, [G.ui.C.coral, '#fff']);
     } else {
       // 실패: 벌칙 카드 웃음은 날아감
-      this.laugh -= this.penCards.reduce((a, x) => a + x.pow, 0);
+      this.laugh = Math.max(0, this.laugh - this.penCards.reduce((a, x) => a + x.pow + 1, 0));
       G.sfx('bad'); G.shake(0.25);
     }
     this.state = 'tally'; this.st = 0; this.shown = 0;
   };
   K.finishRound = function () {
     const clear = this.laugh >= this.m.goal;
-    if (clear) this.clearN++;
+    if (clear) this.clearN++; else this.ng++;
     this.score += clear ? 10 + (this.laugh - this.m.goal) * 2 : this.laugh;
     this.discard.push(...this.played);
     this.round++;
-    if (this.round >= MISSIONS.length) {
+    if (this.ng >= NG_MAX) this.aborted = true;
+    if (this.round >= MISSIONS.length || this.aborted) {
       this.mod.type = this.penN > this.luckN ? 'penalty' : 'luck';
       this.mod.fandom = this.mod.type === 'penalty' ? 'B' : 'A';
       this.state = 'end'; this.st = 0; this.cap = null; this.say = []; G.sfx('win');
@@ -149,6 +154,8 @@
     const mw = G.ui.chip(24, 46, '미션 ' + (this.round < MISSIONS.length ? this.round + 1 : MISSIONS.length) + '/' + MISSIONS.length, { bg: c.coral, fg: '#fff', size: 10 });
     G.text(this.m.title, 32 + mw, 49, { size: 13, color: c.navy, shadow: false, bold: true });
     G.text('목표 웃음 ' + this.m.goal, 612, 55, { size: 12, align: 'right', base: 'middle', color: c.coralD, shadow: false, bold: true });
+    G.text('NG', 452, 55, { size: 10, align: 'right', base: 'middle', color: c.navy, shadow: false, bold: true });
+    for (let i = 0; i < NG_MAX; i++) { G.ui.shape(458 + i * 14, 49, 11, 11, c.navy, 2); G.ui.shape(459 + i * 14, 50, 9, 9, i < this.ng ? c.coral : '#fff', 2); }
 
     // 웃음 막대
     const shownLaugh = this.state === 'tally' || this.state === 'end' ? this.shown : this.state === 'pick' ? 0 : this.laugh;
@@ -165,8 +172,8 @@
     else if (this.state === 'tally') this.frameTally(dt);
     else if (this.state === 'end') {
       this.drawPlayed();
-      G.ui.caption('녹화 종료!', W / 2, 150, this.st, { size: 34, color: c.sun });
-      G.text('미션 ' + this.clearN + ' / ' + MISSIONS.length + ' 클리어', W / 2, 184, { size: 12, align: 'center', color: '#fff', bold: true });
+      G.ui.caption(this.aborted ? '녹화 중단!' : '녹화 종료!', W / 2, 150, this.st, { size: 34, color: this.aborted ? c.coral : c.sun });
+      G.text(this.aborted ? 'NG ' + NG_MAX + '번… 오늘 녹화는 여기까지' : '미션 ' + this.clearN + ' / ' + MISSIONS.length + ' 클리어', W / 2, 184, { size: 12, align: 'center', color: '#fff', bold: true });
       if (this.st > 1.6) G.finishGame(this);
     }
     // 말풍선
@@ -231,7 +238,7 @@
     G.ui.panel(bx - 6, by - 6, bw + 12, 30, { shadow: 3 });
     G.rect(bx, by, bw, 18, '#e9e2d0');
     G.rect(bx + this.zone * bw, by, this.zoneW * bw, 18, c.sun);
-    const ph = (this.st * 0.8) % 2, m = ph < 1 ? ph : 2 - ph;
+    const ph = (this.st * this.barSpeed) % 2, m = ph < 1 ? ph : 2 - ph;
     const mx = bx + m * bw;
     G.rect(mx - 2, by - 4, 4, 26, c.navy);
     G.text('Space · Enter · 화면 터치', W / 2, 184, { size: 10, align: 'center', color: '#fff', bold: true });
@@ -248,11 +255,12 @@
     const done = this.shown >= this.laugh;
     if (done && !this.cap) {
       const clear = this.laugh >= this.m.goal;
-      this.cap = { str: clear ? '미션 클리어!' : '분량 실패…', color: clear ? c.sun : c.coral };
+      this.cap = { str: clear ? '미션 클리어!' : 'NG! 분량 실패…', color: clear ? c.sun : c.coral };
       this.st = 0; G.sfx(clear ? 'good' : 'bad');
     }
     if (this.cap && this.st > 1.2) {
-      if (G.ui.button(424, 310, 200, 40, this.round + 1 < MISSIONS.length ? '다음 미션 ▶' : '녹화 마무리 ▶', { variant: 'primary', size: 12, key: ['Enter', 'Space'] })) this.finishRound();
+      const lastOne = this.round + 1 >= MISSIONS.length || (this.ng + (this.laugh >= this.m.goal ? 0 : 1)) >= NG_MAX;
+      if (G.ui.button(424, 310, 200, 40, !lastOne ? '다음 미션 ▶' : '녹화 마무리 ▶', { variant: 'primary', size: 12, key: ['Enter', 'Space'] })) this.finishRound();
     }
   };
   // 시뮬레이션용 (별 기준 맞추기)
