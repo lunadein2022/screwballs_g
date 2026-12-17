@@ -69,7 +69,7 @@
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '생각보다… 재밌네?' },
       { who: 'dochi', pose: { dochi: 'idea' }, text: '생각보다라뇨. 제가 있는데.' },
       { pose: { dochi: null }, text: '첫 방송이 나갔다. 숫자는 작았지만, 댓글창이 조금씩 시끄러워지기 시작했다.' },
-      { bg: 'office_night', show: ['me'], pose: { me: 'work' }, text: '편집실의 밤. PD는 같은 장면을 몇 번이고 돌려 보고 있었다.' },
+      { bg: 'office_night', show: ['cp', 'me'], pose: { cp: 'work', me: 'work' }, text: '편집실의 밤. PD는 같은 장면을 몇 번이고 돌려 보고 있었다.\n옆자리 작가님도 자막을 고치느라 퇴근을 잊었다.' },
     ],
     ep2_intro: [
       { bg: 'field', show: ['me'], who: 'me', pose: { me: 'radio' }, text: '야외 촬영 준비됐나요? …네, 출발하세요!' },
@@ -104,10 +104,10 @@
     ep4_intro: [
       { bg: 'field', show: ['me'], who: 'me', pose: { me: 'point' }, text: '오늘은 운동회 특집! 첫 종목은 5인6각입니다.' },
       { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], enter: 'run', pose: { me: null }, text: '다섯 사람의 발목이 끈 하나로 묶였다.' },
-      { who: 'yoon', mood: { yoon: 'shock' }, text: '제 다리가 제일 긴데, 이거 공정한 거 맞아요?' },
-      { who: 'bomi', pose: { bomi: 'shout' }, text: '구령은 내가 한다! 하나, 둘! 하나, 둘!' },
-      { who: 'dochi', mood: { dochi: 'shock' }, pose: { bomi: null }, text: '누나, 그 박자면 저 날아가요.' },
-      { who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'run' }, text: '빨리 가는 것보다 같이 가는 게 중요하대요!' },
+      { who: 'yoon', mood: { yoon: 'shock' }, pose: { yoon: 'shout' }, text: '제 다리가 제일 긴데, 이거 공정한 거 맞아요?' },
+      { who: 'bomi', pose: { yoon: null, bomi: 'shout' }, text: '구령은 내가 한다! 하나, 둘! 하나, 둘!' },
+      { who: 'dochi', mood: { dochi: 'shock' }, pose: { bomi: 'run', dochi: 'shout' }, text: '누나, 그 박자면 저 날아가요.' },
+      { who: 'haram', mood: { haram: 'happy' }, pose: { bomi: null, dochi: null, maru: 'run', yoon: 'run', haram: 'run' }, text: '빨리 가는 것보다 같이 가는 게 중요하대요!' },
     ],
     ep4_outro: [
       { bg: 'field', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'sad' }, text: '…끈 풀어 줘. 다리에 감각이 없어.' },
@@ -147,7 +147,7 @@
       { bg: 'office_night', show: ['cp', 'me'], pose: { cp: 'sleep', me: 'work' }, text: '1년 반이 지난 12월. 다음 개편 편성표가 나왔다.' },
       { pose: { cp: null }, text: '아무리 찾아도, 거기에 \'홍김동전\'은 없었다.' },
       { show: ['cp', 'me'], who: 'cp', mood: { cp: 'sad' }, text: '…PD님, 들었어요? 위에서 결정이 났대요.' },
-      { who: 'me', text: '시청률 때문이에요?' },
+      { who: 'me', pose: { me: 'tablet' }, text: '시청률 때문이에요?' },
       { who: 'cp', text: '그것만은 아니래요. 회사 사정이… 다들 어렵대요.' },
       { show: ['cp', 'me'], pose: { cp: 'back', me: 'back' }, text: '복도에서 다른 PD들과 마주쳤다. 아무도 먼저 말을 꺼내지 못했다.\n눈이 마주치면, 그냥 같이 울었다.' },
       { bg: 'night', banner: '홍김동전을 지켜주세요. 우리는 아직 더 웃고 싶어요.', text: '그 주, 방송국 앞에 트럭 한 대가 섰다.\n전광판엔 팬들이 보낸 문장이 밤새 흘렀다.' },

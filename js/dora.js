@@ -159,17 +159,19 @@
   Object.assign(D.scripts, {
     dora_open: [
       { bg: 'office_night', show: [], text: '「보릿고개」\n홍김동전이 끝나고, 계절이 몇 번 바뀌었다.' },
-      { text: '다섯 사람이 다시 한자리에 모일 날을, 팬들은 기다렸다.' },
+      { show: ['maru', 'yoon', 'haram'], pose: { maru: 'work', yoon: 'work', haram: 'work' }, text: '다섯 사람은 각자의 자리에서 각자의 일을 했다.' },
+      { show: [], text: '다섯 사람이 다시 한자리에 모일 날을, 팬들은 기다렸다.' },
       { bg: 'office', show: ['cp', 'me'], who: 'cp', pose: { cp: 'tablet' }, text: 'PD님, 새 프로그램 이름 정해졌어요?' },
       { who: 'me', pose: { me: 'point' }, text: '《도라이버》요.' },
       { who: 'cp', mood: { cp: 'happy' }, pose: { cp: 'write' }, text: '잃어버린 나사를 찾아서… 좋네요. 대본은 이번에도 제가 쓸게요.' },
       { bg: 'dora_studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], enter: 'run', text: '그리고 다섯 명이 다시 모였다.' },
       { who: 'maru', mood: { maru: 'happy' }, text: '봐. 동전, 아직 안 떨어졌다니까.' },
-      { who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'cheer' }, text: '다시 시작이다!!' },
-      { text: '새 이름의 팬들도 생겼다. 이번엔 「공구박스」.' },
+      { who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'cheer', dochi: 'cheer', yoon: 'cheer' }, text: '다시 시작이다!!' },
+      { pose: { haram: null, dochi: null, yoon: null }, text: '새 이름의 팬들도 생겼다. 이번엔 「공구박스」.' },
     ],
     dora_end: [
-      { bg: 'dora_studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], text: '「돌고 돌아 도라이버」. 졸업 사진은 웃는 얼굴로 채웠다.' },
+      { bg: 'dora_studio', show: ['me'], who: 'me', pose: { me: 'camera' }, text: '자, 마지막으로 다 같이 한 장! 웃어요~' },
+      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], text: '「돌고 돌아 도라이버」. 졸업 사진은 웃는 얼굴로 채웠다.' },
       { who: 'maru', mood: { maru: 'happy' }, text: '다들 수고했어. 진짜로.' },
       { who: 'haram', mood: { haram: 'sad' }, text: '누나, 우리 또 만나는 거죠?' },
       { who: 'maru', mood: { maru: 'happy', haram: 'normal' }, pose: { maru: 'cheer' }, text: '당연하지. 동전 던져 봐. 앞면이면 또 보는 거야.' },
