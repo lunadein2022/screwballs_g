@@ -21,7 +21,7 @@
     return img ? Math.round(img.height * baseK(img) * s / 3) : (24 + (ch.tall || 0)) * s;
   };
 
-  const baseK = (img) => (img.height < 70 ? 2 : 1);
+  const baseK = (img) => (img.height < 50 ? 2 : 1);
 
   // ch: 캐릭터 데이터 / cx: 가운데 x / feetY: 발 y / s: 배율(3 = 기본)
   // o: { t, mood: normal|happy|sad|shock, talk, wave, armsUp, flip, still }
