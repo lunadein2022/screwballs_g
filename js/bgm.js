@@ -134,6 +134,26 @@
     return off.startRendering();
   }; // 첫 터치로 소리가 풀렸을 때 다시 시도
   B.refresh = function () { if (G.settings.mute) { const w = want; B.stop(); want = w; } else start(); };
+  // 짧은 음성(멤버 목소리 등) 재생: 파일을 한 번 불러와 두고 재생. file://에서는 조용히 건너뜀
+  const voiceBufs = {};
+  G.voice = {
+    play(url) {
+      if (G.settings.mute || location.protocol === 'file:') return;
+      const go = () => {
+        if (!setup() || ac.state !== 'running' || !voiceBufs[url] || voiceBufs[url] === 'loading') return false;
+        const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 0.95;
+        s.buffer = voiceBufs[url]; s.connect(g); g.connect(ac.destination); s.start();
+        // 목소리가 나오는 동안 배경음악을 줄임
+        if (fileOut) { fileOut.gain.setValueAtTime(0.25, ac.currentTime); fileOut.gain.setValueAtTime(0.8, ac.currentTime + s.buffer.duration); }
+        return true;
+      };
+      if (voiceBufs[url] && voiceBufs[url] !== 'loading') return go();
+      if (!setup()) return;
+      voiceBufs[url] = 'loading';
+      fetch(url).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)))
+        .then((b) => { voiceBufs[url] = b; go(); }).catch(() => { delete voiceBufs[url]; });
+    },
+  };
   // 장면별 배경음악 (회차별 곡은 정해지는 대로 추가)
   B.forScene = { title: 'title', settings: 'title', map: 'title' };
 })();

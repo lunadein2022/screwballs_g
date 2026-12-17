@@ -57,6 +57,19 @@
       { who: 'bomi', mood: { bomi: 'happy', haram: 'normal' }, pose: { haram: null, bomi: 'wink' }, text: '우영아, 그 텐션 첫 회에 다 쓰면 안 돼~' },
       { pose: { bomi: null }, text: '그렇게 다섯 명과 동전 하나가 모였다.\n아무도 몰랐다. 이 동전이 몇 번이나 공중에서 돌게 될지.' },
     ],
+    ep0_intro: [
+      { bg: 'beginz', show: [], text: '홍김동전, 그 시작.\n붉은 벽돌 방에 의자 다섯 개가 놓였다.' },
+      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], enter: 'run', text: '그리고 — 처음 보는 조합의 다섯 사람이 앉았다.' },
+      { who: 'dochi', mood: { dochi: 'happy' }, text: '자, 첫 게임 갑니다! 이름하여 조세호 게임, 언행불일치!' },
+      { who: 'yoon', mood: { yoon: 'shock', dochi: 'normal' }, text: '게임 이름에 본인 이름을 붙인다고요?' },
+      { who: 'dochi', text: '앞사람이 손가락으로 보여 준 숫자를 말하고, 내 손가락은 다른 숫자! 말이랑 손이 같으면 탈락!' },
+      { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, text: '헷갈리라고 만든 거지? 좋아, 해 보자!' },
+    ],
+    ep0_outro: [
+      { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '처음 만난 날인데 벌써 정신이 하나도 없네.' },
+      { who: 'haram', mood: { haram: 'happy' }, text: '근데… 재밌는데요?' },
+      { text: '어색함은 손가락 숫자 사이로 사라졌다.\n이 다섯이라면 — 뭔가 될 것 같았다.' },
+    ],
     ep1_intro: [
       { bg: 'studio', show: ['cp', 'me'], who: 'me', pose: { me: 'clap' }, text: '자, 첫 녹화 슛 들어갑니다!' },
       { who: 'cp', pose: { cp: 'radio' }, text: '출연자분들 입장할게요~ 큐!' },
@@ -181,6 +194,8 @@
 
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
   D.stages = [
+    // 0화 「홍김동전 비긴즈」: 사용자 제공 정보(1화 전, 영화 같은 느낌의 회차). 방송 화면 자막의 코너 이름을 따름. 원작 시청률 자료가 없어 시청률은 매기지 않음
+    { id: 'ep0', no: 0, label: '비긴즈', title: '홍김동전 비긴즈', sub: '첫 만남 · 조세호 게임 – 언행불일치', game: 'eonhaeng', coinInLevel: true, noRating: true, intro: 'ep0_intro', outro: 'ep0_outro', stars: [70, 110, 140] },
     { id: 'ep1', no: 1, title: '첫 녹화', sub: '동전 카드 녹화', game: 'cards', coinInLevel: true, intro: 'ep1_intro', outro: 'ep1_outro', stars: [55, 80, 95],
       quiz: [
         // 동전 도안 출처: 한국은행 화폐 안내 (README 참고)

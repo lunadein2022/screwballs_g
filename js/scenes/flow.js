@@ -86,7 +86,7 @@
       s.cleared[this.stage.id] = true;
       if (this.star > prev) {
         s.stars[this.stage.id] = this.star;
-        if (!this.dora) s.epRating[this.stage.id] = this.epRating;
+        if (!this.dora && !this.stage.noRating) s.epRating[this.stage.id] = this.epRating;
       }
       // 시즌1 팬덤은 둘: 행운을 사랑하는 '동전지갑', 벌칙의 웃음을 사랑하는 '저금통'
       // (시즌2에서는 하나의 팬덤으로 합쳐짐 — docs/DESIGN.md)
@@ -125,7 +125,8 @@
       G.ui.chip(W / 2, py + 140, '공구박스 +' + this.gainC, { align: 'center', bg: c.mint, size: 11 });
       G.text(this.mod.type === 'penalty' ? '벌칙을 이겨냈다! 공구박스 열광' : '행운의 회차! 공구박스 환호', W / 2, py + 166, { size: 10, align: 'center', color: c.coralD, shadow: false });
     } else if (this.star > 0) {
-      G.text('이번 회 시청률 ' + this.epRating.toFixed(1) + '%  (기준 ' + this.base.toFixed(1) + '% + 별 보너스)', W / 2, py + 122, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
+      // 원작 시청률 자료가 없는 회차(비긴즈)는 시청률을 매기지 않음
+      G.text(this.stage.noRating ? G.flow.label(this.stage) + ' · 시청률 기록이 없는 회차' : '이번 회 시청률 ' + this.epRating.toFixed(1) + '%  (기준 ' + this.base.toFixed(1) + '% + 별 보너스)', W / 2, py + 122, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
       G.ui.chip(W / 2 - 6, py + 140, '동전지갑 +' + this.gainA, { align: 'right', bg: c.sun, size: 11 });
       G.ui.chip(W / 2 + 6, py + 140, '저금통 +' + this.gainB, { bg: c.coral, fg: '#fff', size: 11 });
       G.text(this.mod.type === 'penalty' ? '벌칙을 이겨냈다! 저금통 열광' : '행운의 회차! 동전지갑 환호', W / 2, py + 166, { size: 10, align: 'center', color: c.coralD, shadow: false });

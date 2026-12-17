@@ -319,7 +319,7 @@
       const xx = RX + (focused ? 6 : 0);
       const dora = it.tab > 0;
       G.ui.panel(xx, y, RW, RH, { fill: !it.unlocked ? '#d8d1c2' : it.kind === 'special' || it.kind === 'ending' ? '#e3e9fb' : focused ? '#fff1c1' : c.paper, border: focused || hover ? c.coral : c.navy, shadow: 3 });
-      const label = it.kind === 'special' ? '특별' : it.kind === 'ending' ? '엔딩' : it.no === 0 ? '프롤로그' : dora ? it.no + '화' : 'EP.' + it.no;
+      const label = it.kind === 'special' ? '특별' : it.kind === 'ending' ? '엔딩' : it.label ? it.label : it.no === 0 ? '프롤로그' : dora ? it.no + '화' : 'EP.' + it.no;
       G.ui.chip(xx + 10, y + 11, label, { bg: it.kind === 'special' || it.kind === 'ending' ? '#3b4a8a' : it.no === 0 ? c.purple : dora ? c.mint : c.coral, fg: dora && it.kind === 'stage' ? c.navy : '#fff', size: 10 });
       G.text(it.title, xx + 72, y + 8, { size: 12, color: it.unlocked ? c.navy : '#8a8296', shadow: false, bold: true });
       const sub = dora && it.kind === 'stage' ? (it.date ? it.date.replace(/-/g, '.') : '공개일 자료 없음') + ' · ' + it.min + '분 · ' + it.sub : it.sub;
