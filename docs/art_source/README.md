@@ -2,6 +2,7 @@
 
 - `01_kim_sook.png` ~ `05_joo_woo_jae.png`: 멤버별 캐릭터 시트 (정면·4방향·표정·동작)
 - `group.png`: 다섯 명 전신 단체 그림 (타이틀 화면에 사용)
+- `06_pd.png`, `07_writer.png`: PD와 작가님 시트 (투명 배경). `tools/sheet/staff_cut.py`로 자름
 
 게임에 쓰는 그림은 `tools/sheet/`의 스크립트로 잘라 만든다.
 

@@ -1,6 +1,6 @@
 // 게임 데이터: 캐릭터, 대사, 스테이지.
 // 비공식 팬메이드. 프로그램·멤버 실명 사용 (제작진 측 양해를 받았다고 사용자가 전달, 2026-12-17).
-// 대사는 모두 새로 쓴 것이며 실제 방송 발언을 옮기지 않습니다. 제작진(나, 오 CP)은 가상 인물입니다.
+// 대사는 모두 새로 쓴 것이며 실제 방송 발언을 옮기지 않습니다. 제작진은 직함(PD, 작가님)으로만 부릅니다.
 (function () {
   const D = (G.data = {});
 
@@ -23,9 +23,11 @@
     haram: { id: 'haram', name: '장우영', role: '멤버', hair: '#f0c84a', hairStyle: 'spiky', tall: 3, top: '#ffffff', bottom: '#5a8ad8', phase: 4,
              quote: '형, 누나들! 시키면 다 해요!', desc: '보통 체형 · 키 큰 편',
              face: { prefix: 'woo', map: { normal: 'normal', happy: 'happy', shock: 'shock', sad: 'puzzled' } } },
-    // 제작진 (가상 인물)
-    me:    { id: 'me',    name: '나 (신입 PD)', hair: '#4a2e1e', hairStyle: 'ponytail', top: '#7a6ad8', bottom: '#333', headset: true, phase: 5 },
-    cp:    { id: 'cp',    name: '오 CP', hair: '#777', hairStyle: 'short', glasses: true, top: '#6b6b6b', bottom: '#333', phase: 6 },
+    // 제작진: PD(나)와 작가님 — 사용자가 준 시트 그림 사용, 이름은 직함으로만
+    me:    { id: 'me',    name: '나 (PD)', hair: '#4a2e1e', hairStyle: 'short', glasses: true, top: '#222', bottom: '#333', headset: true, phase: 5,
+             face: { prefix: 'pd', map: { normal: 'cool', happy: 'happy', shock: 'shock', sad: 'sad', puzzled: 'puzzled' } } },
+    cp:    { id: 'cp',    name: '작가님', hair: '#6b4a3a', hairStyle: 'bob', top: '#6b6b6b', bottom: '#333', phase: 6,
+             face: { prefix: 'writer', map: { normal: 'think', happy: 'happy', shock: 'shock', sad: 'sad', sparkle: 'sparkle' } } },
   };
   D.members = ['maru', 'bomi', 'dochi', 'yoon', 'haram'];
 
@@ -35,14 +37,14 @@
   D.scripts = {
     prologue: [
       { bg: 'office', show: [], text: '어느 여름, KBS 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
-      { show: ['cp', 'me'], who: 'cp', text: '새 예능 기획안, 이번 주까지야. 신입, 뭐 있어?' },
+      { show: ['cp', 'me'], who: 'cp', text: 'PD님, 새 예능 기획안 이번 주까지래요. 뭐 있어요?' },
       { who: 'me', text: '…동전이요.' },
       { who: 'cp', mood: { cp: 'shock' }, text: '동전?' },
       { who: 'me', mood: { cp: 'normal' }, text: '출연자가 뭘 하든, 마지막 결정은 동전이 하는 거예요. 앞면이냐, 뒷면이냐.' },
       { sfx: 'coin', text: '테이블 위로 굴러간 동전 하나가, 회의실 공기를 바꿨다.' },
-      { who: 'cp', text: '운에 맡기는 예능이라… 웃기기만 하면 되지. 멤버는?' },
+      { who: 'cp', text: '운에 맡기는 예능이라… 웃기기만 하면 되죠. 멤버는요?' },
       { who: 'me', mood: { me: 'happy' }, text: '다섯 명이요. 이상하게 안 어울리는데, 같이 있으면 웃긴 사람들.' },
-      { who: 'cp', mood: { cp: 'happy' }, text: '그럼 데려와 봐. 섭외부터 해.' },
+      { who: 'cp', mood: { cp: 'happy' }, text: '좋아요. 섭외부터 해요! 대본은 제가 쓸게요.' },
     ],
     cast_outro: [
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], text: '첫 녹화 날. 스튜디오 조명이 켜졌다.' },
@@ -91,9 +93,9 @@
     sp1_a: [
       { bg: 'office_night', show: [], text: '1년 반이 지난 12월. 다음 개편 편성표가 나왔다.' },
       { text: '아무리 찾아도, 거기에 \'홍김동전\'은 없었다.' },
-      { show: ['cp', 'me'], who: 'cp', mood: { cp: 'sad' }, text: '…미안하다. 위에서 결정이 났어.' },
+      { show: ['cp', 'me'], who: 'cp', mood: { cp: 'sad' }, text: '…PD님, 들었어요? 위에서 결정이 났대요.' },
       { who: 'me', text: '시청률 때문이에요?' },
-      { who: 'cp', text: '그것만은 아니야. 회사 사정이… 다들 어렵다.' },
+      { who: 'cp', text: '그것만은 아니래요. 회사 사정이… 다들 어렵대요.' },
       { show: [], text: '복도에서 다른 PD들과 마주쳤다. 아무도 먼저 말을 꺼내지 못했다.\n눈이 마주치면, 그냥 같이 울었다.' },
       { bg: 'night', banner: '홍김동전을 지켜주세요. 우리는 아직 더 웃고 싶어요.', text: '그 주, 방송국 앞에 트럭 한 대가 섰다.\n전광판엔 팬들이 보낸 문장이 밤새 흘렀다.' },
       { text: '동전은 아직 공중에 있었다. 다만, 떨어질 곳이 정해져 있을 뿐.' },
