@@ -8,7 +8,7 @@
 
   S.enter = function () {
     this.t = 0; this.state = 'intro'; this.introI = 0; this.introT = 0;
-    this.x = 60; this.target = 60; this.flip = false; this.waveT = 0; this.cam = 0;
+    this.x = 60; this.target = 60; this.walking = false; this.walkT = 0; this.flip = false; this.waveT = 0; this.cam = 0;
     this.fans = [];
     for (let i = 0; i < 8; i++) {
       this.fans.push({ i, x: 170 + i * GAP, greeted: false, glow: 0, line: D().fanLines[i], lineT: 0, hearts: [] });
@@ -73,7 +73,7 @@
       else if (!f.greeted && sx > -40 && sx < W + 40) G.text('…', sx, FENCE - 128, { size: 12, align: 'center', color: '#cfe0ff', shadow: false });
     }
 
-    G.art.char(ctx, D().cast.maru, this.x - cam, WALK, 3, { t: this.t, flip: this.flip, wave: this.waveT > 0, mood: this.state === 'end' || this.waveT > 0 ? 'happy' : 'normal' });
+    G.art.char(ctx, D().cast.maru, this.x - cam, WALK, 3, { t: this.t, flip: this.flip, walk: this.walking ? this.walkT : undefined, wave: this.waveT > 0, mood: this.state === 'end' || this.waveT > 0 ? 'happy' : 'normal' });
 
     for (const s of this.flakes) {
       s.y += s.v * dt; s.x += Math.sin(this.t + s.w) * 6 * dt;
@@ -119,7 +119,8 @@
       }
       if (near && G.pressed('Space', 'Enter', 'KeyZ')) this.greet(near);
       const dx = this.target - this.x;
-      if (Math.abs(dx) > 1) { this.x += Math.sign(dx) * Math.min(Math.abs(dx), 110 * dt); this.flip = dx < 0; }
+      this.walking = Math.abs(dx) > 1;
+      if (this.walking) { this.x += Math.sign(dx) * Math.min(Math.abs(dx), 110 * dt); this.flip = dx < 0; this.walkT += dt; }
       else if (!moving) this.target = this.x;
       this.x = G.clamp(this.x, 30, WORLD - 30);
       if (this.waveT > 0) this.waveT -= dt;
@@ -127,7 +128,7 @@
       G.ui.hints([['←/→', '걷기'], ['Enter', '인사'], ['', greeted + ' / ' + this.fans.length + '명']], { color: c.navy });
       if (greeted === this.fans.length) { this.state = 'end'; this.endT = 0; }
     } else {
-      this.endT += dt;
+      this.endT += dt; this.walking = false;
       if (this.endT > 1.2) G.ui.bubble('…고마워요. 진짜로.', this.x - cam, WALK - 108, { size: 12 });
       if (this.endT > 3.4 && this.endT < 900) {
         G.save.data.cleared.sp1 = true; G.save.write();

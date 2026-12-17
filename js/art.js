@@ -23,6 +23,20 @@
       }
     }
   };
+  // 걷기 프레임 (사용자 시트에서 자름, 모두 오른쪽을 봄 — 왼쪽은 좌우 반전)
+  // 홍진경·조세호·PD·작가님: 시트에 그려진 걷기 4프레임 / 김숙·장우영·주우재: 시트에 걷기 프레임이 없어 옆모습 + 보폭 2프레임
+  A.walk = {};
+  const WALK = { bomi: ['walk0', 'walk1', 'walk2', 'walk3'], dochi: ['walk0', 'walk1', 'walk2', 'walk3'], maru: ['side', 'step'], haram: ['side', 'step'], yoon: ['side', 'step'], me: ['walk0', 'walk1', 'walk2', 'walk3'], cp: ['walk0', 'walk1', 'walk2', 'walk3'] };
+  A.loadWalk = function () {
+    for (const id in WALK) {
+      const frames = [];
+      WALK[id].forEach((f, k) => {
+        const img = new Image();
+        img.onload = () => { frames[k] = img; if (frames.filter(Boolean).length === WALK[id].length) A.walk[id] = frames; };
+        img.src = `assets/characters/walk/${id}_${f}.png`;
+      });
+    }
+  };
   A.face = function (ch, mood) {
     if (!ch || !ch.face) return null;
     const f = ch.face.map[mood || 'normal'] || ch.face.map.normal;
@@ -41,7 +55,13 @@
 
   // ch: 캐릭터 데이터 / cx: 가운데 x / feetY: 발 y / s: 배율(3 = 기본)
   // o: { t, mood: normal|happy|sad|shock, talk, wave, armsUp, flip, still }
+  // o.walk: 걷기 시간(초). 값이 있으면 걷기 프레임으로 그림
   A.char = function (ctx, ch, cx, feetY, s, o = {}) {
+    const wf = o.walk !== undefined && A.walk[ch.id];
+    if (wf) {
+      const n = wf.length, k = Math.floor(o.walk * (n === 4 ? 8 : 6)) % n;
+      return drawSprite(ctx, wf[k], ch, cx, feetY, s, Object.assign({}, o, { still: true, mood: o.mood === 'happy' ? null : o.mood, lift: n === 2 && k === 1 ? 1 : 0 }));
+    }
     const img = A.images[ch.id];
     if (img) return drawSprite(ctx, img, ch, cx, feetY, s, o);
     drawCoded(ctx, ch, cx, feetY, s, o);
@@ -56,6 +76,7 @@
     if (o.talk) bob -= Math.round(Math.abs(Math.sin(t * 12)) * 1.5);
     if (o.wave || o.armsUp) bob -= Math.round(Math.abs(Math.sin(t * 8)) * 3);
     if (o.mood === 'happy') bob -= Math.round(Math.abs(Math.sin(t * 6)) * 2);
+    if (o.lift) bob -= Math.round(o.lift * k);
     const x = Math.round(cx - w / 2), y = Math.round(feetY - h + bob);
     ctx.save();
     ctx.imageSmoothingEnabled = false;

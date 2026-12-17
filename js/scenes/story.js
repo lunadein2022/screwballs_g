@@ -8,7 +8,7 @@
     this.lines = D().scripts[arg.script] || [];
     this.next = arg.next || ['map'];
     this.i = -1; this.bg = 'black'; this.show = []; this.mood = {}; this.banner = null; this.t = 0;
-    this.line = null; this.faceT = 0; this.auto = false; this.autoT = 0;
+    this.line = null; this.faceT = 0; this.pos = {}; this.auto = false; this.autoT = 0;
     this.advance();
   };
 
@@ -43,16 +43,24 @@
       G.text(this.banner, W - ((this.t * 60) % (w + W + 20)), 121, { size: 16, color: '#ff9f43', shadow: false, bold: true });
     }
 
-    // 무대 위 인물
+    // 무대 위 인물: 새로 등장하는 사람은 가까운 화면 끝에서 걸어 들어오고, 자리가 바뀌면 걸어서 옮김
     const n = this.show.length, who = this.line && this.line.who;
     const gap = n >= 5 ? 92 : 110;
     this.show.forEach((id, k) => {
       const ch = D().cast[id];
-      const cx = W / 2 + (k - (n - 1) / 2) * gap;
+      const tx = W / 2 + (k - (n - 1) / 2) * gap;
+      let p = this.pos[id];
+      if (!p) p = this.pos[id] = { x: this.t < 0.05 && this.i === 0 && !this.lines[0].walkIn ? tx : (tx < W / 2 ? -40 : W + 40), wt: 0 };
+      const dx = tx - p.x, walking = Math.abs(dx) > 1;
+      if (walking) { p.x += Math.sign(dx) * Math.min(Math.abs(dx), 170 * dt); p.wt += dt; p.dir = dx < 0; }
+      const cx = p.x;
       const talking = who === id && this.chars < this.fullLen();
-      if (who === id) { ctx.fillStyle = 'rgba(255,210,63,0.45)'; ctx.beginPath(); ctx.ellipse(cx, G.art.FLOOR, 34, 7, 0, 0, Math.PI * 2); ctx.fill(); }
-      G.art.char(ctx, ch, cx, G.art.FLOOR, 3, { t: this.t, mood: this.mood[id], talk: talking, flip: cx > W / 2 + 1 });
+      if (who === id && !walking) { ctx.fillStyle = 'rgba(255,210,63,0.45)'; ctx.beginPath(); ctx.ellipse(cx, G.art.FLOOR, 34, 7, 0, 0, Math.PI * 2); ctx.fill(); }
+      G.art.char(ctx, ch, cx, G.art.FLOOR, 3, walking
+        ? { t: this.t, walk: p.wt, flip: p.dir }
+        : { t: this.t, mood: this.mood[id], talk: talking, flip: cx > W / 2 + 1 });
     });
+    for (const id in this.pos) if (!this.show.includes(id)) delete this.pos[id];
 
     const L = this.line;
     if (!L) return;
