@@ -193,9 +193,11 @@
   };
 
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
+  // 대본별 의상 (회차 의상: js/art.js의 COSTUMES)
+  D.scriptCostume = { ep0_intro: 'beginz', ep0_outro: 'beginz' };
   D.stages = [
     // 0화 「홍김동전 비긴즈」: 사용자 제공 정보(1화 전, 영화 같은 느낌의 회차). 방송 화면 자막의 코너 이름을 따름. 원작 시청률 자료가 없어 시청률은 매기지 않음
-    { id: 'ep0', no: 0, label: '비긴즈', title: '홍김동전 비긴즈', sub: '첫 만남 · 조세호 게임 – 언행불일치', game: 'eonhaeng', coinInLevel: true, noRating: true, intro: 'ep0_intro', outro: 'ep0_outro', stars: [70, 110, 140] },
+    { id: 'ep0', no: 0, label: '비긴즈', title: '홍김동전 비긴즈', sub: '첫 만남 · 조세호 게임 – 언행불일치', game: 'eonhaeng', coinInLevel: true, noRating: true, costume: 'beginz', intro: 'ep0_intro', outro: 'ep0_outro', stars: [70, 110, 140] },
     { id: 'ep1', no: 1, title: '첫 녹화', sub: '동전 카드 녹화', game: 'cards', coinInLevel: true, intro: 'ep1_intro', outro: 'ep1_outro', stars: [55, 80, 95],
       quiz: [
         // 동전 도안 출처: 한국은행 화폐 안내 (README 참고)

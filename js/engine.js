@@ -96,6 +96,8 @@
     G.sceneName = name;
     if (!G.scene) throw new Error('scene not found: ' + name);
     if (G.ui) G.ui.reset();
+    // 회차별 의상: 스테이지에 costume이 있거나, 대사 장면이 그 회차 대본이면 입힘
+    if (G.art) { const a = arg || {}; G.art.costumeSet = (a.stage && a.stage.costume) || (a.script && G.data && G.data.scriptCostume && G.data.scriptCostume[a.script]) || null; }
     if (G.bgm) { const m = G.bgm.forScene[name]; if (m) G.bgm.play(m); else G.bgm.stop(); }
     if (G.scene.enter) G.scene.enter(arg || {});
   }

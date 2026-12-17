@@ -126,7 +126,115 @@
     drawCoded(ctx, ch, cx, feetY, s, o);
   };
 
+  // ---------- 회차별 의상: 기존 스프라이트의 옷 색·모자를 바꿔 입힘 (그림은 사용자가 준 시트 그대로, 색만 바꿈) ----------
+  // 비긴즈(사용자가 보낸 방송 화면 기준, 왼쪽부터 김숙·장우영·조세호·홍진경·주우재):
+  //   김숙 회색 두루마기 + 흰 가발·흰 수염 / 장우영 검은 가죽 옷 / 조세호 파란 쾌자 + 청바지 + 검은 허리띠
+  //   홍진경 파란 쾌자 + 흰 바지 + 파란 허리띠 / 주우재 연보라빛 회색 한복 + 회색 바지 + 검은 관(모자)
+  const COSTUMES = {
+    beginz: {
+      maru: { vest: '#9c9ca8', shirt: '#cfcfd6', pants: '#b8b8c2', sash: '#8a8a96', noHat: true, band: '#d6d6dc', hair: '#d2d2da', beard: true },
+      haram: { vest: '#26262f', shirt: '#30303b', pants: '#1f1f27', sash: '#26262f', noHat: true, capHair: '#2b2026' },
+      dochi: { pants: '#6f8fc8', sash: '#26262f' },
+      bomi: { sash: '#3a4bd0' },
+      yoon: { vest: '#aaa6c0', pants: '#8c8c98', sash: '#aaa6c0', hat: '#2a2a33' },
+    },
+  };
+  A.costumeSet = null;
+  const costumeCache = new Map();
+  function hsv(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0;
+    if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return [h, mx ? d / mx : 0, mx / 255];
+  }
+  const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  function dress(img, id, set) {
+    const cos = COSTUMES[set] && COSTUMES[set][id];
+    if (!cos) return img;
+    const key = img.src + '|' + set;
+    if (costumeCache.has(key)) return costumeCache.get(key);
+    let out = img;
+    try {
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+      const x2 = cv.getContext('2d'); x2.drawImage(img, 0, 0);
+      const W = cv.width, H = cv.height, im = x2.getImageData(0, 0, W, H), d = im.data;
+      // 그림 안에서 몸이 차지하는 세로 범위(투명 아닌 부분)
+      let top = H, bot = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 0) { if (y < top) top = y; if (y > bot) bot = y; }
+      const fy = (y) => (y - top) / Math.max(1, bot - top);
+      const paint = (i, c, v, ref) => { const [r, g, b] = hex(c), k = Math.max(0.55, Math.min(1.25, v / ref)); d[i] = Math.min(255, r * k); d[i + 1] = Math.min(255, g * k); d[i + 2] = Math.min(255, b * k); };
+      let skinB = 0, skinL = W, skinR = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4; if (d[i + 3] === 0) continue;
+        const [h, sa, v] = hsv(d[i], d[i + 1], d[i + 2]), f = fy(y);
+        if (f < 0.6 && h >= 12 && h <= 38 && sa > 0.12 && sa < 0.38 && v > 0.85) { if (y > skinB) skinB = y; if (f > 0.12 && f < 0.5) { if (x < skinL) skinL = x; if (x > skinR) skinR = x; } continue; }
+        if (h >= 200 && h <= 260 && sa > 0.35 && f > 0.45) { if (cos.vest) paint(i, cos.vest, v, 0.75); continue; }
+        if ((h <= 15 || h >= 340) && sa > 0.45 && v > 0.35 && f > 0.5) { if (cos.sash) paint(i, cos.sash, v, 0.8); continue; }
+        if (sa < 0.16 && v > 0.72 && f > 0.48) { const c = f > 0.8 ? cos.pants : cos.shirt; if (c) paint(i, c, v, 0.95); continue; }
+        if (sa < 0.16 && v > 0.8 && f < 0.48) { if (cos.band) paint(i, cos.band, v, 0.95); continue; }
+        if (h >= 15 && h <= 55 && sa >= 0.38 && v > 0.38 && f < 0.42) { if (cos.noHat) { d[i + 3] = 0; continue; } if (cos.hat) paint(i, cos.hat, v, 0.85); continue; }
+        // 머리카락(어두운 갈색·검정, 윤곽선보다 밝음): 가발 색으로
+        if (cos.hair && f < 0.5 && v > 0.12 && v < 0.5 && !(h >= 200 && h <= 260)) { paint(i, cos.hair, v + 0.45, 0.85); continue; }
+      }
+      // 모자를 벗기면 남는 모자 윤곽선(머리·얼굴과 닿지 않은 어두운 점)을 지움
+      if (cos.noHat) {
+        // 머리 높이에서 얼굴보다 한참 바깥(모자 챙 자리)은 지움
+        if (skinR > skinL) for (let y = 0; y < H; y++) { if (fy(y) >= 0.4) break; for (let x = 0; x < W; x++) if (x < skinL - 3 || x > skinR + 3) d[(y * W + x) * 4 + 3] = 0; }
+        const dark = (j) => d[j + 3] > 0 && Math.max(d[j], d[j + 1], d[j + 2]) < 80;
+        const kept = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const j = (y * W + x) * 4; return d[j + 3] > 0 && !dark(j); };
+        for (let pass = 0; pass < 2; pass++) {
+          const kill = [];
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const j = (y * W + x) * 4; if (!dark(j) || fy(y) > 0.45) continue;
+            let near = false; for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && kept(x + dx, y + dy)) { near = true; break; }
+            if (!near) kill.push(j);
+          }
+          for (const j of kill) d[j + 3] = 0;
+        }
+        // 몸과 이어지지 않은 조각(모자 챙 부스러기)은 지우고, 가장 큰 덩어리만 남김
+        const lab = new Int32Array(W * H).fill(-1); let best = -1, bestN = 0, id2 = 0;
+        for (let y0 = 0; y0 < H; y0++) for (let x0 = 0; x0 < W; x0++) {
+          const p0 = y0 * W + x0; if (d[p0 * 4 + 3] === 0 || lab[p0] >= 0) continue;
+          let n = 0; const st = [p0]; lab[p0] = id2;
+          while (st.length) { const q = st.pop(); n++; const qx = q % W, qy = (q / W) | 0;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const r = ny * W + nx; if (lab[r] < 0 && d[r * 4 + 3] > 0) { lab[r] = id2; st.push(r); } } }
+          if (n > bestN) { bestN = n; best = id2; } id2++;
+        }
+        for (let q = 0; q < W * H; q++) if (d[q * 4 + 3] > 0 && lab[q] !== best) d[q * 4 + 3] = 0;
+        // 모자에 가려 잘렸던 정수리를 머리카락으로 둥글게 채움
+        let hTop = H; for (let y = 0; y < H && hTop === H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 0) { hTop = y; break; }
+        if (skinR > skinL) {
+          const hc = hex(cos.hair || cos.capHair || '#2e2228'), cxh = (skinL + skinR) / 2, rx = (skinR - skinL) / 2 + 3, ry = 6, cyh = hTop + 3;
+          const isIn = (x, y) => ((x - cxh) / rx) ** 2 + ((y - cyh) / ry) ** 2 <= 1 && y <= hTop + 2;
+          for (let y = Math.max(0, cyh - ry); y <= hTop + 2; y++) for (let x = 0; x < W; x++) {
+            const j = (y * W + x) * 4; if (!isIn(x, y) || d[j + 3] > 0) continue;
+            d[j] = hc[0]; d[j + 1] = hc[1]; d[j + 2] = hc[2]; d[j + 3] = 255;
+          }
+          for (let y = Math.max(0, cyh - ry - 1); y <= hTop + 2; y++) for (let x = 0; x < W; x++) {
+            const j = (y * W + x) * 4; if (d[j + 3] > 0 || isIn(x, y)) continue;
+            if (isIn(x + 1, y) || isIn(x - 1, y) || isIn(x, y + 1)) { d[j] = 27; d[j + 1] = 22; d[j + 2] = 48; d[j + 3] = 255; }
+          }
+        }
+      }
+      x2.putImageData(im, 0, 0);
+      // 흰 수염 (얼굴 아래쪽에 덧그림)
+      if (cos.beard && skinB > 0) {
+        const cx = Math.round((skinL + skinR) / 2), bw = Math.max(6, Math.round((skinR - skinL) * 0.55));
+        x2.fillStyle = '#7c7c86';
+        x2.fillRect(cx - (bw >> 1) - 1, skinB - 3, bw + 2, 1);
+        for (let k = 0; k < 7; k++) { const w = Math.max(2, bw - k * 1.2); x2.fillRect(Math.round(cx - w / 2) - 1, skinB - 2 + k, Math.round(w) + 2, 1); }
+        x2.fillStyle = '#f4f4f6';
+        x2.fillRect(cx - (bw >> 1), skinB - 3, bw, 1);
+        for (let k = 0; k < 6; k++) { const w = Math.max(1, bw - 1 - k * 1.2); x2.fillRect(Math.round(cx - w / 2), skinB - 2 + k, Math.round(w), 1); }
+      }
+      out = cv;
+    } catch (e) { out = img; /* 파일을 바로 연 경우 등 픽셀을 읽을 수 없으면 원래 옷 그대로 */ }
+    costumeCache.set(key, out);
+    return out;
+  }
+
   function drawSprite(ctx, img, ch, cx, feetY, s, o) {
+    if (A.costumeSet && img.src) img = dress(img, ch.id, A.costumeSet);
     const t = o.t || 0;
     const k = (s / 3) * baseK(img);
     const w = Math.round(img.width * k), h = Math.round(img.height * k);
