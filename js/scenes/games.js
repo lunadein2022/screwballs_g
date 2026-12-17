@@ -26,7 +26,7 @@
   Q.frame = function (dt) {
     this.t += dt;
     const ctx = G.ctx, W = G.W, c = G.ui.C;
-    G.art.bg(ctx, 'stage', this.t);
+    G.art.bg(ctx, this.stage.show === 'dora' ? 'dora_studio' : 'stage', this.t);
     D().members.forEach((id, k) => {
       const x = W / 2 + (k - 2) * 100;
       const r = this.react;
@@ -111,7 +111,7 @@
 
     G.gameHud(this);
     G.ui.panel(12, 42, 150, 46);
-    G.text('줄넘기', 24, 50, { size: 10, color: c.sub, shadow: false, bold: true });
+    G.text(this.stage.ropeLabel || '줄넘기', 24, 50, { size: 10, color: c.sub, shadow: false, bold: true });
     G.outline(this.jumps + ' / ' + GOAL, 24, 72, { size: 20, color: c.sun, stroke: c.navy, sw: 4, align: 'left' });
     for (let i = 0; i < 3; i++) G.art.heart(W - 70 + i * 18, 54, i < this.lives ? c.coral : '#555');
     G.ui.hints([['Space', '점프'], ['', '줄이 발밑에 오기 직전에!']], { y: G.H - 18 });
@@ -176,7 +176,7 @@
   N.frame = function (dt) {
     this.t += dt;
     const ctx = G.ctx, W = G.W, c = G.ui.C;
-    G.art.bg(ctx, 'stage', this.t);
+    G.art.bg(ctx, this.stage.show === 'dora' ? 'dora_studio' : 'stage', this.t);
     const seats = ['maru', 'bomi', 'dochi', 'yoon', 'haram'];
     const feet = 318;
     seats.forEach((id, k) => {

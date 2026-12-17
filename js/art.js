@@ -253,10 +253,14 @@
         break;
       }
       case 'studio':
+      case 'dora_studio':
       case 'stage': {
         // 밝은 실내 버라이어티 세트
-        sunburst(W / 2, 120, '#7fd3ff', '#97dcff', 18, 0.05);
-        const panels = [['#ffd23f', 30, 46, 120, 150], ['#ff8aa8', 170, 26, 120, 120], ['#3ccfb4', 350, 26, 120, 120], ['#ffd23f', 490, 46, 120, 150]];
+        const dora = name === 'dora_studio';
+        // 도라이버 세트: 같은 구성, 민트·보라 색 패널
+        if (dora) sunburst(W / 2, 120, '#9be8d6', '#b3f0e2', 18, 0.05); else sunburst(W / 2, 120, '#7fd3ff', '#97dcff', 18, 0.05);
+        const panels = dora ? [['#8e7cf0', 30, 46, 120, 150], ['#ffd23f', 170, 26, 120, 120], ['#ff8aa8', 350, 26, 120, 120], ['#8e7cf0', 490, 46, 120, 150]]
+          : [['#ffd23f', 30, 46, 120, 150], ['#ff8aa8', 170, 26, 120, 120], ['#3ccfb4', 350, 26, 120, 120], ['#ffd23f', 490, 46, 120, 150]];
         for (const [c, x, y, w, h] of panels) { R(x + 4, y + 4, w, h, 'rgba(27,22,48,0.18)'); R(x, y, w, h, c); R(x + 6, y + 6, w - 12, 5, 'rgba(255,255,255,0.55)'); }
         for (let i = 0; i < 21; i++) { const x = 8 + i * 31; R(x, 6, 10, 10, i % 2 ? '#fff' : '#ffef9a'); if (Math.sin(t * 4 + i) > 0) R(x + 3, 9, 4, 4, '#ff9f43'); }
         R(0, F - 14, W, 14, '#ff8a3d'); R(0, F - 14, W, 3, '#ffb36b');
@@ -265,6 +269,7 @@
           A.coin(ctx, W / 2, 166, 34, Math.sin(t * 0.8) * 0.35, '앞');
           G.outline('홍김동전', W / 2, 216, { size: 22, color: '#fff', stroke: '#1b1630', sw: 6, depth: 3 });
         }
+        if (dora) G.outline('도라이버', W / 2, 64, { size: 22, color: '#ffd23f', stroke: '#1b1630', sw: 6, depth: 3 });
         break;
       }
       case 'field': {

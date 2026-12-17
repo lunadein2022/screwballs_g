@@ -2,7 +2,7 @@
 (function () {
   const G = (window.G = { W: 640, H: 360, t: 0, S: 1, scenes: {}, scene: null, fade: null });
   let canvas, ctx;
-  const input = { tap: null, down: false, pos: { x: -99, y: -99 }, keys: new Set(), pressed: new Set() };
+  const input = { tap: null, down: false, wheel: 0, pos: { x: -99, y: -99 }, keys: new Set(), pressed: new Set() };
   G.input = input;
 
   G.init = function (startScene, arg) {
@@ -20,6 +20,7 @@
     canvas.addEventListener('pointermove', (e) => { input.pos = toLogical(e); });
     window.addEventListener('pointerup', () => { input.down = false; });
     canvas.addEventListener('pointermove', () => { input.mouseMoved = true; });
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); input.wheel += Math.sign(e.deltaY); }, { passive: false });
     window.addEventListener('keydown', (e) => {
       if (!input.keys.has(e.code)) input.pressed.add(e.code);
       input.keys.add(e.code);
@@ -39,6 +40,7 @@
       input.tap = null;
       input.pressed.clear();
       input.mouseMoved = false;
+      input.wheel = 0;
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
@@ -265,7 +267,7 @@
   const KEY = 'hongkimdora_v1';
   G.save = {
     data: null,
-    defaults() { return { cleared: {}, stars: {}, epRating: {}, fandomA: 0, fandomB: 0 }; },
+    defaults() { return { cleared: {}, stars: {}, epRating: {}, fandomA: 0, fandomB: 0, fandomC: 0 }; },
     load() {
       try { this.data = Object.assign(this.defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); delete this.data.fandom; }
       catch (e) { this.data = this.defaults(); }

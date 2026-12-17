@@ -182,70 +182,152 @@
   };
 
   // ---------------- 편성표 (회차 선택) ----------------
+  // 탭: 홍김동전 / 도라이버 시즌1~6. 회차는 처음부터 차례대로 열림.
   const M = (G.scenes.map = {});
-  M.enter = function () { this.t = 0; };
+  const ROWS = 5, RX = 232, RW = 392, RY = 76, RH = 40, RS = 44;
+  function allItems() {
+    const list = [{ tab: 0, id: 'prologue', no: 0, title: '프롤로그', sub: '기획 회의 · 멤버 섭외', kind: 'story' }]
+      .concat(D().stages.map((st) => Object.assign({ tab: 0, kind: 'stage' }, st)))
+      .concat([Object.assign({ tab: 0, kind: 'special' }, D().special)])
+      .concat(D().doraStages.map((st) => Object.assign({ tab: st.season, kind: 'stage' }, st)));
+    const sd = sv();
+    let prev = true;
+    list.forEach((it) => {
+      it.cleared = it.kind === 'story' ? true : !!sd.cleared[it.id];
+      it.unlocked = prev; prev = it.cleared;
+      it.ref = it.kind === 'stage' ? (it.show === 'dora' ? D().doraStages.find((x) => x.id === it.id) : D().stages.find((x) => x.id === it.id)) : null;
+    });
+    const last = list[list.length - 1];
+    list.push({ tab: 6, kind: 'ending', id: 'ending', title: '엔딩', sub: '졸업, 그리고…', unlocked: last.cleared, cleared: false });
+    return list;
+  }
+  M.enter = function () {
+    this.t = 0;
+    const items = allItems();
+    const cur = items.filter((it) => it.unlocked && it.kind !== 'ending').pop();
+    this.tab = cur.tab; this.selId = cur.id; this.scroll = 0;
+  };
   M.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W, c = C();
+    const ctx = G.ctx, W = G.W, c = C(), s = sv();
     G.art.bg(ctx, 'map', this.t);
-    const s = sv();
-    header('홍김동전 · 시즌 1 편성표', 'KBS2');
-    if (G.ui.button(W - 92, 5, 80, 24, '타이틀', { variant: 'dark', size: 11, key: 'Escape' })) G.go('title');
+    const items = allItems();
+    const tabUnlocked = (n) => items.some((it) => it.tab === n && it.unlocked);
+    header(this.tab === 0 ? '홍김동전 · 시즌 1 편성표' : '도라이버 · ' + D().doraSeasonLabel(this.tab), this.tab === 0 ? 'KBS2' : '공개 회차');
+    const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD'];
+    if (G.ui.button(W - 92, 5, 80, 24, '타이틀', { variant: 'dark', size: 11, key: 'Escape', noEnter: true, ownsKey: ARROWS })) return G.go('title');
 
-    // 왼쪽: 프로그램 현황
-    G.ui.panel(16, 48, 200, 290, { header: c.coral, headerH: 22 });
-    G.text('프로그램 현황', 28, 53, { size: 12, color: '#fff', shadow: false, bold: true });
-    const aired = D().stages.filter((st) => s.epRating[st.id] !== undefined).pop();
-    G.text('최근 시청률', 30, 84, { size: 10, color: c.sub, shadow: false, bold: true });
-    if (aired) G.outline(s.epRating[aired.id].toFixed(1) + '%', 116, 118, { size: 30, color: c.coral, stroke: c.navy, sw: 6 });
-    else G.text('아직 방송 전', 116, 112, { size: 13, align: 'center', color: c.sub, shadow: false, bold: true });
-    G.text('원작 회차 시청률 + 플레이 보너스', 30, 146, { size: 9, color: c.sub, shadow: false });
-    const maxF = Math.max(60, s.fandomA, s.fandomB);
-    G.text('팬덤', 30, 170, { size: 10, color: c.sub, shadow: false, bold: true });
-    G.text('동전지갑', 30, 188, { size: 11, color: c.navy, shadow: false, bold: true }); G.text(String(s.fandomA), 202, 188, { size: 11, align: 'right', color: c.navy, shadow: false });
-    G.ui.bar(30, 204, 172, 10, s.fandomA / maxF, { fill: c.sun });
-    G.text('저금통', 30, 222, { size: 11, color: c.navy, shadow: false, bold: true }); G.text(String(s.fandomB), 202, 222, { size: 11, align: 'right', color: c.navy, shadow: false });
-    G.ui.bar(30, 238, 172, 10, s.fandomB / maxF, { fill: c.coral });
-    const stars = Object.values(s.stars).reduce((a, b) => a + b, 0);
+    // 탭
+    const tabs = ['홍김동전', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+    let tx = RX;
+    tabs.forEach((label, n) => {
+      const w = n === 0 ? 76 : 48, on = n === this.tab, ok = tabUnlocked(n);
+      G.ui.shape(tx, 44 + (on ? 0 : 3), w, on ? 26 : 23, c.navy, 2);
+      G.ui.shape(tx + 2, 46 + (on ? 0 : 3), w - 4, on ? 22 : 19, on ? (n === 0 ? c.coral : c.mint) : ok ? c.paper : '#d8d1c2', 2);
+      G.text(label, tx + w / 2, 57 + (on ? 0 : 2), { size: 11, align: 'center', base: 'middle', color: on && n === 0 ? '#fff' : ok ? c.navy : '#8a8296', shadow: false, bold: true });
+      if (ok && G.hit(G.input.tap, tx, 44, w, 26)) { this.tab = n; this.selId = null; this.scroll = 0; G.sfx('blip'); }
+      tx += w + 4;
+    });
+    const switchTab = (d) => {
+      let n = this.tab + d;
+      if (n < 0 || n > 6 || !tabUnlocked(n)) return;
+      this.tab = n; this.selId = null; this.scroll = 0; G.sfx('blip');
+    };
+    if (G.pressed('ArrowLeft', 'KeyA', 'KeyQ')) switchTab(-1);
+    if (G.pressed('ArrowRight', 'KeyD', 'KeyE')) switchTab(1);
+
+    const list = items.filter((it) => it.tab === this.tab);
+    let sel = list.findIndex((it) => it.id === this.selId);
+    if (sel < 0) { sel = Math.max(0, list.filter((it) => it.unlocked).length - 1); this.selId = list[sel].id; }
+    const move = (d) => { const n = G.clamp(sel + d, 0, list.length - 1); if (n !== sel) { sel = n; this.selId = list[n].id; G.sfx('blip'); } };
+    if (G.pressed('ArrowUp', 'KeyW')) move(-1);
+    if (G.pressed('ArrowDown', 'KeyS')) move(1);
+    if (G.pressed('PageUp')) move(-ROWS);
+    if (G.pressed('PageDown')) move(ROWS);
+    this.scroll += G.input.wheel;
+    if (this.follow !== this.selId) {
+      // 선택이 바뀌었을 때만 선택한 줄이 보이도록 스크롤
+      this.follow = this.selId;
+      if (sel < this.scroll) this.scroll = sel;
+      if (sel >= this.scroll + ROWS) this.scroll = sel - ROWS + 1;
+    }
+    this.scroll = G.clamp(this.scroll, 0, Math.max(0, list.length - ROWS));
+
+    const play = (it) => {
+      if (!it.unlocked) { G.sfx('bad'); return; }
+      G.sfx('blip');
+      if (it.kind === 'story') G.go('story', { script: 'prologue', next: ['casting'] });
+      else if (it.kind === 'stage') G.flow.startStage(it.ref);
+      else if (it.kind === 'special') G.go('story', { script: 'sp1_a', next: ['story', { script: 'sp1_b', next: ['snow'] }] });
+      else G.go('story', { script: 'dora_end', next: ['map'] });
+    };
+
+    // 왼쪽: 현황
+    G.ui.panel(16, 48, 200, 290, { header: this.tab === 0 ? c.coral : c.mint, headerH: 22 });
+    G.text(this.tab === 0 ? '프로그램 현황' : '도라이버 현황', 28, 53, { size: 12, color: this.tab === 0 ? '#fff' : c.navy, shadow: false, bold: true });
+    if (this.tab === 0) {
+      const aired = D().stages.filter((st) => s.epRating[st.id] !== undefined).pop();
+      G.text('최근 시청률', 30, 84, { size: 10, color: c.sub, shadow: false, bold: true });
+      if (aired) G.outline(s.epRating[aired.id].toFixed(1) + '%', 116, 118, { size: 30, color: c.coral, stroke: c.navy, sw: 6 });
+      else G.text('아직 방송 전', 116, 112, { size: 13, align: 'center', color: c.sub, shadow: false, bold: true });
+      G.text('원작 회차 시청률 + 플레이 보너스', 30, 146, { size: 9, color: c.sub, shadow: false });
+      const maxF = Math.max(60, s.fandomA, s.fandomB);
+      G.text('팬덤', 30, 170, { size: 10, color: c.sub, shadow: false, bold: true });
+      G.text('동전지갑', 30, 188, { size: 11, color: c.navy, shadow: false, bold: true }); G.text(String(s.fandomA), 202, 188, { size: 11, align: 'right', color: c.navy, shadow: false });
+      G.ui.bar(30, 204, 172, 10, s.fandomA / maxF, { fill: c.sun });
+      G.text('저금통', 30, 222, { size: 11, color: c.navy, shadow: false, bold: true }); G.text(String(s.fandomB), 202, 222, { size: 11, align: 'right', color: c.navy, shadow: false });
+      G.ui.bar(30, 238, 172, 10, s.fandomB / maxF, { fill: c.coral });
+    } else {
+      const eps = list.filter((it) => it.kind === 'stage');
+      const done = eps.filter((it) => it.cleared).length;
+      G.text('이번 시즌', 30, 84, { size: 10, color: c.sub, shadow: false, bold: true });
+      G.outline(done + ' / ' + eps.length + '화', 116, 116, { size: 26, color: c.mint, stroke: c.navy, sw: 6 });
+      const nm = D().dora.seasons[this.tab - 1].name;
+      G.text(nm ? '「' + nm + '」' : '시즌 부제 자료 없음', 116, 142, { size: 10, align: 'center', color: c.sub, shadow: false, bold: true });
+      G.text('팬덤', 30, 170, { size: 10, color: c.sub, shadow: false, bold: true });
+      G.text('공구박스', 30, 188, { size: 11, color: c.navy, shadow: false, bold: true }); G.text(String(s.fandomC || 0), 202, 188, { size: 11, align: 'right', color: c.navy, shadow: false });
+      G.ui.bar(30, 204, 172, 10, (s.fandomC || 0) / Math.max(200, s.fandomC || 0), { fill: c.mint });
+      G.text('회차 정보: 공개일 · 분량', 30, 226, { size: 9, color: c.sub, shadow: false });
+      G.text('(사용자 제공 회차표)', 30, 240, { size: 9, color: c.sub, shadow: false });
+    }
+    const tabStages = list.filter((it) => it.kind === 'stage');
+    const stars = tabStages.reduce((a, it) => a + (s.stars[it.id] || 0), 0);
     G.text('모은 별', 30, 266, { size: 10, color: c.sub, shadow: false, bold: true });
     G.ui.star(42, 292, 10, true);
-    G.text('× ' + stars + ' / ' + D().stages.length * 3, 60, 286, { size: 13, color: c.navy, shadow: false, bold: true });
-    G.text('시즌 1은 총 ' + D().SEASON1_EPISODES + '회', 30, 316, { size: 9, color: c.sub, shadow: false });
+    G.text('× ' + stars + ' / ' + tabStages.length * 3, 60, 286, { size: 13, color: c.navy, shadow: false, bold: true });
+    G.text(this.tab === 0 ? '시즌 1은 총 ' + D().SEASON1_EPISODES + '회' : '도라이버는 시즌 6까지', 30, 316, { size: 9, color: c.sub, shadow: false });
 
-    // 오른쪽: 회차 목록
-    const items = [{ id: 'prologue', no: 0, title: '프롤로그', sub: '기획 회의 · 멤버 섭외', kind: 'story' }]
-      .concat(D().stages.map((st) => Object.assign({ kind: 'stage' }, st)))
-      .concat([Object.assign({ kind: 'special' }, D().special)]);
-    let prevCleared = true;
-    items.forEach((it, k) => {
-      const x = 232, y = 48 + k * 46, w = 392, h = 40;
-      const cleared = it.kind === 'story' ? true : !!s.cleared[it.id];
-      const unlocked = prevCleared; prevCleared = cleared;
-      const hs = G.ui.hotspot(x, y, w, h, { disabled: !unlocked });
-      const xx = x + (hs.focused ? 6 : 0);
-      G.ui.panel(xx, y, w, h, { fill: !unlocked ? '#d8d1c2' : it.kind === 'special' ? '#e3e9fb' : hs.focused ? '#fff1c1' : c.paper, border: hs.focused ? c.coral : c.navy, shadow: 3 });
-      const label = it.kind === 'special' ? '특별' : it.no === 0 ? '프롤로그' : 'EP.' + it.no;
-      G.ui.chip(xx + 10, y + 11, label, { bg: it.kind === 'special' ? '#3b4a8a' : it.no === 0 ? c.purple : c.coral, fg: '#fff', size: 10 });
-      G.text(it.title, xx + 92, y + 8, { size: 13, color: unlocked ? c.navy : '#8a8296', shadow: false, bold: true });
-      G.text(it.sub, xx + 92, y + 25, { size: 10, color: c.sub, shadow: false });
-      if (!unlocked) G.text('잠김 · 이전 회차를 먼저', xx + w - 14, y + 20, { size: 10, align: 'right', base: 'middle', color: '#8a8296', shadow: false });
+    // 오른쪽: 회차 목록 (5줄씩 스크롤)
+    list.slice(this.scroll, this.scroll + ROWS).forEach((it, r) => {
+      const k = this.scroll + r, y = RY + r * RS, focused = k === sel;
+      const hover = G.hit(G.input.pos, RX, y, RW, RH);
+      const xx = RX + (focused ? 6 : 0);
+      const dora = it.tab > 0;
+      G.ui.panel(xx, y, RW, RH, { fill: !it.unlocked ? '#d8d1c2' : it.kind === 'special' || it.kind === 'ending' ? '#e3e9fb' : focused ? '#fff1c1' : c.paper, border: focused || hover ? c.coral : c.navy, shadow: 3 });
+      const label = it.kind === 'special' ? '특별' : it.kind === 'ending' ? '엔딩' : it.no === 0 ? '프롤로그' : dora ? it.no + '화' : 'EP.' + it.no;
+      G.ui.chip(xx + 10, y + 11, label, { bg: it.kind === 'special' || it.kind === 'ending' ? '#3b4a8a' : it.no === 0 ? c.purple : dora ? c.mint : c.coral, fg: dora && it.kind === 'stage' ? c.navy : '#fff', size: 10 });
+      G.text(it.title, xx + 72, y + 8, { size: 12, color: it.unlocked ? c.navy : '#8a8296', shadow: false, bold: true });
+      const sub = dora && it.kind === 'stage' ? (it.date ? it.date.replace(/-/g, '.') : '공개일 자료 없음') + ' · ' + it.min + '분 · ' + it.sub : it.sub;
+      G.text(sub, xx + 72, y + 25, { size: 9, color: c.sub, shadow: false });
+      if (!it.unlocked) G.text('잠김', xx + RW - 14, y + 20, { size: 10, align: 'right', base: 'middle', color: '#8a8296', shadow: false });
       else if (it.kind === 'stage') {
         const st = s.stars[it.id] || 0;
-        for (let i = 0; i < 3; i++) G.ui.star(xx + w - 66 + i * 22, y + 20, 8, i < st);
-        if (s.epRating[it.id] !== undefined) G.text(s.epRating[it.id].toFixed(1) + '%', xx + w - 84, y + 20, { size: 10, align: 'right', base: 'middle', color: c.sub, shadow: false, bold: true });
-      } else if (it.kind === 'special' && cleared) G.text('감상 완료', xx + w - 14, y + 20, { size: 10, align: 'right', base: 'middle', color: '#3b4a8a', shadow: false, bold: true });
-      if (hs.kb) G.text('▶', xx - 12 + Math.sin(this.t * 10) * 2, y + 20, { size: 12, base: 'middle', color: c.coral, shadow: false, bold: true });
-      if (hs.clicked) {
-        G.sfx('blip');
-        if (it.no === 0) G.go('story', { script: 'prologue', next: ['casting'] });
-        else if (it.kind === 'stage') G.flow.startStage(it);
-        else G.go('story', { script: 'sp1_a', next: ['story', { script: 'sp1_b', next: ['snow'] }] });
-      }
+        for (let i = 0; i < 3; i++) G.ui.star(xx + RW - 66 + i * 22, y + 20, 8, i < st);
+        if (s.epRating[it.id] !== undefined) G.text(s.epRating[it.id].toFixed(1) + '%', xx + RW - 84, y + 20, { size: 10, align: 'right', base: 'middle', color: c.sub, shadow: false, bold: true });
+      } else if (it.kind === 'special' && it.cleared) G.text('감상 완료', xx + RW - 14, y + 20, { size: 10, align: 'right', base: 'middle', color: '#3b4a8a', shadow: false, bold: true });
+      if (focused) G.text('▶', xx - 12 + Math.sin(this.t * 10) * 2, y + 20, { size: 12, base: 'middle', color: c.coral, shadow: false, bold: true });
+      if (G.hit(G.input.tap, RX, y, RW, RH)) { sel = k; this.selId = it.id; play(it); }
     });
-    const y = 48 + items.length * 46;
-    G.ui.panel(232, y, 392, 40, { fill: c.navy2, border: c.navy, shadow: 3 });
-    G.text('COMING SOON', 246, y + 8, { size: 10, color: '#9a90c0', shadow: false, bold: true });
-    G.text('보릿고개 → 도라이버', 246, y + 22, { size: 12, color: c.sun, shadow: false, bold: true });
-    G.ui.hints([['↑↓', '회차 선택'], ['Enter', '녹화 시작'], ['Esc', '타이틀']], { x: 232, y: G.H - 18 });
+    if (G.pressed('Enter', 'Space')) play(list[sel]);
+    // 스크롤 표시
+    if (list.length > ROWS) {
+      const sbx = RX + RW + 4, sby = RY, sbh = ROWS * RS - 4;
+      G.rect(sbx, sby, 4, sbh, 'rgba(27,22,48,0.15)');
+      G.rect(sbx, sby + Math.round(sbh * this.scroll / list.length), 4, Math.max(8, Math.round(sbh * ROWS / list.length)), c.navy);
+      if (this.scroll > 0 && G.ui.button(RX + RW - 60, RY + ROWS * RS - 2, 28, 16, '▲', { variant: 'soft', size: 9, noEnter: true, ownsKey: ARROWS })) this.scroll--;
+      if (this.scroll < list.length - ROWS && G.ui.button(RX + RW - 28, RY + ROWS * RS - 2, 28, 16, '▼', { variant: 'soft', size: 9, noEnter: true, ownsKey: ARROWS })) this.scroll++;
+    }
+    if (this.tab === 0 && !tabUnlocked(1)) G.text('특별 챕터를 보면 「도라이버」가 열려요', RX, RY + ROWS * RS + 2, { size: 10, color: c.sub, shadow: false, bold: true });
+    G.ui.hints([['↑↓', '회차'], ['←→', '시즌'], ['Enter', '녹화 시작'], ['Esc', '타이틀']], { x: RX, y: G.H - 18 });
   };
 })();

@@ -2,7 +2,16 @@
 (function () {
   const D = () => G.data;
   G.flow = {
-    startStage(stage) { G.go('story', { script: stage.intro, next: ['coin', { stage }] }); },
+    startStage(stage) {
+      const s = G.save.data;
+      // 도라이버 첫 회차: 보릿고개 → 새 프로그램 이야기를 먼저 보여 줌
+      if (stage.id === 'd1_1' && !s.cleared.dora_open) {
+        s.cleared.dora_open = true; G.save.write();
+        return G.go('story', { script: 'dora_open', next: ['story', { script: stage.intro, next: ['coin', { stage }] }] });
+      }
+      G.go('story', { script: stage.intro, next: ['coin', { stage }] });
+    },
+    label: (st) => st.label || 'EP.' + st.no,
   };
 
   // ---------------- 운명의 동전 ----------------
@@ -14,8 +23,8 @@
   C.frame = function (dt) {
     this.t += dt;
     const ctx = G.ctx, W = G.W, c = G.ui.C;
-    G.art.bg(ctx, 'stage', this.t);
-    G.header('EP.' + this.stage.no + '  ' + this.stage.title, '운명의 동전');
+    G.art.bg(ctx, this.stage.show === 'dora' ? 'dora_studio' : 'stage', this.t);
+    G.header(G.flow.label(this.stage) + '  ' + this.stage.title, '운명의 동전');
     const done = this.state === 'done';
     const luck = done && this.mod.type === 'luck';
     G.art.char(ctx, D().cast.dochi, 540, G.art.FLOOR, 3, { t: this.t, armsUp: this.state === 'flip', flip: true, mood: done ? (luck ? 'happy' : 'shock') : 'normal', pose: this.state === 'choose' ? 'idea' : done && luck ? 'cheer' : null });
@@ -25,7 +34,7 @@
       G.art.coin(ctx, 320, 140, 46, Math.sin(this.t * 1.5) * 0.5, '?');
       G.ui.panel(150, 214, 340, 44);
       G.text('어느 면이 나올까요?', 320, 222, { size: 14, align: 'center', color: c.navy, shadow: false, bold: true });
-      G.text('맞히면 행운(동전지갑 ♥) · 틀리면 벌칙(저금통 ♥♥)', 320, 241, { size: 10, align: 'center', color: c.sub, shadow: false });
+      G.text(this.stage.show === 'dora' ? '맞히면 행운(점수 ×1.5) · 틀리면 벌칙(공구박스 ♥♥)' : '맞히면 행운(동전지갑 ♥) · 틀리면 벌칙(저금통 ♥♥)', 320, 241, { size: 10, align: 'center', color: c.sub, shadow: false });
       const pick = (f) => { this.call = f; this.state = 'flip'; this.ft = 0; this.face = Math.random() < 0.5 ? '앞' : '뒤'; G.sfx('jump'); };
       if (G.ui.button(176, 274, 136, 40, '앞면', { key: 'ArrowLeft', ownsKey: ['ArrowLeft', 'ArrowRight'], size: 16, hint: '←' })) pick('앞');
       if (G.ui.button(328, 274, 136, 40, '뒷면', { key: 'ArrowRight', ownsKey: ['ArrowLeft', 'ArrowRight'], size: 16, variant: 'accent', hint: '→' })) pick('뒤');
@@ -47,9 +56,9 @@
     } else {
       G.art.coin(ctx, 320, 140, 46, 0, this.face);
       G.ui.caption(this.face + '면! ' + (luck ? '맞혔다!' : '빗나갔다…'), 320, 214, this.t - this.dt0, { size: 24, color: luck ? c.sun : c.coral });
-      G.ui.chip(320, 236, luck ? '행운: 점수 ×1.5 · 동전지갑 응원' : '벌칙: 난이도 UP · 이겨내면 저금통 열광', { align: 'center', bg: luck ? c.sun : c.coral, fg: luck ? c.navy : '#fff', size: 11 });
+      G.ui.chip(320, 236, luck ? (this.stage.show === 'dora' ? '행운: 점수 ×1.5' : '행운: 점수 ×1.5 · 동전지갑 응원') : (this.stage.show === 'dora' ? '벌칙: 난이도 UP · 이겨내면 공구박스 열광' : '벌칙: 난이도 UP · 이겨내면 저금통 열광'), { align: 'center', bg: luck ? c.sun : c.coral, fg: luck ? c.navy : '#fff', size: 11 });
       if (G.ui.button(230, 276, 180, 40, '녹화 시작! ▶', { variant: 'accent', size: 15, key: 'Space' })) {
-        G.go(this.stage.game, { stage: this.stage, mod: this.mod });
+        G.go(this.stage.game, { stage: this.stage, mod: Object.assign({}, this.mod, { hard: this.mod.hard * (this.stage.hardBase || 1) }) });
       }
     }
     G.ui.drawParticles(dt);
@@ -67,21 +76,28 @@
     const prev = s.stars[this.stage.id] || 0;
     this.gainA = 0; this.gainB = 0;
     // 이번 회 시청률 = 원작 곡선의 기준값 + 별 보너스(별 하나당 +0.1%p)
+    this.dora = this.stage.show === 'dora';
     this.base = D().ratingCurve[this.stage.no - 1] || 1.5;
     this.epRating = +(this.base + 0.1 * this.star).toFixed(1);
     if (this.star > 0) {
       s.cleared[this.stage.id] = true;
       if (this.star > prev) {
         s.stars[this.stage.id] = this.star;
-        s.epRating[this.stage.id] = this.epRating;
+        if (!this.dora) s.epRating[this.stage.id] = this.epRating;
       }
       // 시즌1 팬덤은 둘: 행운을 사랑하는 '동전지갑', 벌칙의 웃음을 사랑하는 '저금통'
       // (시즌2에서는 하나의 팬덤으로 합쳐짐 — docs/DESIGN.md)
-      const main = this.mod.fandom === 'B' ? 'B' : 'A';
-      this.gainA = this.star * (main === 'A' ? 10 : 3);
-      this.gainB = this.star * (main === 'B' ? 20 : 3);
-      s.fandomA += this.gainA;
-      s.fandomB += this.gainB;
+      if (this.dora) {
+        // 도라이버의 팬덤은 하나: 공구박스 (벌칙을 이겨내면 더 크게)
+        this.gainC = this.star * (this.mod.fandom === 'B' ? 15 : 10);
+        s.fandomC = (s.fandomC || 0) + this.gainC;
+      } else {
+        const main = this.mod.fandom === 'B' ? 'B' : 'A';
+        this.gainA = this.star * (main === 'A' ? 10 : 3);
+        this.gainB = this.star * (main === 'B' ? 20 : 3);
+        s.fandomA += this.gainA;
+        s.fandomB += this.gainB;
+      }
       G.save.write();
     }
     G.sfx(this.star > 0 ? 'win' : 'bad');
@@ -89,19 +105,23 @@
   R.frame = function (dt) {
     this.t += dt;
     const ctx = G.ctx, W = G.W, c = G.ui.C;
-    G.art.bg(ctx, 'stage', this.t);
+    G.art.bg(ctx, this.stage.show === 'dora' ? 'dora_studio' : 'stage', this.t);
     D().members.forEach((id, k) => G.art.char(ctx, D().cast[id], W / 2 + (k - 2) * 100, 352, 3, { t: this.t, mood: this.star > 0 ? 'happy' : 'sad', armsUp: this.star >= 2 && k % 2 === 0, pose: this.star >= 3 || (this.star === 2 && k % 2 === 0) ? 'cheer' : null }));
     const k = G.ui.ease(this.t / 0.35);
     const py = Math.round(12 + (1 - k) * -60);
     G.ui.panel(150, py, 340, 180, { header: c.navy, headerH: 24 });
-    G.text('EP.' + this.stage.no + ' 녹화 종료', W / 2, py + 8, { size: 13, align: 'center', color: c.sun, shadow: false, bold: true });
+    G.text(G.flow.label(this.stage) + ' 녹화 종료', W / 2, py + 8, { size: 13, align: 'center', color: c.sun, shadow: false, bold: true });
     G.outline('점수 ' + Math.round(this.score), W / 2, py + 48, { size: 24, color: c.coral, stroke: c.navy, sw: 5, align: 'center' });
     for (let i = 0; i < 3; i++) {
       const at = 0.4 + i * 0.3, on = i < this.star && this.t > at;
       if (on && !this['s' + i]) { this['s' + i] = 1; G.sfx('blip'); G.ui.burst(W / 2 + (i - 1) * 52, py + 92, 10, [c.sun, '#fff']); }
       G.ui.star(W / 2 + (i - 1) * 52, py + 92, 20, on, on ? 1 + Math.max(0, 0.5 - (this.t - at)) : 1);
     }
-    if (this.star > 0) {
+    if (this.star > 0 && this.dora) {
+      G.text('「' + this.stage.title + '」', W / 2, py + 122, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
+      G.ui.chip(W / 2, py + 140, '공구박스 +' + this.gainC, { align: 'center', bg: c.mint, size: 11 });
+      G.text(this.mod.type === 'penalty' ? '벌칙을 이겨냈다! 공구박스 열광' : '행운의 회차! 공구박스 환호', W / 2, py + 166, { size: 10, align: 'center', color: c.coralD, shadow: false });
+    } else if (this.star > 0) {
       G.text('이번 회 시청률 ' + this.epRating.toFixed(1) + '%  (기준 ' + this.base.toFixed(1) + '% + 별 보너스)', W / 2, py + 122, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
       G.ui.chip(W / 2 - 6, py + 140, '동전지갑 +' + this.gainA, { align: 'right', bg: c.sun, size: 11 });
       G.ui.chip(W / 2 + 6, py + 140, '저금통 +' + this.gainB, { bg: c.coral, fg: '#fff', size: 11 });
@@ -111,7 +131,7 @@
       G.outline('재촬영!', W / 2, py + 156, { size: 18, color: c.coral, stroke: c.navy, sw: 4, align: 'center' });
     }
     if (this.star > 0) {
-      if (G.ui.button(W / 2 - 194, 200, 200, 36, '방송 내보내기 ▶', { variant: 'accent', size: 14 })) G.go('story', { script: this.stage.outro, next: ['map'] });
+      if (G.ui.button(W / 2 - 194, 200, 200, 36, '방송 내보내기 ▶', { variant: 'accent', size: 14 })) G.go('story', { script: this.stage.outro, next: this.stage.next || ['map'] });
       if (G.ui.button(W / 2 + 18, 200, 176, 36, '다시 찍기', { variant: 'soft', size: 13 })) G.go('coin', { stage: this.stage });
     } else {
       if (G.ui.button(W / 2 - 194, 200, 200, 36, '다시 찍기 ▶', { variant: 'accent', size: 14 })) G.go('coin', { stage: this.stage });
@@ -124,8 +144,8 @@
   G.gameHud = function (sc) {
     const W = G.W, c = G.ui.C;
     G.rect(0, 0, W, 30, c.navy); G.rect(0, 30, W, 2, c.sun);
-    G.ui.chip(8, 7, 'EP.' + sc.stage.no, { bg: c.sun, size: 10 });
-    G.text(sc.stage.title, 52, 9, { size: 12, color: '#fff', shadow: false, bold: true });
+    const lw = G.ui.chip(8, 7, G.flow.label(sc.stage), { bg: c.sun, size: 10 });
+    G.text(sc.stage.title, 14 + lw, 9, { size: 12, color: '#fff', shadow: false, bold: true });
     G.ui.chip(W / 2, 7, sc.mod.label, { align: 'center', bg: sc.mod.type === 'luck' ? c.mint : c.coral, fg: sc.mod.type === 'luck' ? c.navy : '#fff', size: 10 });
     const sc0 = String(Math.round(sc.score * sc.mod.scoreMul));
     G.outline(sc0, W - 12, 16, { size: 18, color: c.sun, stroke: c.navy, sw: 4, align: 'right' });
