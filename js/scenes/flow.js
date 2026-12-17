@@ -7,10 +7,13 @@
       // 도라이버 첫 회차: 보릿고개 → 새 프로그램 이야기를 먼저 보여 줌
       if (stage.id === 'd1_1' && !s.cleared.dora_open) {
         s.cleared.dora_open = true; G.save.write();
-        return G.go('story', { script: 'dora_open', next: ['story', { script: stage.intro, next: ['coin', { stage }] }] });
+        return G.go('story', { script: 'dora_open', next: ['story', { script: stage.intro, next: G.flow.firstStep(stage) }] });
       }
-      G.go('story', { script: stage.intro, next: ['coin', { stage }] });
+      G.go('story', { script: stage.intro, next: G.flow.firstStep(stage) });
     },
+    // 동전을 코스 안에서 던지는 회차(녹화장 런)는 동전 화면을 건너뛰고 바로 게임으로
+    firstStep: (stage) => (stage.coinInLevel ? [stage.game, { stage }] : ['coin', { stage }]),
+    retry(stage) { const [n, a] = G.flow.firstStep(stage); G.go(n, a); },
     label: (st) => st.label || 'EP.' + st.no,
   };
 
@@ -132,9 +135,9 @@
     }
     if (this.star > 0) {
       if (G.ui.button(W / 2 - 194, 200, 200, 36, '방송 내보내기 ▶', { variant: 'accent', size: 14 })) G.go('story', { script: this.stage.outro, next: this.stage.next || ['map'] });
-      if (G.ui.button(W / 2 + 18, 200, 176, 36, '다시 찍기', { variant: 'soft', size: 13 })) G.go('coin', { stage: this.stage });
+      if (G.ui.button(W / 2 + 18, 200, 176, 36, '다시 찍기', { variant: 'soft', size: 13 })) G.flow.retry(this.stage);
     } else {
-      if (G.ui.button(W / 2 - 194, 200, 200, 36, '다시 찍기 ▶', { variant: 'accent', size: 14 })) G.go('coin', { stage: this.stage });
+      if (G.ui.button(W / 2 - 194, 200, 200, 36, '다시 찍기 ▶', { variant: 'accent', size: 14 })) G.flow.retry(this.stage);
       if (G.ui.button(W / 2 + 18, 200, 176, 36, '편성표로', { variant: 'soft', size: 13, key: 'Escape' })) G.go('map');
     }
     G.ui.drawParticles(dt);

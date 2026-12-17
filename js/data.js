@@ -60,10 +60,10 @@
     ep1_intro: [
       { bg: 'studio', show: ['cp', 'me'], who: 'me', pose: { me: 'clap' }, text: '자, 첫 녹화 슛 들어갑니다!' },
       { who: 'cp', pose: { cp: 'radio' }, text: '출연자분들 입장할게요~ 큐!' },
-      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '첫 미션은 \'동전 퀴즈\'! 동전에 관한 문제와… 여러분에 관한 문제입니다.' },
+      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '첫 미션은 \'녹화장 런\'! 세트장 끝까지 달리면서, 중간중간 퀴즈 문도 통과하세요. 동전에 관한 문제와… 여러분에 관한 문제입니다.' },
       { who: 'yoon', mood: { yoon: 'shock' }, text: '저희에 관한 거요? 만난 지 하루 됐는데?' },
       { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, pose: { bomi: 'cheer' }, text: '그러니까 재밌는 거지!' },
-      { who: 'me', pose: { bomi: null }, text: '녹화 전에 동전부터 던집니다. 맞히면 행운, 틀리면… 벌칙이에요.' },
+      { who: 'me', pose: { bomi: null }, text: '코스 중간에 동전 관문이 있어요. 맞히면 질주 구간, 틀리면… 벌칙 구간이에요.' },
     ],
     ep1_outro: [
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '생각보다… 재밌네?' },
@@ -181,7 +181,7 @@
 
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
   D.stages = [
-    { id: 'ep1', no: 1, title: '첫 녹화', sub: '동전 퀴즈', game: 'quiz', intro: 'ep1_intro', outro: 'ep1_outro', stars: [40, 65, 90],
+    { id: 'ep1', no: 1, title: '첫 녹화', sub: '녹화장 런', game: 'run', coinInLevel: true, intro: 'ep1_intro', outro: 'ep1_outro', stars: [40, 65, 90],
       quiz: [
         // 동전 도안 출처: 한국은행 화폐 안내 (README 참고)
         { q: '100원 동전 앞면에 새겨진 인물은?', a: ['이순신 장군', '세종대왕', '신사임당', '율곡 이이'] },
