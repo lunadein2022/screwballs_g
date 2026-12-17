@@ -4,6 +4,8 @@
   const sv = () => G.save.data;
   const U = () => G.ui;
   const C = () => G.ui.C;
+  // 테스트 빌드: 모든 회차·시즌 탭을 처음부터 열어 둠 (정식 공개 때 false로)
+  G.TEST_UNLOCK_ALL = true;
   const CONF = ['#ff5a5f', '#3ccfb4', '#ffffff', '#59b7ff', '#ff9ec7'];
 
   // 공통: 화면 맨 위 제목 띠 (왼쪽 코랄 꼬리표 + 제목, 오른쪽 버튼 자리)
@@ -78,7 +80,7 @@
     }
 
     // 메뉴
-    const hasSave = Object.keys(sv().cleared).length > 0;
+    const hasSave = Object.keys(sv().cleared).length > 0 || G.TEST_UNLOCK_ALL;
     if (pop(0.8) > 0.5) {
       let y = 206;
       const start = () => G.go('story', { script: 'prologue', next: ['casting'] });
@@ -92,7 +94,7 @@
       }
       if (G.ui.button(76, y, 180, 24, '설정', { variant: 'soft', size: 12 })) G.go('settings', { back: 'title' });
     }
-    G.text('비공식 팬메이드 · 비상업 · v0.3', 12, H - 16, { size: 9, color: 'rgba(255,255,255,0.9)', shadow: false });
+    G.text('비공식 팬메이드 · 비상업 · v0.3' + (G.TEST_UNLOCK_ALL ? ' · 테스트: 모든 회차 열림' : ''), 12, H - 16, { size: 9, color: 'rgba(255,255,255,0.9)', shadow: false });
     G.ui.hints([['↑↓', '선택'], ['Enter', '결정'], ['F11', '전체 화면']], { x: W - 236, y: H - 19, color: '#fff' });
   };
 
@@ -194,17 +196,18 @@
     let prev = true;
     list.forEach((it) => {
       it.cleared = it.kind === 'story' ? true : !!sd.cleared[it.id];
-      it.unlocked = prev; prev = it.cleared;
+      it.unlocked = prev || G.TEST_UNLOCK_ALL; prev = it.cleared;
       it.ref = it.kind === 'stage' ? (it.show === 'dora' ? D().doraStages.find((x) => x.id === it.id) : D().stages.find((x) => x.id === it.id)) : null;
     });
     const last = list[list.length - 1];
-    list.push({ tab: 6, kind: 'ending', id: 'ending', title: '엔딩', sub: '졸업, 그리고…', unlocked: last.cleared, cleared: false });
+    list.push({ tab: 6, kind: 'ending', id: 'ending', title: '엔딩', sub: '졸업, 그리고…', unlocked: last.cleared || G.TEST_UNLOCK_ALL, cleared: false });
     return list;
   }
   M.enter = function () {
     this.t = 0;
     const items = allItems();
-    const cur = items.filter((it) => it.unlocked && it.kind !== 'ending').pop();
+    // 처음 고를 회차: 아직 안 깬 첫 회차 (모두 열린 테스트 빌드에서도 진행 위치에 맞춤)
+    const cur = items.find((it) => it.kind !== 'story' && it.kind !== 'ending' && !it.cleared) || items.filter((it) => it.unlocked && it.kind !== 'ending').pop();
     this.tab = cur.tab; this.selId = cur.id; this.scroll = 0;
   };
   M.frame = function (dt) {
