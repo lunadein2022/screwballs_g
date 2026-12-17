@@ -2,7 +2,7 @@
 // 없으면 코드로 그린 임시 픽셀아트로 대신합니다. 교체 규칙은 docs/PIXELLAB.md 참고.
 // 화면 기준: 세로 270 × 480
 (function () {
-  const A = (G.art = { images: {} });
+  const A = (G.art = { images: {}, faces: {} });
 
   A.loadOverrides = function (ids) {
     for (const id of ids) {
@@ -11,6 +11,22 @@
       img.onerror = () => {};
       img.src = `assets/characters/${id}.png`;
     }
+  };
+  // 대화창 얼굴(표정 카드): assets/faces/<prefix>_<표정>.png
+  A.loadFaces = function (cast) {
+    for (const ch of Object.values(cast)) {
+      if (!ch.face) continue;
+      for (const file of new Set(Object.values(ch.face.map))) {
+        const img = new Image();
+        img.onload = () => { A.faces[ch.face.prefix + '_' + file] = img; };
+        img.src = `assets/faces/${ch.face.prefix}_${file}.png`;
+      }
+    }
+  };
+  A.face = function (ch, mood) {
+    if (!ch || !ch.face) return null;
+    const f = ch.face.map[mood || 'normal'] || ch.face.map.normal;
+    return A.faces[ch.face.prefix + '_' + f] || null;
   };
 
   const EYE = '#2a1e1e', MOUTH = '#a0524b', BLUSH = '#f3a3a3', TEAR = '#7fc8ff', SHOE = '#2b2433';
@@ -21,7 +37,7 @@
     return img ? Math.round(img.height * baseK(img) * s / 3) : (24 + (ch.tall || 0)) * s;
   };
 
-  const baseK = (img) => (img.height < 50 ? 2 : 1);
+  const baseK = (img) => (img.height < 70 ? 2 : 1);
 
   // ch: 캐릭터 데이터 / cx: 가운데 x / feetY: 발 y / s: 배율(3 = 기본)
   // o: { t, mood: normal|happy|sad|shock, talk, wave, armsUp, flip, still }

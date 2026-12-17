@@ -5,18 +5,24 @@
   const D = (G.data = {});
 
   D.cast = {
+    // 캐릭터 그림: 사용자가 준 캐릭터 시트(밀짚모자·파란 조끼 단체복)에서 잘라 씀
     // 외모 특징(헤어·체형)은 사용자가 정해 준 내용: 김숙(단발·키 작음), 홍진경(짧은 머리·키 아주 큼·마름),
     // 조세호(키 작음·통통), 주우재(마름·키 아주 큼), 장우영(보통 체형·키 큰 편)
     maru:  { id: 'maru',  name: '김숙', role: '멤버', hair: '#2b1d14', hairStyle: 'bob', tall: -2, top: '#e85d75', bottom: '#3a3a5a', phase: 0,
-             quote: '다 좋은데… 동전이 나 싫어하면 어떡해?', desc: '단발 · 키 작음' },
+             quote: '다 좋은데… 동전이 나 싫어하면 어떡해?', desc: '단발 · 키 작음',
+             face: { prefix: 'kim', map: { normal: 'happy', happy: 'happy', shock: 'shock', sad: 'sad', love: 'love' } } },
     bomi:  { id: 'bomi',  name: '홍진경', role: '멤버', hair: '#8a3b22', hairStyle: 'short', tall: 6, top: '#ffb13b', bottom: '#4a5a8a', phase: 1,
-             quote: '저 이런 거 진짜 잘해요. 아마도요!', desc: '짧은 머리 · 키 아주 큼 · 마름' },
+             quote: '저 이런 거 진짜 잘해요. 아마도요!', desc: '짧은 머리 · 키 아주 큼 · 마름',
+             face: { prefix: 'hong', map: { normal: 'happy', happy: 'happy', shock: 'shock', sad: 'sad', wink: 'wink' } } },
     dochi: { id: 'dochi', name: '조세호', role: '멤버', hair: '#151515', hairStyle: 'short', glasses: true, tall: -2, top: '#5aa469', bottom: '#2e2e3a', phase: 2,
-             quote: '동전으로 정한다고요? 계약서에 그런 말 없었는데.', desc: '키 작음 · 통통' },
+             quote: '동전으로 정한다고요? 계약서에 그런 말 없었는데.', desc: '키 작음 · 통통',
+             face: { prefix: 'jo', map: { normal: 'smug', happy: 'happy', shock: 'shock', sad: 'sad' } } },
     yoon:  { id: 'yoon',  name: '주우재', role: '멤버', hair: '#3b2a4a', hairStyle: 'swept', tall: 6, top: '#3f6fd8', bottom: '#22223a', phase: 3,
-             quote: '저 키 크다고 다 잘하는 거 아니에요.', desc: '마름 · 키 아주 큼' },
+             quote: '저 키 크다고 다 잘하는 거 아니에요.', desc: '마름 · 키 아주 큼',
+             face: { prefix: 'joo', map: { normal: 'normal', happy: 'happy', shock: 'puzzled', sad: 'normal', smug: 'smug' } } },
     haram: { id: 'haram', name: '장우영', role: '멤버', hair: '#f0c84a', hairStyle: 'spiky', tall: 3, top: '#ffffff', bottom: '#5a8ad8', phase: 4,
-             quote: '형, 누나들! 시키면 다 해요!', desc: '보통 체형 · 키 큰 편' },
+             quote: '형, 누나들! 시키면 다 해요!', desc: '보통 체형 · 키 큰 편',
+             face: { prefix: 'woo', map: { normal: 'normal', happy: 'happy', shock: 'shock', sad: 'puzzled' } } },
     // 제작진 (가상 인물)
     me:    { id: 'me',    name: '나 (신입 PD)', hair: '#4a2e1e', hairStyle: 'ponytail', top: '#7a6ad8', bottom: '#333', headset: true, phase: 5 },
     cp:    { id: 'cp',    name: '오 CP', hair: '#777', hairStyle: 'short', glasses: true, top: '#6b6b6b', bottom: '#333', phase: 6 },

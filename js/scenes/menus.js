@@ -43,19 +43,17 @@
       G.rect(c.x, c.y, ww, c.s, c.c);
     }
 
-    // 멤버: 아래에서 하나씩 튀어 올라 등장, 가끔 한 명씩 점프
-    if (t > this.nextHop) { const m = G.pick(LINEUP); this.hop[m.id] = t; this.nextHop = t + G.rand(1.2, 2.4); }
-    LINEUP.forEach((m, k) => {
-      const ch = D().cast[m.id]; if (!ch) return;
-      const appear = ease((t - 0.7 - k * 0.12) / 0.45);
-      const feet = FLOOR + 2 + m.row * 14;
-      let y = feet + (1 - appear) * 220;
-      const h0 = this.hop[m.id];
-      if (h0 !== undefined && t - h0 < 0.45) y -= Math.sin(((t - h0) / 0.45) * Math.PI) * 16;
+    // 멤버 단체 그림(사용자 제공): 아래에서 튀어 올라 등장, 이후 살짝 들썩
+    const grp = G.art.images.group;
+    if (grp) {
+      const k = ease((t - 0.7) / 0.5);
+      const gx = Math.round((W - grp.width) / 2), gy = Math.round(FLOOR + 6 - grp.height + (1 - k) * 200 + (t > 1.3 ? Math.round(Math.sin(t * 3) * 1) : 0));
       ctx.fillStyle = 'rgba(27,22,48,0.25)';
-      ctx.beginPath(); ctx.ellipse(m.x, feet, 20, 4, 0, 0, Math.PI * 2); ctx.fill();
-      G.art.char(ctx, ch, m.x, Math.round(y), 3, { t, still: true });
-    });
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(gx + 28 + i * 52, FLOOR + 5, 22, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(grp, gx, gy); ctx.restore();
+    } else {
+      LINEUP.forEach((m) => { const ch = D().cast[m.id]; if (ch) G.art.char(ctx, ch, m.x, FLOOR + 2 + m.row * 14, 3, { t }); });
+    }
 
     // 로고: 동전 + 두 줄 자막풍 글자
     const pop = (d) => ease((t - d) / 0.4);

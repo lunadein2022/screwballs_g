@@ -26,6 +26,7 @@
     if (L.banner !== undefined) this.banner = L.banner;
     if (L.sfx) G.sfx(L.sfx);
     if (L.shake) G.shake();
+    if (L.who !== (this.line && this.line.who)) this.faceT = 0;
     this.line = L;
     this.chars = 0;
     this.wrapped = G.wrap(L.text, TEXT_W, SIZE);
@@ -65,12 +66,25 @@
     // 대사창
     G.panel(8, BOX_Y, G.W - 16, BOX_H, { fill: who ? '#fff8e7' : '#efe6ff' });
     if (who) {
-      const name = D().cast[who] ? D().cast[who].name : who;
+      const ch = D().cast[who];
+      const name = ch ? ch.name : who;
+      // 말하는 사람 얼굴 카드: 대사창 왼쪽 위에 걸쳐 2배로 (바뀔 때 살짝 튀어나옴)
+      const face = G.art.face(ch, this.mood[who]);
+      let nx = 16;
+      if (face) {
+        this.faceT = (this.faceT || 0) + dt;
+        const k = Math.min(1, this.faceT / 0.18), pop = Math.round((1 - k) * 10);
+        const fw = face.width * 2, fh = face.height * 2;
+        ctx.save(); ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(face, 12, BOX_Y + 6 - fh + pop, fw, fh);
+        ctx.restore();
+        nx = 12 + fw + 4;
+      }
       ctx.font = `bold 12px ${G.FONT}`;
       const nw = ctx.measureText(name).width + 16;
-      G.rect(16, BOX_Y - 12, nw, 18, '#1b1630');
-      G.rect(18, BOX_Y - 10, nw - 4, 14, '#ffcf4a');
-      G.text(name, 24, BOX_Y - 9, { size: 12, color: '#1b1630', shadow: false, bold: true });
+      G.rect(nx, BOX_Y - 12, nw, 18, '#1b1630');
+      G.rect(nx + 2, BOX_Y - 10, nw - 4, 14, '#ffcf4a');
+      G.text(name, nx + 8, BOX_Y - 9, { size: 12, color: '#1b1630', shadow: false, bold: true });
     }
     const before = Math.floor(this.chars);
     this.chars = Math.min(this.fullLen(), this.chars + dt * 30);
