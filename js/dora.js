@@ -69,16 +69,20 @@
 
   // 부제의 낱말로 미니게임 틀을 고름 (없으면 차례대로 돌아가며)
   const KW = {
-    quiz: ['퀴즈', '프로파일링', '토크', '상담', '발표회', '퍼스널', '자격', '오디션', '취미', '수다', '졸업식', '아카데미', '경연', '고해성사', '며느리', '사생활', '탄생', '대결'],
-    nunchi: ['눈치', '수명게임', '귀신', '탈출', '스나이퍼', '하숙집', '人과', '승부 예측', '별점', '침묵', '실종', '비밀', '카메라', '이겨라', '지옥', '라이벌', 'AI', '영역', '장례식'],
-    jumprope: ['레이스', '운동회', '걷기', '날다', '5PM', '아이돌', '보컬', '데스매치', '캠핑', '목욕', '여고생', '특기생', 'MT', '촌캉스', '휴가', '홀리데이', '산타', '파티', '찬가', '게임,', '여행', '동화'],
+    race: ['레이스', '운동회', '걷기', '여행', 'MT', '촌캉스', '탈출기', '살아남기'],
+    dodge: ['지옥', '귀신', '지하실', '유배', '하숙집', '날다', '실종', '목욕', '수난', '물'],
+    memory: ['프로파일링', '퍼스널', '텔레파시', '동화', '보컬', '아이돌', '5PM', '컬러', '영역', 'AI', '경연', '가족', '커플'],
+    quiz: ['퀴즈', '토크', '상담', '발표회', '자격', '오디션', '취미', '수다', '졸업식', '아카데미', '고해성사', '며느리', '사생활', '탄생', '대결'],
+    nunchi: ['눈치', '수명게임', '스나이퍼', '人과', '승부 예측', '별점', '침묵', '비밀', '카메라', '이겨라', '라이벌', '장례식'],
+    jumprope: ['데스매치', '캠핑', '여고생', '특기생', '휴가', '홀리데이', '산타', '파티', '찬가', '게임,'],
   };
+  const GAMES = ['quiz', 'nunchi', 'jumprope', 'race', 'dodge', 'memory'];
   const pickGame = (title, k) => {
-    for (const g of ['quiz', 'nunchi', 'jumprope']) if (KW[g].some((w) => title.includes(w))) return g;
-    return ['quiz', 'nunchi', 'jumprope'][k % 3];
+    for (const g of ['race', 'dodge', 'memory', 'quiz', 'nunchi', 'jumprope']) if (KW[g].some((w) => title.includes(w))) return g;
+    return GAMES[k % GAMES.length];
   };
-  const STARS = { quiz: [40, 65, 90], jumprope: [30, 60, 90], nunchi: [40, 80, 120] };
-  const SUB = { quiz: '퀴즈 미션', jumprope: '타이밍 미션', nunchi: '눈치 미션' };
+  const STARS = { quiz: [40, 65, 90], jumprope: [30, 60, 90], nunchi: [40, 80, 120], race: [40, 100, 150], dodge: [50, 90, 125], memory: [40, 90, 140] };
+  const SUB = { quiz: '퀴즈 미션', jumprope: '타이밍 미션', nunchi: '눈치 미션', race: '5인6각 레이스', dodge: '물벼락 피하기', memory: '텔레파시 따라하기' };
   const fmtDate = (d) => (d ? d.replace(/-/g, '.') : '공개일 자료 없음');
   D.doraSeasonLabel = (n) => '시즌' + n + (D.dora.seasons[n - 1].name ? ' 「' + D.dora.seasons[n - 1].name + '」' : '');
 
@@ -102,6 +106,9 @@
     quiz: [['yoon', '문제 내 보세요. 머리 쓰는 건 자신 있어요.'], ['dochi', '퀴즈면 제가 또 강하죠.'], ['bomi', '나 이번엔 찍는 거 아니야, 진짜 알아!']],
     nunchi: [['haram', '눈치 게임이면 이번엔 안 져요!'], ['maru', '다들 표정 관리해. 다 보인다.'], ['yoon', '이건 심리전이에요. 서두르면 지는 거예요.']],
     jumprope: [['maru', '몸 쓰는 거야? 내 무릎한테 먼저 물어봐야 돼.'], ['haram', '이건 제 전문이죠!'], ['bomi', '박자만 맞추면 돼, 박자만!']],
+    race: [['dochi', '다리 묶는 거예요? 저 보폭 짧은데…'], ['bomi', '하나, 둘! 하나, 둘! 구령은 내가 할게!'], ['yoon', '제 다리가 길어서 다들 맞춰 주셔야 돼요.']],
+    dodge: [['maru', '물 맞는 거야? 나 오늘 머리 했는데.'], ['haram', '피하는 건 자신 있어요!'], ['dochi', '그림자만 잘 보면 돼요. 그림자!']],
+    memory: [['bomi', '우리 텔레파시 이제 좀 통하지 않아?'], ['yoon', '순서만 외우면 되는 거죠? 쉽네.'], ['haram', '형, 누나들 손 드는 거 잘 볼게요!']],
   };
   const OUTRO = [
     ['maru', 'happy', '오늘도 무사히… 는 아니었지만, 재밌었다.'],
@@ -137,7 +144,7 @@
     const st = Object.assign({}, e, {
       id: 'd' + (si + 1) + '_' + e.no, show: 'dora', season: si + 1, label: 'S' + (si + 1) + '-' + e.no,
       sub: SUB[game], game, stars: STARS[game], ropeLabel: '타이밍 미션',
-      bg: e.title.includes('청룡') ? 'hall' : game === 'jumprope' ? 'field' : 'dora_studio',
+      bg: e.title.includes('청룡') ? 'hall' : game === 'jumprope' || game === 'race' ? 'field' : 'dora_studio',
       hardBase: 1 + si * 0.05,
     });
     st.intro = st.id + '_in'; st.outro = st.id + '_out';
