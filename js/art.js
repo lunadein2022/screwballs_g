@@ -68,6 +68,19 @@
       img.src = `assets/characters/back/${id}.png`;
     }
   };
+  // 대기 동작 (시트의 '대기 4프레임': tools/sheet/idle.py) — 가만히 서 있을 때 숨쉬기·눈 깜빡임
+  A.idle = {};
+  const IDLE = { bomi: 4 };
+  A.loadIdle = function () {
+    for (const id in IDLE) {
+      const frames = [];
+      for (let k = 0; k < IDLE[id]; k++) {
+        const img = new Image();
+        img.onload = () => { frames[k] = img; if (frames.filter(Boolean).length === IDLE[id]) A.idle[id] = frames; };
+        img.src = `assets/characters/idle/${id}_idle${k}.png`;
+      }
+    }
+  };
   A.hasPose = (ch, pose) => !!(pose && A.poses[ch.id + '_' + pose]);
   A.face = function (ch, mood) {
     if (!ch || !ch.face) return null;
@@ -103,6 +116,11 @@
     }
     const pimg = o.pose && A.poses[ch.id + '_' + o.pose];
     if (pimg) return drawSprite(ctx, pimg, ch, cx, feetY, s, Object.assign({}, o, { armsUp: false, wave: false, still: o.pose === 'sleep' || o.still, mood: o.pose === 'back' ? null : o.mood }));
+    const idf = A.idle[ch.id];
+    if (idf) {
+      const k = o.still ? 0 : Math.floor((o.t || 0) * 2.5 + (ch.phase || 0) * 4) % idf.length;
+      return drawSprite(ctx, idf[k], ch, cx, feetY, s, Object.assign({}, o, { still: true }));
+    }
     const img = A.images[ch.id];
     if (img) return drawSprite(ctx, img, ch, cx, feetY, s, o);
     drawCoded(ctx, ch, cx, feetY, s, o);
