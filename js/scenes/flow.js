@@ -58,7 +58,7 @@
       }
     } else {
       G.art.coin(ctx, 320, 140, 46, 0, this.face);
-      G.ui.caption(this.face + '면! ' + (luck ? '맞혔다!' : '빗나갔다…'), 320, 214, this.t - this.dt0, { size: 24, color: luck ? c.sun : c.coral });
+      G.ui.caption((this.face === '앞' ? '앞면' : '뒷면') + '! ' + (luck ? '맞혔다!' : '빗나갔다…'), 320, 214, this.t - this.dt0, { size: 24, color: luck ? c.sun : c.coral });
       G.ui.chip(320, 236, luck ? (this.stage.show === 'dora' ? '행운: 점수 ×1.5' : '행운: 점수 ×1.5 · 동전지갑 응원') : (this.stage.show === 'dora' ? '벌칙: 난이도 UP · 이겨내면 공구박스 열광' : '벌칙: 난이도 UP · 이겨내면 저금통 열광'), { align: 'center', bg: luck ? c.sun : c.coral, fg: luck ? c.navy : '#fff', size: 11 });
       if (G.ui.button(230, 276, 180, 40, '녹화 시작! ▶', { variant: 'accent', size: 15, key: 'Space' })) {
         G.go(this.stage.game, { stage: this.stage, mod: Object.assign({}, this.mod, { hard: this.mod.hard * (this.stage.hardBase || 1) }) });
