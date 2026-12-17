@@ -176,7 +176,7 @@
       { who: 'haram', mood: { haram: 'sad' }, text: '누나, 우리 또 만나는 거죠?' },
       { who: 'maru', mood: { maru: 'happy', haram: 'normal' }, pose: { maru: 'cheer' }, text: '당연하지. 동전 던져 봐. 앞면이면 또 보는 거야.' },
       { sfx: 'coin', pose: { maru: null }, text: '동전이 높이 떠올랐다.' },
-      { bg: 'title', show: [], text: '— 동전은, 아직 떨어지지 않았다 —\n홍김도라 · 끝 (그리고 또)' },
+      { bg: 'title', show: [], text: '— 동전은, 아직 떨어지지 않았다 —\n홍김동전 도라와 주우세호 · 끝 (그리고 또)' },
     ],
   });
 })();

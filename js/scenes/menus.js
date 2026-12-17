@@ -57,14 +57,16 @@
     const cs = pop(0.05);
     if (cs > 0) { const spin = t * 4; G.art.coin(ctx, 56, 52 + Math.sin(t * 2.2) * 3, 22 * cs, spin, Math.cos(spin) > 0 ? '앞' : '뒤'); }
     const wob = Math.sin(t * 2) * 0.02;
-    const logo = (str, x, y, d, rot, col) => {
+    const logo = (str, x, y, d, rot, col, size = 56) => {
       const k = pop(d); if (k <= 0) return;
       ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
-      G.outline(str, 0, 0, { size: 56, color: col, stroke: c.navy, sw: 10, depth: 7, depthColor: c.navy });
+      G.outline(str, 0, 0, { size, color: col, stroke: c.navy, sw: Math.round(size / 5.6), depth: Math.round(size / 8), depthColor: c.navy });
       ctx.restore();
     };
-    logo('홍김', 140, 70, 0.2, -0.07 + wob, '#ffffff');
-    logo('도라', 196, 130, 0.35, -0.07 - wob, c.coral);
+    // 게임 이름 「홍김동전 도라와 주우세호」: 세 줄 로고
+    logo('홍김동전', 160, 50, 0.2, -0.07 + wob, '#ffffff', 40);
+    logo('도라와', 186, 98, 0.3, -0.07 - wob, c.coral, 40);
+    logo('주우세호', 172, 146, 0.4, -0.07 + wob, c.sun, 40);
     for (let i = 0; i < 4; i++) {
       const ph = (t * 0.9 + i * 0.27) % 1, r = Math.round(Math.sin(ph * Math.PI) * 6);
       const sx = [40, 262, 70, 284][i], sy = [100, 46, 160, 120][i];

@@ -1,4 +1,4 @@
-// 홍김도라 윈도우 시험판: 웹게임(index.html)을 Electron 창으로 띄움
+// 홍김동전 도라와 주우세호 윈도우 시험판: 웹게임(index.html)을 Electron 창으로 띄움
 // F11 전체화면 · Esc는 게임이 씀 · 메뉴 막대 숨김
 const { app, BrowserWindow, Menu } = require('electron');
 const path = require('path');
@@ -6,7 +6,7 @@ const path = require('path');
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 720, useContentSize: true, minWidth: 640, minHeight: 360,
-    backgroundColor: '#0a0814', title: '홍김도라 — 팬메이드 게임',
+    backgroundColor: '#0a0814', title: '홍김동전 도라와 주우세호 — 팬메이드 게임',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
