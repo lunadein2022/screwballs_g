@@ -107,8 +107,8 @@
     G.art.bg(G.ctx, 'map', this.t);
     header('설정', 'SETTINGS');
     G.ui.panel(160, 60, 320, 220);
-    G.text('효과음', 184, 86, { size: 13, color: c.navy, shadow: false, bold: true });
-    if (G.ui.button(340, 80, 116, 26, G.settings.mute ? '꺼짐' : '켜짐', { variant: G.settings.mute ? 'soft' : 'mint', size: 12 })) { G.settings.mute = !G.settings.mute; G.saveSettings(); }
+    G.text('소리', 184, 86, { size: 13, color: c.navy, shadow: false, bold: true });
+    if (G.ui.button(340, 80, 116, 26, G.settings.mute ? '꺼짐' : '켜짐', { variant: G.settings.mute ? 'soft' : 'mint', size: 12 })) { G.settings.mute = !G.settings.mute; G.saveSettings(); if (G.bgm) G.bgm.refresh(); }
     G.text('전체 화면', 184, 128, { size: 13, color: c.navy, shadow: false, bold: true });
     if (G.ui.button(340, 122, 116, 26, document.fullscreenElement ? '창 모드로' : '전체 화면으로', { variant: 'soft', size: 12 })) G.toggleFullscreen();
     G.text('저장 데이터', 184, 170, { size: 13, color: c.navy, shadow: false, bold: true });

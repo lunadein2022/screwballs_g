@@ -96,6 +96,7 @@
     G.sceneName = name;
     if (!G.scene) throw new Error('scene not found: ' + name);
     if (G.ui) G.ui.reset();
+    if (G.bgm) { const m = G.bgm.forScene[name]; if (m) G.bgm.play(m); else G.bgm.stop(); }
     if (G.scene.enter) G.scene.enter(arg || {});
   }
 
@@ -251,9 +252,16 @@
   G.unlockAudio = function () {
     try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-      else if (ac.state === 'suspended') ac.resume();
+      const kick = () => G.bgm && G.bgm.kick();
+      if (ac.state === 'suspended') { const r = ac.resume(); if (r && r.then) r.then(kick, () => {}); } else kick();
     } catch (e) { /* 오디오 미지원 환경 */ }
   };
+  G.audioContext = () => ac;
+  // 앱을 내리거나 화면이 꺼지면 소리를 멈추고, 돌아오면 다시
+  document.addEventListener('visibilitychange', () => {
+    if (!ac) return;
+    try { if (document.hidden) ac.suspend(); else { const r = ac.resume(); if (r && r.then) r.then(() => G.bgm && G.bgm.kick(), () => {}); } } catch (e) { /* 무시 */ }
+  });
   function tone(freq, dur, type, vol, delay) {
     const t0 = ac.currentTime + (delay || 0);
     const o = ac.createOscillator();

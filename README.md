@@ -57,6 +57,7 @@ index.html            진입점
 js/engine.js          캔버스, 입력, 장면 전환, UI, 효과음, 저장
 js/art.js             임시 픽셀아트 (PixelLab PNG로 교체할 지점)
 js/data.js            캐릭터, 대사, 스테이지 데이터
+js/bgm.js             8비트 배경음악 (WebAudio로 직접 연주, 곡은 모두 새로 씀)
 js/scenes/story.js    비주얼노벨 대사 장면
 js/scenes/menus.js    타이틀, 섭외(튜토리얼), 회차 지도
 js/scenes/flow.js     동전 던지기, 결과, 스테이지 흐름
