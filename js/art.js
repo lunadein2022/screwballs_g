@@ -1,6 +1,6 @@
 // 아트: PixelLab 스프라이트(assets/characters/*.png)가 있으면 그걸 쓰고,
 // 없으면 코드로 그린 임시 픽셀아트로 대신합니다. 교체 규칙은 docs/PIXELLAB.md 참고.
-// 화면 기준: 세로 270 × 480
+// 화면 기준: 가로 640 × 360
 (function () {
   const A = (G.art = { images: {}, faces: {} });
 
@@ -161,91 +161,103 @@
     p(1, 0, 2, 1); p(4, 0, 2, 1); p(0, 1, 7, 2); p(1, 3, 5, 1); p(2, 4, 3, 1); p(3, 5, 1, 1);
   };
 
-  // ---------- 배경 (270 × 480) ----------
-  // 실제 게임에선 회차마다 원작의 장소 유형에 맞춘 PixelLab 배경으로 바뀝니다.
-  A.FLOOR = 350; // 인물이 서는 바닥선
+  // ---------- 배경 (640 × 360) ----------
+  // 인물은 FLOOR 선에 발을 딛고, 그 아래는 대사창·안내가 들어갈 자리
+  A.FLOOR = 262;
   A.bg = function (ctx, name, t) {
     const R = G.rect, W = G.W, H = G.H, F = A.FLOOR;
+    const sunburst = (cx, cy, c1, c2, n, spd) => {
+      R(0, 0, W, H, c1);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * spd); ctx.fillStyle = c2;
+      for (let i = 0; i < n; i++) { ctx.rotate((Math.PI * 2) / n); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-70, -900); ctx.lineTo(70, -900); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    };
     switch (name) {
       case 'office':
       case 'office_night': {
         R(0, 0, W, H, '#d8f3ea');
-        for (let y = 0; y < F - 20; y += 20) R(0, y, W, 1, '#c6ebde');
-        R(0, F - 20, W, H, '#e8b878');
-        for (let x = 0; x < W; x += 30) R(x, F - 20, 1, H, '#d6a464');
-        R(16, 40, 100, 90, '#5b4a3a'); R(20, 44, 92, 82, '#9fd0ef');
-        R(64, 44, 2, 82, '#5b4a3a'); R(20, 84, 92, 2, '#5b4a3a');
-        R(130, 36, 126, 104, '#8f8a84'); R(134, 40, 118, 96, '#fdfdf8');
-        G.text('새 예능 기획안', 142, 50, { size: 12, color: '#2a4a8a', shadow: false });
-        G.text('???', 142, 72, { size: 18, color: '#c33', shadow: false, bold: true });
-        R(20, F - 34, 230, 12, '#6e4f33'); R(20, F - 34, 230, 3, '#8a6644');
-        if (name === 'office_night') { R(20, 44, 92, 82, '#1b2346'); R(0, 0, W, H, 'rgba(20,16,50,0.5)'); }
+        for (let y = 0; y < F - 40; y += 16) R(0, y, W, 1, '#c8ecdf');
+        R(0, F - 40, W, 4, '#9bd6c4'); R(0, F - 36, W, 36, '#bfe8d9');
+        for (let x = 0; x < W; x += 40) R(x, F - 36, 2, 36, '#a9dccb');
+        R(0, F, W, H - F, '#e8b878'); for (let x = 0; x < W; x += 48) R(x, F, 2, H - F, '#d6a464'); R(0, F, W, 3, '#c08a4c');
+        // 창문
+        R(36, 40, 140, 110, '#5b4a3a'); R(40, 44, 132, 102, name === 'office_night' ? '#1b2346' : '#9fd0ef');
+        if (name !== 'office_night') { R(46, 52, 30, 8, '#fff'); R(110, 70, 40, 8, '#fff'); }
+        R(104, 44, 4, 102, '#5b4a3a'); R(40, 94, 132, 4, '#5b4a3a');
+        // 화이트보드
+        R(226, 30, 196, 132, '#8f8a84'); R(230, 34, 188, 124, '#fdfdf8'); R(232, 156, 184, 6, '#b8b2aa');
+        G.text('새 예능 기획안', 244, 46, { size: 13, color: '#2a4a8a', shadow: false, bold: true });
+        G.text('???', 244, 70, { size: 24, color: '#d33', shadow: false, bold: true });
+        G.text('- 동전 하나로 정한다?', 244, 108, { size: 11, color: '#555', shadow: false });
+        // 책장
+        R(468, 52, 136, 172, '#7a5a3a'); for (let k = 0; k < 4; k++) { R(474, 58 + k * 42, 124, 36, '#5a4028'); for (let b = 0; b < 9; b++) R(478 + b * 13, 64 + k * 42 + (b % 3), 10, 30 - (b % 3), ['#ff8a8d', '#ffd23f', '#59b7ff', '#3ccfb4', '#8e7cf0'][(b + k) % 5]); }
+        // 회의 테이블
+        R(150, F - 26, 340, 10, '#6e4f33'); R(150, F - 26, 340, 3, '#8a6644'); R(170, F - 16, 8, 16, '#5a4028'); R(462, F - 16, 8, 16, '#5a4028');
+        if (name === 'office_night') R(0, 0, W, H, 'rgba(20,16,60,0.5)');
         break;
       }
       case 'studio':
       case 'stage': {
         // 밝은 실내 버라이어티 세트
-        R(0, 0, W, H, '#7fd3ff');
-        for (let y = 0; y < F - 10; y += 16) R(0, y, W, 8, '#8fdaff');
-        const panels = [['#ffd84a', 8, 40, 70, 120], ['#ff7aa0', 92, 24, 86, 96], ['#7be0b0', 192, 40, 70, 120]];
-        for (const [c, x, y, w, h] of panels) { R(x + 3, y + 3, w, h, 'rgba(0,0,0,0.12)'); R(x, y, w, h, c); R(x + 4, y + 4, w - 8, 4, 'rgba(255,255,255,0.5)'); }
-        for (let i = 0; i < 9; i++) { const x = 10 + i * 30; R(x, 6, 8, 8, i % 2 ? '#fff' : '#ffef9a'); if (Math.sin(t * 4 + i) > 0) R(x + 2, 8, 4, 4, '#ff9f43'); }
-        // 체크무늬 바닥
-        for (let y = F - 10; y < H; y += 14) for (let x = (Math.floor((y - F) / 14) % 2) * 14; x < W; x += 28) { R(x, y, 14, 14, '#ffc94a'); R(x + 14, y, 14, 14, '#ffb02e'); }
-        R(0, F - 10, W, 3, '#ff8a3d');
+        sunburst(W / 2, 120, '#7fd3ff', '#97dcff', 18, 0.05);
+        const panels = [['#ffd23f', 30, 46, 120, 150], ['#ff8aa8', 170, 26, 120, 120], ['#3ccfb4', 350, 26, 120, 120], ['#ffd23f', 490, 46, 120, 150]];
+        for (const [c, x, y, w, h] of panels) { R(x + 4, y + 4, w, h, 'rgba(27,22,48,0.18)'); R(x, y, w, h, c); R(x + 6, y + 6, w - 12, 5, 'rgba(255,255,255,0.55)'); }
+        for (let i = 0; i < 21; i++) { const x = 8 + i * 31; R(x, 6, 10, 10, i % 2 ? '#fff' : '#ffef9a'); if (Math.sin(t * 4 + i) > 0) R(x + 3, 9, 4, 4, '#ff9f43'); }
+        R(0, F - 14, W, 14, '#ff8a3d'); R(0, F - 14, W, 3, '#ffb36b');
+        for (let y = F; y < H; y += 16) for (let x = (Math.floor((y - F) / 16) % 2) * 16; x < W; x += 32) { R(x, y, 16, 16, '#ffc94a'); R(x + 16, y, 16, 16, '#ffb02e'); }
         if (name === 'studio') {
-          A.coin(ctx, W / 2, 110, 30, Math.sin(t * 0.8) * 0.35, '앞');
-          G.text('홍김동전', W / 2, 150, { size: 18, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
+          A.coin(ctx, W / 2, 166, 34, Math.sin(t * 0.8) * 0.35, '앞');
+          G.outline('홍김동전', W / 2, 216, { size: 22, color: '#fff', stroke: '#1b1630', sw: 6, depth: 3 });
         }
         break;
       }
       case 'field': {
         // 밝은 야외 녹화장
-        R(0, 0, W, H, '#6cc8ff');
-        R(0, 0, W, 60, '#58bdf8');
-        ctx.fillStyle = '#fff3a0'; ctx.beginPath(); ctx.arc(220, 50, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffe14a'; ctx.beginPath(); ctx.arc(220, 50, 16, 0, Math.PI * 2); ctx.fill();
-        for (let i = 0; i < 3; i++) {
-          const x = ((i * 110 + t * 8) % (W + 80)) - 60, y = 70 + i * 34;
-          R(x, y, 48, 12, '#ffffff'); R(x + 10, y - 8, 26, 10, '#ffffff'); R(x + 4, y + 12, 40, 2, '#dff1ff');
+        R(0, 0, W, H, '#6cc8ff'); R(0, 0, W, 50, '#58bdf8');
+        ctx.fillStyle = '#fff3a0'; ctx.beginPath(); ctx.arc(560, 58, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffe14a'; ctx.beginPath(); ctx.arc(560, 58, 20, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 4; i++) {
+          const x = ((i * 190 + t * 10) % (W + 120)) - 80, y = 40 + (i % 2) * 40;
+          R(x, y, 64, 14, '#fff'); R(x + 14, y - 10, 34, 12, '#fff'); R(x + 6, y + 14, 52, 3, '#dff1ff');
         }
-        R(0, F - 70, W, 40, '#8fd16a');
-        for (let x = 0; x < W; x += 36) { R(x + 6, F - 96, 22, 30, '#3f9a5a'); R(x + 14, F - 70, 6, 12, '#7a5030'); }
-        R(0, F - 30, W, H, '#7cc95a');
-        for (let y = F - 30; y < H; y += 10) for (let x = (y / 10) % 2 ? 0 : 6; x < W; x += 12) R(x, y, 2, 3, '#69b84a');
+        ctx.fillStyle = '#9ad87a'; ctx.beginPath(); ctx.moveTo(0, F - 70); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, F - 76 - Math.sin(x / 90) * 18); ctx.lineTo(W, F); ctx.lineTo(0, F); ctx.fill();
+        for (let x = 10; x < W; x += 56) { R(x + 6, F - 88, 30, 38, '#3f9a5a'); R(x + 12, F - 96, 18, 10, '#4fb06a'); R(x + 18, F - 52, 6, 14, '#7a5030'); }
+        R(0, F - 40, W, H, '#7cc95a');
+        for (let y = F - 40; y < H; y += 10) for (let x = (y / 10) % 2 ? 0 : 6; x < W; x += 12) R(x, y, 2, 3, '#69b84a');
         // 촬영 깃발
-        R(18, F - 64, 2, 40, '#555'); R(20, F - 64, 22, 14, '#ff5f7e'); G.text('KBS', 31, F - 62, { size: 8, align: 'center', color: '#fff', shadow: false, bold: true });
+        R(26, F - 80, 2, 50, '#555'); R(28, F - 80, 30, 18, '#ff5a5f'); R(28, F - 80, 30, 3, '#ff8a8d');
         break;
       }
       case 'hall': {
         R(0, 0, W, H, '#3a0f1c');
-        for (let x = 0; x < W; x += 20) R(x, 0, 10, F, '#5a1729');
-        R(0, 0, W, 24, '#7a1e33');
-        R(0, F - 10, W, H, '#2a1a10');
-        R(60, F - 60, 150, 50, '#c79a2e'); R(60, F - 60, 150, 4, '#ffe08a');
-        G.text('KBS 연예대상', W / 2, 36, { size: 14, align: 'center', color: '#ffe08a', bold: true });
-        for (let i = 0; i < 26; i++) {
-          const x = (i * 53 + t * 20) % W, y = (i * 37) % (F - 40);
-          if (Math.sin(t * 3 + i) > 0.6) R(x, y, 2, 2, '#ffe08a');
-        }
+        for (let x = 0; x < W; x += 24) R(x, 0, 12, F, '#5a1729');
+        R(0, 0, W, 30, '#7a1e33'); for (let x = 0; x < W; x += 24) R(x, 30, 12, 6, '#7a1e33');
+        // 조명
+        for (const lx of [140, 500]) { ctx.fillStyle = 'rgba(255,240,180,0.10)'; ctx.beginPath(); ctx.moveTo(lx - 10, 0); ctx.lineTo(lx + 10, 0); ctx.lineTo(lx + 90 + Math.sin(t) * 20, F); ctx.lineTo(lx - 90 + Math.sin(t) * 20, F); ctx.fill(); }
+        R(0, F - 12, W, H, '#2a1a10');
+        R(170, F - 70, 300, 58, '#c79a2e'); R(170, F - 70, 300, 5, '#ffe08a');
+        G.outline('KBS 연예대상', W / 2, 52, { size: 20, color: '#ffe08a', stroke: '#2a0a12', sw: 5 });
+        for (let i = 0; i < 40; i++) { const x = (i * 53 + t * 20) % W, y = (i * 37) % (F - 40); if (Math.sin(t * 3 + i) > 0.6) R(x, y, 2, 2, '#ffe08a'); }
         break;
       }
       case 'night': {
         const grd = ctx.createLinearGradient(0, 0, 0, H);
         grd.addColorStop(0, '#0b1030'); grd.addColorStop(1, '#2b3566');
         ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
-        R(20, 70, W - 40, F - 70, '#1a1d3a');
-        for (let y = 86; y < F - 60; y += 24) for (let x = 34; x < W - 40; x += 26) {
-          R(x, y, 12, 12, (x * 7 + y * 3) % 5 !== 0 ? '#f5d77a' : '#2c3160');
-        }
-        R(W / 2 - 34, F - 60, 68, 60, '#f5d77a'); R(W / 2 - 2, F - 60, 4, 60, '#1a1d3a');
-        G.text('KBS', W / 2, 52, { size: 14, align: 'center', color: '#9fb4ff', bold: true });
+        R(150, 56, 340, F - 56, '#1a1d3a');
+        for (let y = 72; y < F - 60; y += 24) for (let x = 166; x < 478; x += 26) R(x, y, 12, 12, (x * 7 + y * 3) % 5 !== 0 ? '#f5d77a' : '#2c3160');
+        R(W / 2 - 40, F - 58, 80, 58, '#f5d77a'); R(W / 2 - 2, F - 58, 4, 58, '#1a1d3a');
+        G.outline('KBS', W / 2, 40, { size: 18, color: '#9fb4ff', stroke: '#0b1030', sw: 4 });
         R(0, F, W, H, '#d9e4f5');
         break;
       }
+      case 'title': {
+        sunburst(200, 130, '#ffd23f', '#ffc21a', 16, 0.08);
+        break;
+      }
       case 'map': {
-        R(0, 0, W, H, '#f6e7c8');
-        for (let y = 0; y < H; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < W; x += 12) R(x, y, 1, 1, '#e5d0a8');
+        R(0, 0, W, H, '#fff1d0');
+        for (let y = 0; y < H; y += 14) for (let x = (y / 14) % 2 ? 7 : 0; x < W; x += 14) R(x, y, 2, 2, '#f6e2b4');
         break;
       }
       default:

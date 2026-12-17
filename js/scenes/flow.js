@@ -1,4 +1,4 @@
-// 스테이지 흐름: 인트로 대사 → 동전 던지기 → 미니게임 → 결과 → 아웃트로 대사 → 지도 (세로 화면)
+// 스테이지 흐름: 인트로 대사 → 동전 던지기 → 미니게임 → 결과 → 아웃트로 대사 → 지도 (가로 640×360)
 (function () {
   const D = () => G.data;
   G.flow = {
@@ -13,45 +13,47 @@
   };
   C.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W;
+    const ctx = G.ctx, W = G.W, c = G.ui.C;
     G.art.bg(ctx, 'stage', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(255,255,255,0.15)');
-    G.text('EP.' + this.stage.no + '  ' + this.stage.title, W / 2, 24, { size: 17, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
-    G.text('운명의 동전', W / 2, 48, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
-    G.art.char(ctx, D().cast.dochi, W / 2, 330, 3, { t: this.t, armsUp: this.state === 'flip', mood: this.state === 'done' ? (this.mod.type === 'luck' ? 'happy' : 'shock') : 'normal' });
+    G.header('EP.' + this.stage.no + '  ' + this.stage.title, '운명의 동전');
+    const done = this.state === 'done';
+    const luck = done && this.mod.type === 'luck';
+    G.art.char(ctx, D().cast.dochi, 470, G.art.FLOOR, 3, { t: this.t, armsUp: this.state === 'flip', flip: true, mood: done ? (luck ? 'happy' : 'shock') : 'normal' });
+    G.ui.caption('운명의 동전', 160, 70, this.t, { size: 26, rot: -0.05 });
 
     if (this.state === 'choose') {
-      G.art.coin(ctx, W / 2, 150, 36, Math.sin(this.t * 1.5) * 0.5, '?');
-      G.panel(16, 352, W - 32, 50);
-      G.text('어느 면이 나올까요?', W / 2, 360, { size: 13, align: 'center', color: '#1b1630', shadow: false, bold: true });
-      G.text('맞히면 행운(동전지갑 ♥) · 틀리면 벌칙(저금통 ♥♥)', W / 2, 381, { size: 10, align: 'center', color: '#5a5470', shadow: false });
+      G.art.coin(ctx, 320, 140, 46, Math.sin(this.t * 1.5) * 0.5, '?');
+      G.ui.panel(150, 214, 340, 44);
+      G.text('어느 면이 나올까요?', 320, 222, { size: 14, align: 'center', color: c.navy, shadow: false, bold: true });
+      G.text('맞히면 행운(동전지갑 ♥) · 틀리면 벌칙(저금통 ♥♥)', 320, 241, { size: 10, align: 'center', color: c.sub, shadow: false });
       const pick = (f) => { this.call = f; this.state = 'flip'; this.ft = 0; this.face = Math.random() < 0.5 ? '앞' : '뒤'; G.sfx('jump'); };
-      if (G.button(20, 414, 110, 40, '앞면', { key: ['ArrowLeft', 'KeyA'], bold: true, size: 15 })) pick('앞');
-      if (G.button(140, 414, 110, 40, '뒷면', { key: ['ArrowRight', 'KeyD'], bold: true, size: 15, color: '#9fd0ef' })) pick('뒤');
+      if (G.ui.button(176, 274, 136, 40, '앞면', { key: 'ArrowLeft', ownsKey: ['ArrowLeft', 'ArrowRight'], size: 16, hint: '←' })) pick('앞');
+      if (G.ui.button(328, 274, 136, 40, '뒷면', { key: 'ArrowRight', ownsKey: ['ArrowLeft', 'ArrowRight'], size: 16, variant: 'accent', hint: '→' })) pick('뒤');
     } else if (this.state === 'flip') {
       this.ft += dt;
       const p = Math.min(1, this.ft / 1.4);
-      const y = 150 - Math.sin(p * Math.PI) * 80;
+      const y = 140 - Math.sin(p * Math.PI) * 90;
       const spin = (1 - Math.pow(1 - p, 2)) * Math.PI * 14 + (this.face === '뒤' ? Math.PI : 0);
-      G.art.coin(ctx, W / 2, y, 36, spin, Math.cos(spin) > 0 ? '앞' : '뒤');
+      G.art.coin(ctx, 320, y, 46, spin, Math.cos(spin) > 0 ? '앞' : '뒤');
       if (p >= 1) {
-        this.state = 'done';
+        this.state = 'done'; this.dt0 = this.t;
         this.mod = this.call === this.face
           ? { type: 'luck', label: '행운! 점수 ×1.5', scoreMul: 1.5, hard: 1, fandom: 'A' }
           : { type: 'penalty', label: '벌칙! 난이도 UP', scoreMul: 1, hard: 1.25, fandom: 'B' };
         G.sfx(this.mod.type === 'luck' ? 'good' : 'bad');
         if (this.mod.type === 'penalty') G.shake(0.3);
+        G.ui.burst(320, 140, 22, this.mod.type === 'luck' ? [c.sun, '#fff', c.mint] : [c.coral, c.purple, '#fff']);
       }
     } else {
-      G.art.coin(ctx, W / 2, 150, 36, 0, this.face);
-      const luck = this.mod.type === 'luck';
-      G.panel(16, 352, W - 32, 50, { fill: luck ? '#fff1c1' : '#ffd9de' });
-      G.text(this.face + '면! ' + (luck ? '맞혔다!' : '빗나갔다…'), W / 2, 360, { size: 14, align: 'center', color: '#1b1630', shadow: false, bold: true });
-      G.text(luck ? '행운: 점수 ×1.5 · 동전지갑 응원' : '벌칙: 난이도 UP · 이겨내면 저금통 열광', W / 2, 382, { size: 10, align: 'center', color: luck ? '#a06a00' : '#c0335a', shadow: false });
-      if (G.button(45, 414, 180, 40, '녹화 시작! ▶', { key: ['Space', 'Enter'], bold: true, size: 15 })) {
+      G.art.coin(ctx, 320, 140, 46, 0, this.face);
+      G.ui.caption(this.face + '면! ' + (luck ? '맞혔다!' : '빗나갔다…'), 320, 214, this.t - this.dt0, { size: 24, color: luck ? c.sun : c.coral });
+      G.ui.chip(320, 236, luck ? '행운: 점수 ×1.5 · 동전지갑 응원' : '벌칙: 난이도 UP · 이겨내면 저금통 열광', { align: 'center', bg: luck ? c.sun : c.coral, fg: luck ? c.navy : '#fff', size: 11 });
+      if (G.ui.button(230, 276, 180, 40, '녹화 시작! ▶', { variant: 'accent', size: 15, key: 'Space' })) {
         G.go(this.stage.game, { stage: this.stage, mod: this.mod });
       }
     }
+    G.ui.drawParticles(dt);
+    G.ui.hints([['←/→', '고르기'], ['Enter', '결정']]);
   };
 
   // ---------------- 결과 ----------------
@@ -86,40 +88,49 @@
   };
   R.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W;
+    const ctx = G.ctx, W = G.W, c = G.ui.C;
     G.art.bg(ctx, 'stage', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(255,255,255,0.15)');
-    G.panel(12, 30, W - 24, 200);
-    G.text('EP.' + this.stage.no + ' 녹화 종료', W / 2, 44, { size: 15, align: 'center', color: '#1b1630', shadow: false, bold: true });
-    G.text('점수 ' + Math.round(this.score), W / 2, 68, { size: 22, align: 'center', color: '#c0335a', shadow: false, bold: true });
+    D().members.forEach((id, k) => G.art.char(ctx, D().cast[id], W / 2 + (k - 2) * 100, 352, 3, { t: this.t, mood: this.star > 0 ? 'happy' : 'sad', armsUp: this.star >= 2 && k % 2 === 0 }));
+    const k = G.ui.ease(this.t / 0.35);
+    const py = Math.round(12 + (1 - k) * -60);
+    G.ui.panel(150, py, 340, 180, { header: c.navy, headerH: 24 });
+    G.text('EP.' + this.stage.no + ' 녹화 종료', W / 2, py + 8, { size: 13, align: 'center', color: c.sun, shadow: false, bold: true });
+    G.outline('점수 ' + Math.round(this.score), W / 2, py + 48, { size: 24, color: c.coral, stroke: c.navy, sw: 5, align: 'center' });
     for (let i = 0; i < 3; i++) {
-      const on = i < this.star && this.t > 0.3 + i * 0.3;
-      const sc = on ? 1 + Math.max(0, 0.6 - (this.t - 0.3 - i * 0.3)) : 1;
-      G.text('★', W / 2 + (i - 1) * 44, 120, { size: Math.round(30 * sc), align: 'center', base: 'middle', color: on ? '#e0a526' : '#cfc6b4', shadow: false });
+      const at = 0.4 + i * 0.3, on = i < this.star && this.t > at;
+      if (on && !this['s' + i]) { this['s' + i] = 1; G.sfx('blip'); G.ui.burst(W / 2 + (i - 1) * 52, py + 92, 10, [c.sun, '#fff']); }
+      G.ui.star(W / 2 + (i - 1) * 52, py + 92, 20, on, on ? 1 + Math.max(0, 0.5 - (this.t - at)) : 1);
     }
     if (this.star > 0) {
-      G.text('이번 회 시청률 ' + this.epRating.toFixed(1) + '%', W / 2, 148, { size: 13, align: 'center', color: '#1b1630', shadow: false, bold: true });
-      G.text('(기준 ' + this.base.toFixed(1) + '% + 별 보너스)', W / 2, 166, { size: 10, align: 'center', color: '#5a5470', shadow: false });
-      G.text('동전지갑 +' + this.gainA + '   저금통 +' + this.gainB, W / 2, 184, { size: 12, align: 'center', color: '#1b1630', shadow: false });
-      G.text(this.mod.type === 'penalty' ? '벌칙을 이겨냈다! 저금통 열광' : '행운의 회차! 동전지갑 환호', W / 2, 204, { size: 11, align: 'center', color: '#c0335a', shadow: false });
+      G.text('이번 회 시청률 ' + this.epRating.toFixed(1) + '%  (기준 ' + this.base.toFixed(1) + '% + 별 보너스)', W / 2, py + 122, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
+      G.ui.chip(W / 2 - 6, py + 140, '동전지갑 +' + this.gainA, { align: 'right', bg: c.sun, size: 11 });
+      G.ui.chip(W / 2 + 6, py + 140, '저금통 +' + this.gainB, { bg: c.coral, fg: '#fff', size: 11 });
+      G.text(this.mod.type === 'penalty' ? '벌칙을 이겨냈다! 저금통 열광' : '행운의 회차! 동전지갑 환호', W / 2, py + 166, { size: 10, align: 'center', color: c.coralD, shadow: false });
     } else {
-      G.text('편집으로도 못 살리겠다…', W / 2, 160, { size: 13, align: 'center', color: '#1b1630', shadow: false });
-      G.text('재촬영!', W / 2, 182, { size: 13, align: 'center', color: '#c0335a', shadow: false, bold: true });
+      G.text('편집으로도 못 살리겠다…', W / 2, py + 126, { size: 13, align: 'center', color: c.navy, shadow: false });
+      G.outline('재촬영!', W / 2, py + 156, { size: 18, color: c.coral, stroke: c.navy, sw: 4, align: 'center' });
     }
-    D().members.forEach((id, k) => G.art.char(ctx, D().cast[id], W / 2 + (k - 2) * 50, 360, 3, { t: this.t, mood: this.star > 0 ? 'happy' : 'sad' }));
-    if (this.star > 0 && G.button(35, 378, 200, 40, '방송 내보내기 ▶', { key: ['Space', 'Enter'], bold: true, size: 15 })) {
-      G.go('story', { script: this.stage.outro, next: ['map'] });
+    if (this.star > 0) {
+      if (G.ui.button(W / 2 - 194, 200, 200, 36, '방송 내보내기 ▶', { variant: 'accent', size: 14 })) G.go('story', { script: this.stage.outro, next: ['map'] });
+      if (G.ui.button(W / 2 + 18, 200, 176, 36, '다시 찍기', { variant: 'soft', size: 13 })) G.go('coin', { stage: this.stage });
+    } else {
+      if (G.ui.button(W / 2 - 194, 200, 200, 36, '다시 찍기 ▶', { variant: 'accent', size: 14 })) G.go('coin', { stage: this.stage });
+      if (G.ui.button(W / 2 + 18, 200, 176, 36, '편성표로', { variant: 'soft', size: 13, key: 'Escape' })) G.go('map');
     }
-    if (G.button(75, this.star > 0 ? 428 : 390, 120, 32, '다시 찍기', { color: '#d8d0f0', key: this.star > 0 ? null : ['Space', 'Enter'] })) G.go('coin', { stage: this.stage });
+    G.ui.drawParticles(dt);
   };
 
-  // 미니게임 공통 상단 HUD (두 줄)
+  // 미니게임 공통 상단 HUD
   G.gameHud = function (sc) {
-    const W = G.W;
-    G.rect(0, 0, W, 38, '#ff5f7e'); G.rect(0, 36, W, 2, '#1b1630');
-    G.text('EP.' + sc.stage.no + ' ' + sc.stage.title, 8, 5, { size: 12, color: '#ffffff', bold: true });
-    G.text('점수 ' + Math.round(sc.score * sc.mod.scoreMul), W - 8, 5, { size: 12, align: 'right', color: '#fff' });
-    G.text(sc.mod.label, 8, 22, { size: 10, color: sc.mod.type === 'luck' ? '#fff3a0' : '#ffffff' });
+    const W = G.W, c = G.ui.C;
+    G.rect(0, 0, W, 30, c.navy); G.rect(0, 30, W, 2, c.sun);
+    G.ui.chip(8, 7, 'EP.' + sc.stage.no, { bg: c.sun, size: 10 });
+    G.text(sc.stage.title, 52, 9, { size: 12, color: '#fff', shadow: false, bold: true });
+    G.ui.chip(W / 2, 7, sc.mod.label, { align: 'center', bg: sc.mod.type === 'luck' ? c.mint : c.coral, fg: sc.mod.type === 'luck' ? c.navy : '#fff', size: 10 });
+    const sc0 = String(Math.round(sc.score * sc.mod.scoreMul));
+    G.outline(sc0, W - 12, 16, { size: 18, color: c.sun, stroke: c.navy, sw: 4, align: 'right' });
+    G.ctx.font = `bold 18px ${G.FONT}`;
+    G.text('점수', W - 18 - G.ctx.measureText(sc0).width, 10, { size: 10, color: '#cfc8e8', shadow: false, align: 'right' });
   };
   // 카운트다운이 끝나면 true
   G.countdown = function (sc, dt) {
@@ -129,8 +140,9 @@
     sc.cd -= dt;
     const now = Math.ceil(sc.cd - 0.6);
     if (now !== before) G.sfx(now > 0 ? 'count' : 'go');
-    G.rect(0, 0, G.W, G.H, 'rgba(255,255,255,0.25)');
-    G.text(now > 0 ? String(now) : '큐!', G.W / 2, 200, { size: 48, align: 'center', base: 'middle', color: '#ff5f7e', bold: true, shadowColor: '#1b1630' });
+    G.rect(0, 32, G.W, G.H - 32, 'rgba(27,22,48,0.35)');
+    const frac = (sc.cd - 0.6) - Math.floor(sc.cd - 0.6);
+    G.ui.caption(now > 0 ? String(now) : '큐!', G.W / 2, G.H / 2 - 20, 1 - frac, { size: 64, color: now > 0 ? G.ui.C.sun : G.ui.C.coral, sw: 9 });
     return false;
   };
   G.finishGame = function (sc) {

@@ -1,18 +1,14 @@
-// 비주얼노벨식 대사 장면 (세로 화면: 위쪽 무대, 아래쪽 대사창)
+// 비주얼노벨식 대사 장면 (가로 640×360: 위쪽 무대, 아래쪽 대사창 + 말하는 사람 얼굴 카드)
 (function () {
   const S = (G.scenes.story = {});
   const D = () => G.data;
-  const BOX_Y = 362, BOX_H = 108, TEXT_W = 230, SIZE = 13, LINE = 19;
+  const BOX_X = 16, BOX_Y = 270, BOX_W = 608, BOX_H = 78, SIZE = 14, LINE = 20;
 
   S.enter = function (arg) {
     this.lines = D().scripts[arg.script] || [];
     this.next = arg.next || ['map'];
-    this.i = -1;
-    this.bg = 'black';
-    this.show = [];
-    this.mood = {};
-    this.banner = null;
-    this.t = 0;
+    this.i = -1; this.bg = 'black'; this.show = []; this.mood = {}; this.banner = null; this.t = 0;
+    this.line = null; this.faceT = 0; this.auto = false; this.autoT = 0;
     this.advance();
   };
 
@@ -27,80 +23,83 @@
     if (L.sfx) G.sfx(L.sfx);
     if (L.shake) G.shake();
     if (L.who !== (this.line && this.line.who)) this.faceT = 0;
-    this.line = L;
-    this.chars = 0;
-    this.wrapped = G.wrap(L.text, TEXT_W, SIZE);
+    this.line = L; this.chars = 0; this.autoT = 0;
+    this.textW = L.who && D().cast[L.who] && D().cast[L.who].face ? BOX_W - 128 : BOX_W - 40;
+    this.wrapped = G.wrap(L.text, this.textW, SIZE);
   };
-
   S.fullLen = function () { return this.wrapped.reduce((s, l) => s + l.length, 0); };
 
   S.frame = function (dt) {
-    const ctx = G.ctx;
+    const ctx = G.ctx, W = G.W, c = G.ui.C;
     this.t += dt;
     G.art.bg(ctx, this.bg, this.t);
 
-    // 전광판
+    // 전광판 (트럭 LED)
     if (this.banner) {
-      G.rect(0, 190, G.W, 26, '#111');
-      G.rect(0, 193, G.W, 20, '#1b0d0d');
-      ctx.font = `13px ${G.FONT}`;
+      G.rect(0, 112, W, 34, '#111'); G.rect(0, 116, W, 26, '#1b0d0d');
+      for (let x = 0; x < W; x += 4) G.rect(x, 116, 1, 26, 'rgba(0,0,0,0.35)');
+      ctx.font = `bold 16px ${G.FONT}`;
       const w = ctx.measureText(this.banner).width;
-      const x = G.W - ((this.t * 45) % (w + G.W + 20));
-      G.text(this.banner, x, 196, { size: 13, color: '#ff9f43', shadow: false });
+      G.text(this.banner, W - ((this.t * 60) % (w + W + 20)), 121, { size: 16, color: '#ff9f43', shadow: false, bold: true });
     }
 
-    // 인물: 최대 5명이 한 줄로
-    const n = this.show.length;
-    const who = this.line && this.line.who;
-    const gap = n >= 5 ? 50 : 62;
+    // 무대 위 인물
+    const n = this.show.length, who = this.line && this.line.who;
+    const gap = n >= 5 ? 92 : 110;
     this.show.forEach((id, k) => {
       const ch = D().cast[id];
-      const cx = G.W / 2 + (k - (n - 1) / 2) * gap;
+      const cx = W / 2 + (k - (n - 1) / 2) * gap;
       const talking = who === id && this.chars < this.fullLen();
-      G.art.char(ctx, ch, cx, G.art.FLOOR, 3, { t: this.t, mood: this.mood[id], talk: talking, flip: cx > G.W / 2 + 1 });
-      if (who === id) G.rect(cx - 3, G.art.FLOOR + 3, 6, 3, '#ffcf4a');
+      if (who === id) { ctx.fillStyle = 'rgba(255,210,63,0.45)'; ctx.beginPath(); ctx.ellipse(cx, G.art.FLOOR, 34, 7, 0, 0, Math.PI * 2); ctx.fill(); }
+      G.art.char(ctx, ch, cx, G.art.FLOOR, 3, { t: this.t, mood: this.mood[id], talk: talking, flip: cx > W / 2 + 1 });
     });
 
     const L = this.line;
     if (!L) return;
     // 대사창
-    G.panel(8, BOX_Y, G.W - 16, BOX_H, { fill: who ? '#fff8e7' : '#efe6ff' });
+    const narr = !who;
+    G.ui.panel(BOX_X, BOX_Y, BOX_W, BOX_H, { fill: narr ? '#efe9ff' : c.paper });
+    let tx = BOX_X + 18;
     if (who) {
       const ch = D().cast[who];
       const name = ch ? ch.name : who;
-      // 말하는 사람 얼굴 카드: 대사창 왼쪽 위에 걸쳐 2배로 (바뀔 때 살짝 튀어나옴)
       const face = G.art.face(ch, this.mood[who]);
-      let nx = 16;
+      let nx = BOX_X + 14;
       if (face) {
-        this.faceT = (this.faceT || 0) + dt;
-        const k = Math.min(1, this.faceT / 0.18), pop = Math.round((1 - k) * 10);
+        // 얼굴 카드: 대사창 왼쪽 위에 걸쳐 2배로, 화자가 바뀌면 톡 튀어나옴
+        this.faceT += dt;
+        const k = Math.min(1, this.faceT / 0.18), pop = Math.round((1 - k) * 12);
         const fw = face.width * 2, fh = face.height * 2;
-        ctx.save(); ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(face, 12, BOX_Y + 6 - fh + pop, fw, fh);
-        ctx.restore();
-        nx = 12 + fw + 4;
+        ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(face, BOX_X + 10, BOX_Y + BOX_H - 6 - fh + pop, fw, fh); ctx.restore();
+        nx = BOX_X + 10 + fw + 6; tx = nx;
       }
-      ctx.font = `bold 12px ${G.FONT}`;
-      const nw = ctx.measureText(name).width + 16;
-      G.rect(nx, BOX_Y - 12, nw, 18, '#1b1630');
-      G.rect(nx + 2, BOX_Y - 10, nw - 4, 14, '#ffcf4a');
-      G.text(name, nx + 8, BOX_Y - 9, { size: 12, color: '#1b1630', shadow: false, bold: true });
+      G.ui.chip(nx, BOX_Y - 11, name, { bg: c.sun, size: 12 });
+    } else {
+      G.ui.chip(BOX_X + 14, BOX_Y - 11, '내레이션', { bg: c.purple, fg: '#fff', size: 10 });
     }
     const before = Math.floor(this.chars);
-    this.chars = Math.min(this.fullLen(), this.chars + dt * 30);
+    this.chars = Math.min(this.fullLen(), this.chars + dt * 34);
     if (Math.floor(this.chars) > before && Math.floor(this.chars) % 3 === 0) G.sfx('type');
     let left = Math.floor(this.chars);
     this.wrapped.forEach((ln, k) => {
       if (left <= 0) return;
-      G.text(ln.slice(0, left), 20, BOX_Y + 14 + k * LINE, { size: SIZE, color: '#1b1630', shadow: false });
+      G.text(ln.slice(0, left), tx, BOX_Y + 14 + k * LINE, { size: SIZE, color: c.navy, shadow: false });
       left -= ln.length;
     });
-    if (this.chars >= this.fullLen() && Math.sin(this.t * 6) > 0) G.text('▼', G.W - 26, BOX_Y + BOX_H - 20, { size: 10, color: '#1b1630', shadow: false });
+    const done = this.chars >= this.fullLen();
+    if (done && Math.sin(this.t * 6) > 0) {
+      const ax = BOX_X + BOX_W - 22, ay = BOX_Y + BOX_H - 16;
+      ctx.fillStyle = c.coral; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + 10, ay); ctx.lineTo(ax + 5, ay + 6); ctx.fill();
+    }
 
-    if (G.button(G.W - 70, 8, 62, 22, 'SKIP ▶▶', { size: 10, color: '#d8d0f0' })) { G.go(this.next[0], this.next[1]); return; }
+    // 오른쪽 위: 자동 · 건너뛰기
+    if (G.ui.button(W - 160, 8, 70, 22, this.auto ? '자동 ON' : '자동', { variant: this.auto ? 'mint' : 'soft', size: 10, key: 'KeyA', noEnter: true })) this.auto = !this.auto;
+    if (G.ui.button(W - 84, 8, 72, 22, '건너뛰기', { variant: 'dark', size: 10, key: 'Escape', noEnter: true })) { G.go(this.next[0], this.next[1]); return; }
 
-    if (G.confirm()) {
-      if (this.chars < this.fullLen()) this.chars = this.fullLen();
+    if (this.auto && done) { this.autoT += dt; if (this.autoT > 1.4) this.advance(); }
+    if (G.input.tap || G.pressed('Enter', 'Space', 'KeyZ')) {
+      G.input.tap = null;
+      if (!done) this.chars = this.fullLen();
       else this.advance();
     }
   };

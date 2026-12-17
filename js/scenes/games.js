@@ -1,4 +1,4 @@
-// 미니게임 3종: 퀴즈 · 줄넘기 · 눈치게임 (세로 화면)
+// 미니게임 3종: 퀴즈 · 줄넘기 · 눈치게임 (가로 640×360)
 // 실제 게임에서는 이런 '틀'을 10~15종 만들고, 회차마다 데이터(문제·대사·난이도)만 바꿔 끼웁니다.
 (function () {
   const D = () => G.data;
@@ -25,33 +25,34 @@
   };
   Q.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W;
+    const ctx = G.ctx, W = G.W, c = G.ui.C;
     G.art.bg(ctx, 'stage', this.t);
     D().members.forEach((id, k) => {
-      const x = W / 2 + (k - 2) * 50;
+      const x = W / 2 + (k - 2) * 100;
       const r = this.react;
       const mood = r ? (r.ok ? 'happy' : r.id === id ? 'shock' : 'normal') : 'normal';
-      G.art.char(ctx, D().cast[id], x, 466, 3, { t: this.t, mood, armsUp: r && r.ok && r.id === id });
+      G.art.char(ctx, D().cast[id], x, 350, 3, { t: this.t, mood, armsUp: r && r.ok && r.id === id });
     });
     if (this.react) {
       const k = D().members.indexOf(this.react.id);
-      G.bubble(this.react.line, W / 2 + (k - 2) * 50, 362);
+      G.ui.bubble(this.react.line, W / 2 + (k - 2) * 100, 240, { size: 12 });
     }
     G.gameHud(this);
     if (!G.countdown(this, dt)) return;
     if (this.finished) return;
 
     const q = this.qs[this.i];
-    G.panel(10, 46, W - 20, 86);
-    G.text('Q' + (this.i + 1) + ' / 5', 22, 56, { size: 11, color: '#c0335a', shadow: false, bold: true });
-    G.wrap(q.q, W - 46, 13).forEach((ln, k) => G.text(ln, 22, 74 + k * 18, { size: 13, color: '#1b1630', shadow: false }));
-    G.rect(10, 136, W - 20, 6, '#1b1630');
-    G.rect(11, 137, (W - 22) * Math.max(0, this.timer / this.limit), 4, this.timer < 3 ? '#ff5f7e' : '#ffd95a');
+    G.ui.panel(40, 40, W - 80, 66, { fill: c.paper });
+    G.ui.chip(52, 33, 'Q' + (this.i + 1) + ' / 5', { bg: c.coral, fg: '#fff', size: 11 });
+    const lines = G.wrap(q.q, W - 120, 14);
+    lines.forEach((ln, k) => G.text(ln, W / 2, 73 - (lines.length - 1) * 9 + k * 18, { size: 14, align: 'center', base: 'middle', color: c.navy, shadow: false, bold: true }));
+    G.ui.bar(40, 110, W - 80, 8, this.timer / this.limit, { fill: this.timer < 3 ? c.coral : c.sun });
 
     q.opts.forEach((opt, k) => {
-      let color = '#fff8e7';
+      let color;
       if (this.state === 'reveal') color = opt === q.ans ? '#8fe08a' : opt === this.picked ? '#ff9fb8' : '#cfc6b4';
-      const clicked = G.button(10, 150 + k * 44, W - 20, 38, (k + 1) + '. ' + opt, { key: 'Digit' + (k + 1), color, size: 13 });
+      const bx = k % 2 === 0 ? 40 : W / 2 + 6, by = 126 + Math.floor(k / 2) * 44;
+      const clicked = G.ui.button(bx, by, W / 2 - 46, 36, (k + 1) + '. ' + opt, { key: 'Digit' + (k + 1), color, variant: 'soft', size: 13 });
       if (clicked && this.state === 'ask') this.answer(opt);
     });
 
@@ -81,37 +82,40 @@
   J.jumpH = function () {
     if (this.jumpT < 0) return 0;
     const p = this.jumpT / 0.5;
-    return 4 * 40 * p * (1 - p);
+    return 4 * 50 * p * (1 - p);
   };
   J.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W, C = D().cast;
+    const ctx = G.ctx, W = G.W, C = D().cast, c = G.ui.C;
     G.art.bg(ctx, 'field', this.t);
-    const feet = 400, lx = 58, rx = W - 58;
-    const hy = feet - 40;
+    const feet = 322, lx = 196, rx = W - 196;
+    const hy = feet - 52;
     const jh = this.jumpH();
     // 줄: 양쪽 손에서 시작하는 곡선. θ=0이면 발밑, θ=π면 머리 위
-    const cBottom = 2 * (feet + 6) - hy, cTop = hy - 280;
-    const c = (cBottom + cTop) / 2 + ((cBottom - cTop) / 2) * Math.cos(this.theta);
+    const cBottom = 2 * (feet + 6) - hy, cTop = hy - 270;
+    const cc = (cBottom + cTop) / 2 + ((cBottom - cTop) / 2) * Math.cos(this.theta);
     const front = Math.sin(this.theta) < 0;
     const drawRope = () => {
-      ctx.strokeStyle = '#ff5f7e'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(lx, hy); ctx.quadraticCurveTo(W / 2, c, rx, hy); ctx.stroke();
+      ctx.strokeStyle = c.navy; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(lx, hy); ctx.quadraticCurveTo(W / 2, cc, rx, hy); ctx.stroke();
+      ctx.strokeStyle = c.coral; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(lx, hy); ctx.quadraticCurveTo(W / 2, cc, rx, hy); ctx.stroke();
     };
     if (!front) drawRope();
-    G.art.char(ctx, C.bomi, 34, feet, 3, { t: this.t, mood: 'happy' });
-    G.art.char(ctx, C.dochi, W - 34, feet, 3, { t: this.t, flip: true, mood: this.lives < 3 ? 'happy' : 'normal' });
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(W / 2, feet, 16 - jh / 5, 4, 0, 0, Math.PI * 2); ctx.fill();
+    G.art.char(ctx, C.bomi, lx - 30, feet, 3, { t: this.t, mood: 'happy' });
+    G.art.char(ctx, C.dochi, rx + 30, feet, 3, { t: this.t, flip: true, mood: this.lives < 3 ? 'happy' : 'normal' });
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.ellipse(W / 2, feet, 20 - jh / 5, 5, 0, 0, Math.PI * 2); ctx.fill();
     G.art.char(ctx, C.maru, W / 2, feet - jh, 3, { t: this.t, mood: this.mood, still: jh > 0 });
     if (front) drawRope();
 
     G.gameHud(this);
-    G.text('줄넘기 ' + this.jumps + ' / ' + GOAL, 10, 48, { size: 15, color: '#fff', bold: true, shadowColor: '#2a5a9a' });
-    for (let i = 0; i < 3; i++) G.art.heart(W - 36 + i * 10, 52, i < this.lives ? '#ff5f7e' : '#555');
-    G.text('줄이 발밑에 오기 직전에', W / 2, 428, { size: 12, align: 'center', color: '#ffffff', shadowColor: '#2a6a2a' });
-    G.text('화면을 탭!', W / 2, 446, { size: 15, align: 'center', color: '#ffe14a', bold: true, shadowColor: '#2a6a2a' });
-    if (this.msg && this.msgT > 0) { this.msgT -= dt; G.bubble(this.msg, W / 2, 230); }
+    G.ui.panel(12, 42, 150, 46);
+    G.text('줄넘기', 24, 50, { size: 10, color: c.sub, shadow: false, bold: true });
+    G.outline(this.jumps + ' / ' + GOAL, 24, 72, { size: 20, color: c.sun, stroke: c.navy, sw: 4, align: 'left' });
+    for (let i = 0; i < 3; i++) G.art.heart(W - 70 + i * 18, 54, i < this.lives ? c.coral : '#555');
+    G.ui.hints([['Space', '점프'], ['', '줄이 발밑에 오기 직전에!']], { y: G.H - 18 });
+    if (this.msg && this.msgT > 0) { this.msgT -= dt; G.ui.bubble(this.msg, W / 2, 150, { size: 13 }); }
     if (!G.countdown(this, dt)) return;
 
     if ((G.input.tap || G.pressed('Space', 'ArrowUp', 'KeyZ')) && this.jumpT < 0) { this.jumpT = 0; G.sfx('jump'); }
@@ -171,37 +175,35 @@
   };
   N.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W;
+    const ctx = G.ctx, W = G.W, c = G.ui.C;
     G.art.bg(ctx, 'stage', this.t);
     const seats = ['maru', 'bomi', 'dochi', 'yoon', 'haram'];
-    const feet = 380;
+    const feet = 318;
     seats.forEach((id, k) => {
-      const x = W / 2 + (k - 2) * 52;
+      const x = W / 2 + (k - 2) * 100;
       let up = 0, mood = 'normal', arms = false, num = 0;
       if (id === 'haram') {
-        if (this.player.called) { up = 16; arms = true; num = this.player.num; mood = 'happy'; }
+        if (this.player.called) { up = 18; arms = true; num = this.player.num; mood = 'happy'; }
       } else {
         const n = this.npcs.find((v) => v.id === id);
-        if (n.called) { up = 16; arms = true; num = n.num; mood = 'happy'; }
-        else if (n.twitches.some((tt) => this.rt >= tt && this.rt < tt + 0.15)) up = 5;
+        if (n.called) { up = 18; arms = true; num = n.num; mood = 'happy'; }
+        else if (n.twitches.some((tt) => this.rt >= tt && this.rt < tt + 0.15)) up = 6;
       }
       if (this.state === 'end' && this.loser.includes(id)) mood = 'shock';
-      G.rect(x - 20, feet - 4, 40, 10, '#6e4f33');
+      G.ui.shape(x - 30, feet - 6, 60, 12, c.navy, 2); G.ui.shape(x - 28, feet - 4, 56, 8, id === 'haram' ? c.sun : '#c98a52', 2);
       G.art.char(ctx, D().cast[id], x, feet - up, 3, { t: this.t, mood, armsUp: arms, still: !arms });
-      if (num) G.bubble(num + '!', x, feet - up - G.art.height(D().cast[id], 3) - 2, { size: 13, fill: id === 'haram' ? '#fff1c1' : '#fff' });
-      if (id === 'haram') G.text('▲ 나', x, feet + 10, { size: 11, align: 'center', color: '#ffd95a', bold: true });
+      if (num) G.ui.bubble(num + '!', x, feet - up - G.art.height(D().cast[id], 3) - 2, { size: 14, fill: id === 'haram' ? '#fff1c1' : '#fff' });
+      if (id === 'haram') G.ui.chip(x, feet + 10, '▲ 나', { align: 'center', bg: c.sun, size: 10 });
     });
     G.gameHud(this);
-    G.text('ROUND ' + Math.min(this.round, ROUNDS) + ' / ' + ROUNDS, 10, 48, { size: 13, color: '#fff', bold: true, shadowColor: '#2a5a9a' });
-    G.panel(10, 414, W - 20, 50);
-    G.text('탭: 일어나며 숫자 외치기', W / 2, 422, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
-    G.text('겹치거나 꼴찌면 벌칙! 들썩임을 읽어라', W / 2, 442, { size: 11, align: 'center', color: '#e2455a', shadow: false });
+    G.ui.chip(12, 40, 'ROUND ' + Math.min(this.round, ROUNDS) + ' / ' + ROUNDS, { bg: c.purple, fg: '#fff', size: 11 });
+    G.ui.hints([['Space', '일어나며 숫자 외치기'], ['', '겹치거나 꼴찌면 벌칙! 들썩임을 읽어라']], { y: G.H - 18 });
     if (!G.countdown(this, dt)) return;
 
     if (this.state === 'play') {
-      G.panel(85, 70, 100, 96);
-      G.text('다음 숫자', W / 2, 80, { size: 12, align: 'center', color: '#5a5470', shadow: false });
-      G.text(String(this.next), W / 2, 98, { size: 48, align: 'center', color: '#e2455a', bold: true, shadow: false });
+      G.ui.panel(W / 2 - 50, 40, 100, 84);
+      G.text('다음 숫자', W / 2, 48, { size: 10, align: 'center', color: c.sub, shadow: false, bold: true });
+      G.outline(String(this.next), W / 2, 92, { size: 44, color: c.coral, stroke: c.navy, sw: 6, align: 'center' });
       this.rt += dt;
       for (const n of this.npcs) {
         if (!n.called && this.rt >= n.callT) {
@@ -229,8 +231,8 @@
       }
     } else {
       this.endT += dt;
-      G.panel(16, 84, W - 32, 56, { fill: this.loser.length ? '#ffd9de' : '#fff1c1' });
-      G.wrap(this.resultText, W - 56, 13).forEach((ln, k) => G.text(ln, W / 2, 96 + k * 18, { size: 13, align: 'center', color: '#1b1630', shadow: false, bold: true }));
+      G.ui.panel(150, 52, W - 300, 52, { fill: this.loser.length ? '#ffd9de' : '#fff1c1' });
+      G.wrap(this.resultText, W - 330, 14).forEach((ln, k, arr) => G.text(ln, W / 2, 78 - (arr.length - 1) * 9 + k * 18, { size: 14, align: 'center', base: 'middle', color: '#1b1630', shadow: false, bold: true }));
       if (this.endT > 1.6) {
         if (this.round >= ROUNDS) G.finishGame(this);
         else this.newRound();

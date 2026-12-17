@@ -1,6 +1,6 @@
-// 엔진: 캔버스, 입력, 장면 전환, UI 헬퍼, 효과음, 저장
+// 엔진: 캔버스(가로 640×360, 스팀/PC용), 입력, 장면 전환, 그리기 헬퍼, 효과음, 저장
 (function () {
-  const G = (window.G = { W: 270, H: 480, t: 0, S: 1, scenes: {}, scene: null, fade: null });
+  const G = (window.G = { W: 640, H: 360, t: 0, S: 1, scenes: {}, scene: null, fade: null });
   let canvas, ctx;
   const input = { tap: null, down: false, pos: { x: -99, y: -99 }, keys: new Set(), pressed: new Set() };
   G.input = input;
@@ -19,10 +19,12 @@
     });
     canvas.addEventListener('pointermove', (e) => { input.pos = toLogical(e); });
     window.addEventListener('pointerup', () => { input.down = false; });
+    canvas.addEventListener('pointermove', () => { input.mouseMoved = true; });
     window.addEventListener('keydown', (e) => {
       if (!input.keys.has(e.code)) input.pressed.add(e.code);
       input.keys.add(e.code);
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+      if (e.code === 'F11' || (e.code === 'Enter' && e.altKey)) { e.preventDefault(); G.toggleFullscreen(); }
       G.unlockAudio();
     });
     window.addEventListener('keyup', (e) => input.keys.delete(e.code));
@@ -36,20 +38,29 @@
       try { frame(dt); } catch (err) { console.error(err); }
       input.tap = null;
       input.pressed.clear();
+      input.mouseMoved = false;
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
   };
 
+  // 창 크기에 맞춰 늘리되, 가능하면 정수 배율(2배·3배)로 맞춰 픽셀이 고르게 보이게
   function resize() {
     const dpr = window.devicePixelRatio || 1;
-    const fit = Math.min(window.innerWidth / G.W, window.innerHeight / G.H);
+    let fit = Math.min(window.innerWidth / G.W, window.innerHeight / G.H);
+    if (fit >= 1) fit = Math.max(1, Math.floor(fit * dpr) / dpr);
     G.S = Math.max(1, Math.round(fit * dpr));
     canvas.width = G.W * G.S;
     canvas.height = G.H * G.S;
     canvas.style.width = Math.floor(G.W * fit) + 'px';
     canvas.style.height = Math.floor(G.H * fit) + 'px';
   }
+  G.toggleFullscreen = function () {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    } catch (e) { /* 전체 화면 미지원 */ }
+  };
 
   function toLogical(e) {
     const r = canvas.getBoundingClientRect();
@@ -60,13 +71,25 @@
     G.scene = G.scenes[name];
     G.sceneName = name;
     if (!G.scene) throw new Error('scene not found: ' + name);
+    if (G.ui) G.ui.reset();
     if (G.scene.enter) G.scene.enter(arg || {});
   }
 
   G.go = function (name, arg) {
     if (G.fade) return;
-    G.fade = { t: 0, dur: 0.3, name, arg, phase: 'out' };
+    G.fade = { t: 0, dur: 0.32, name, arg, phase: 'out' };
   };
+  // 장면 전환: 비스듬한 띠가 화면을 덮었다가 걷힘 (예능 화면 전환 느낌)
+  function drawWipe(p, out) {
+    const W = G.W, H = G.H, slant = 80;
+    const edge = out ? -slant + p * (W + slant * 2) : -slant + p * (W + slant * 2);
+    const poly = (x0, x1, c) => {
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.moveTo(x0, 0); ctx.lineTo(x1, 0); ctx.lineTo(x1 - slant, H); ctx.lineTo(x0 - slant, H); ctx.closePath(); ctx.fill();
+    };
+    if (out) { poly(-slant, edge + slant, '#1b1630'); poly(edge + slant - 14, edge + slant, '#ffd23f'); poly(edge + slant, edge + slant + 8, '#ff5a5f'); }
+    else { poly(edge + slant, W + slant * 2, '#1b1630'); poly(edge + slant - 8, edge + slant, '#ff5a5f'); poly(edge + slant, edge + slant + 14, '#ffd23f'); }
+  }
 
   function frame(dt) {
     ctx.setTransform(G.S, 0, 0, G.S, 0, 0);
@@ -78,15 +101,16 @@
       G.shakeT -= dt;
       ctx.translate(Math.round(G.rand(-2, 2)), Math.round(G.rand(-2, 2)));
     }
+    if (G.ui) G.ui.begin();
     if (G.scene) G.scene.frame(dt);
     ctx.setTransform(G.S, 0, 0, G.S, 0, 0);
+    if (G.ui) G.ui.end();
     if (G.fade) {
       const f = G.fade;
       f.t += dt;
-      let a = Math.min(1, f.t / f.dur);
-      if (f.phase === 'in') a = 1 - a;
-      ctx.fillStyle = `rgba(10,8,20,${a})`;
-      ctx.fillRect(0, 0, G.W, G.H);
+      const p = Math.min(1, f.t / f.dur);
+      const e = p * p * (3 - 2 * p);
+      drawWipe(e, f.phase === 'out');
       if (f.t >= f.dur) {
         if (f.phase === 'out') { setScene(f.name, f.arg); f.phase = 'in'; f.t = 0; }
         else G.fade = null;
@@ -229,13 +253,16 @@
     count: [[440, 0.1]],
     go: [[880, 0.25]],
   };
+  // 설정(효과음 끄기 등)은 저장 데이터와 따로 보관
+  G.settings = (() => { try { return Object.assign({ mute: false }, JSON.parse(localStorage.getItem('hongkimdora_settings') || '{}')); } catch (e) { return { mute: false }; } })();
+  G.saveSettings = () => { try { localStorage.setItem('hongkimdora_settings', JSON.stringify(G.settings)); } catch (e) { /* 저장 불가 */ } };
   G.sfx = function (name) {
-    if (!ac || !SFX[name]) return;
+    if (!ac || !SFX[name] || G.settings.mute) return;
     for (const s of SFX[name]) tone(s[0], s[1], s[2], s[3], s[4]);
   };
 
   // ---------- 저장 ----------
-  const KEY = 'apmyeon_proto_v1';
+  const KEY = 'hongkimdora_v1';
   G.save = {
     data: null,
     defaults() { return { cleared: {}, stars: {}, epRating: {}, fandomA: 0, fandomB: 0 }; },
