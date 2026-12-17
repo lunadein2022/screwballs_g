@@ -19,6 +19,7 @@
     });
     canvas.addEventListener('pointermove', (e) => { input.pos = toLogical(e); });
     window.addEventListener('pointerup', () => { input.down = false; });
+    window.addEventListener('pointercancel', () => { input.down = false; });
     canvas.addEventListener('pointermove', () => { input.mouseMoved = true; });
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); input.wheel += Math.sign(e.deltaY); }, { passive: false });
     window.addEventListener('keydown', (e) => {

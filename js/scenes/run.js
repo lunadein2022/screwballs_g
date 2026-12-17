@@ -171,8 +171,9 @@
   R.update = function (dt) {
     const p = this.p, L = this.L, c = G.ui.C, K = G.input.keys;
     const sec = this.secAt(p.x + PW / 2);
-    const held = K.has('Space') || K.has('ArrowUp') || K.has('KeyW') || K.has('KeyZ');
-    if (G.pressed('Space', 'ArrowUp', 'KeyW', 'KeyZ')) p.buf = 0.12;
+    // 키보드 또는 화면 터치·클릭(누르고 있으면 높이)
+    const held = K.has('Space') || K.has('ArrowUp') || K.has('KeyW') || K.has('KeyZ') || G.input.down;
+    if (G.pressed('Space', 'ArrowUp', 'KeyW', 'KeyZ') || G.input.tap) { p.buf = 0.12; G.input.tap = null; }
     // 달리기는 자동: 늘 오른쪽으로 달리고, 플레이어는 점프만 (질주 구간은 더 빠름)
     const maxV = p.dash > 0 ? 330 : sec === 'luck' ? 235 : 165;
     p.face = 1;
@@ -182,8 +183,10 @@
     // 점프: 코요테 타임 · 입력 버퍼 · 짧게 누르면 낮게
     p.coyote = p.ground ? 0.09 : Math.max(0, p.coyote - dt);
     p.buf = Math.max(0, p.buf - dt);
-    if (p.buf > 0 && p.coyote > 0) { p.vy = sec === 'luck' ? -500 : -470; p.buf = 0; p.coyote = 0; G.sfx('jump'); }
-    if (!held && p.vy < -170) p.vy = -170;
+    if (p.buf > 0 && p.coyote > 0) { p.vy = sec === 'luck' ? -500 : -470; p.buf = 0; p.coyote = 0; p.jt = 0; G.sfx('jump'); }
+    // 짧게 눌러도 최소 높이는 나오게: 뛴 지 0.15초가 지난 뒤에만 낮게 끊음 (터치 한 번에도 고깔을 넘음)
+    p.jt = (p.jt || 0) + dt;
+    if (!held && p.jt > 0.15 && p.vy < -170) p.vy = -170;
     p.vy = Math.min(720, p.vy + 1400 * dt);
     // 두 번에 나눠 움직여 벽을 뚫지 않게
     this.move(dt / 2); this.move(dt / 2);
@@ -401,7 +404,7 @@
       const on = this.team.includes(id), lead = this.team[0] === id;
       mx += G.ui.chip(mx, G.H - 20, D().cast[id].name, { bg: lead ? c.sun : on ? '#fff' : '#b9b3c6', fg: on ? c.navy : '#6f6884', size: 9 }) + 3;
     });
-    G.ui.hints([['Space', '점프 (길게 누르면 높이)']], { x: W - 190, y: G.H - 19 });
+    G.ui.hints([['Space', '또는 화면 터치: 점프']], { x: W - 170, y: G.H - 19 });
   };
 
   R.drawGate = function (dt) {
