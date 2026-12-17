@@ -181,7 +181,7 @@
 
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
   D.stages = [
-    { id: 'ep1', no: 1, title: '첫 녹화', sub: '녹화장 런', game: 'run', coinInLevel: true, intro: 'ep1_intro', outro: 'ep1_outro', stars: [40, 65, 90],
+    { id: 'ep1', no: 1, title: '첫 녹화', sub: '녹화장 런', game: 'run', coinInLevel: true, intro: 'ep1_intro', outro: 'ep1_outro', stars: [70, 110, 140],
       quiz: [
         // 동전 도안 출처: 한국은행 화폐 안내 (README 참고)
         { q: '100원 동전 앞면에 새겨진 인물은?', a: ['이순신 장군', '세종대왕', '신사임당', '율곡 이이'] },

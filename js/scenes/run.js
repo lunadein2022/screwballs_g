@@ -33,19 +33,19 @@
     quizWall(45);
     plat(46, 50, 12);
     // 점프 구간
-    plat(54, 56, 16); plat(58, 60, 14); plat(62, 63, 16);
-    coinArc(54, 56, 15, 1); coinArc(58, 60, 13, 1); coin(62, 15); coin(63, 15);
-    ground(64, 103);
-    coinRow(67, 71, 17);
+    ground(56, 66); coinArc(51, 56, 16, 2); coinRow(58, 64, 17); coinArc(66, 71, 16, 2);
+    ground(71, 103);
+    coinRow(74, 77, 17);
     // 운명의 동전 ①
     L.coinGates.push({ col: 80, sec: 0 });
     L.sections.push({ sec: 0, a: 82, b: 131 });
     L.pads.push({ col: 86, only: ['luck', 0] }, { col: 96, only: ['luck', 0] });
     coinRow(86, 100, 17, ['luck', 0]);
     [90, 94, 117, 124].forEach((c) => hazard(c, ['penalty', 0]));
-    L.springs.push({ col: 102 });
-    coinArc(104, 110, 11, 3, ['luck', 0]);
-    ground(110, 151);
+    // 구덩이는 보통 점프로 넘을 수 있게 4칸. 점프대는 질주 구간에만, 구덩이 앞이 아니라 평지에 (밟으면 높이 날아 동전 길)
+    L.springs.push({ col: 95, only: ['luck', 0] });
+    coinArc(97, 110, 14, 7, ['luck', 0]);
+    ground(108, 151);
     plat(114, 117, 15); coinRow(114, 117, 14);
     // 두 번째 큐 · 퀴즈 문
     L.checkpoints.push({ col: 133, who: 'dochi', line: '잠깐… 이거 생각보다 길어요?' });
@@ -53,21 +53,21 @@
     quizWall(145);
     plat(146, 150, 12);
     // 정밀 점프 구간
-    plat(154, 155, 15); coin(154, 14); coin(155, 14);
-    ground(158, 165); ground(166, 171, 16); ground(172, 175, 13);
-    coinRow(167, 170, 15); coinRow(172, 175, 12);
-    plat(178, 179, 12); coin(178, 11); coin(179, 11);
-    ground(182, 214);
-    plat(186, 189, 10); coinRow(186, 189, 9);
+    ground(152, 152); coinArc(152, 157, 16, 2);
+    ground(157, 165); ground(166, 172, 16); ground(173, 183, 13);
+    coinRow(167, 171, 15); coinRow(174, 182, 12);
+    coinArc(183, 189, 12, 1);
+    ground(188, 214);
+    plat(190, 192, 9); coinRow(190, 192, 8);
     // 운명의 동전 ②
     L.coinGates.push({ col: 194, sec: 1 });
     L.sections.push({ sec: 1, a: 196, b: 238 });
     L.pads.push({ col: 199, only: ['luck', 1] }, { col: 224, only: ['luck', 1] });
     coinRow(199, 211, 17, ['luck', 1]);
     [204, 209, 228, 235].forEach((c) => hazard(c, ['penalty', 1]));
-    L.springs.push({ col: 213 });
-    coinArc(215, 221, 11, 3, ['luck', 1]);
-    ground(221, COLS - 1);
+    L.springs.push({ col: 206, only: ['luck', 1] });
+    coinArc(208, 221, 14, 7, ['luck', 1]);
+    ground(219, COLS - 1);
     // 마지막 큐 · 퀴즈 문 · 결승
     L.checkpoints.push({ col: 240, who: 'yoon', line: '거의 다 왔어요. 마지막 문제만!' });
     plat(243, 244, 16); plat(245, 247, 12); coinRow(245, 247, 11);
@@ -175,7 +175,7 @@
     const held = K.has('Space') || K.has('ArrowUp') || K.has('KeyW') || K.has('KeyZ') || G.input.down;
     if (G.pressed('Space', 'ArrowUp', 'KeyW', 'KeyZ') || G.input.tap) { p.buf = 0.12; G.input.tap = null; }
     // 달리기는 자동: 늘 오른쪽으로 달리고, 플레이어는 점프만 (질주 구간은 더 빠름)
-    const maxV = p.dash > 0 ? 330 : sec === 'luck' ? 235 : 165;
+    const maxV = p.dash > 0 ? 340 : sec === 'luck' ? 255 : 190;
     p.face = 1;
     if (p.vx < maxV) p.vx = Math.min(maxV, p.vx + (p.ground ? 900 : 600) * dt);
     if (Math.abs(p.vx) > maxV) p.vx = Math.sign(p.vx) * Math.max(maxV, Math.abs(p.vx) - 500 * dt);
@@ -183,11 +183,11 @@
     // 점프: 코요테 타임 · 입력 버퍼 · 짧게 누르면 낮게
     p.coyote = p.ground ? 0.09 : Math.max(0, p.coyote - dt);
     p.buf = Math.max(0, p.buf - dt);
-    if (p.buf > 0 && p.coyote > 0) { p.vy = sec === 'luck' ? -500 : -470; p.buf = 0; p.coyote = 0; p.jt = 0; G.sfx('jump'); }
+    if (p.buf > 0 && p.coyote > 0) { p.vy = sec === 'luck' ? -520 : -500; p.buf = 0; p.coyote = 0; p.jt = 0; G.sfx('jump'); }
     // 짧게 눌러도 최소 높이는 나오게: 뛴 지 0.15초가 지난 뒤에만 낮게 끊음 (터치 한 번에도 고깔을 넘음)
     p.jt = (p.jt || 0) + dt;
-    if (!held && p.jt > 0.15 && p.vy < -170) p.vy = -170;
-    p.vy = Math.min(720, p.vy + 1400 * dt);
+    if (!held && p.jt > 0.18 && p.vy < -170) p.vy = -170;
+    p.vy = Math.min(720, p.vy + 1200 * dt);
     // 두 번에 나눠 움직여 벽을 뚫지 않게
     this.move(dt / 2); this.move(dt / 2);
     p.inv = Math.max(0, p.inv - dt);
@@ -223,6 +223,7 @@
       if (p.ground && cx > pd.col * T && cx < pd.col * T + 2 * T && Math.abs(by - GROUND * T) < 2) { if (p.dash <= 0) G.sfx('jump'); p.dash = 0.8; p.vx = Math.max(p.vx, 300); }
     }
     for (const sp of L.springs) {
+      if (!active(sp, this.secResult)) continue;
       if (p.vy >= 0 && cx > sp.col * T && cx < sp.col * T + T && by >= GROUND * T - 6 && by <= GROUND * T + 1) { p.vy = -760; G.sfx('jump'); sp.boing = 0.3; }
     }
     // 떨어지는 물풍선 (벌칙 구간)
@@ -327,6 +328,7 @@
       for (let k = 0; k < 3; k++) { const ax = x + 6 + k * 9 + ((this.t * 30) % 9); G.rect(ax, y - 5, 2, 4, c.coral); G.rect(ax + 2, y - 4, 2, 2, c.coral); }
     }
     for (const sp of L.springs) {
+      if (!active(sp, this.secResult)) continue;
       const x = sp.col * T - cam, sq = sp.boing > 0 ? 3 : 0; sp.boing = Math.max(0, (sp.boing || 0) - dt);
       G.rect(x + 1, GROUND * T - 10 + sq, T - 2, 4, c.navy); G.rect(x + 2, GROUND * T - 9 + sq, T - 4, 2, c.coral);
       G.rect(x + 5, GROUND * T - 6 + sq, 6, 6 - sq, c.navy);
