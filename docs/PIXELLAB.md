@@ -1,6 +1,8 @@
 # PixelLab 에셋 가이드
 
-캐릭터 스프라이트는 [PixelLab API](https://www.pixellab.ai/pixellab-api)로 만들었습니다. `assets/characters/<id>.png`에 있으면 게임이 자동으로 읽고, 없으면 `js/art.js`의 코드 도트로 대신합니다.
+> **현재 그림체:** 2등신 SD 도트입니다. 캐릭터와 팬 스프라이트는 코드로 그린 틀(`tools/sdtemplate.py`)에서 나온 것입니다. 단순한 SD 도트는 PixelLab으로 다듬어도 차이가 거의 없어서 직접 그리는 쪽을 택했습니다. 아래 기록은 이전에 PixelLab으로 시도한 과정입니다. PixelLab은 이후 배경과 애니메이션에 쓸 계획입니다.
+
+이전 캐릭터 스프라이트는 [PixelLab API](https://www.pixellab.ai/pixellab-api)로 만들었습니다. `assets/characters/<id>.png`에 있으면 게임이 자동으로 읽고, 없으면 `js/art.js`의 코드 도트로 대신합니다.
 
 ## 지금 들어 있는 스프라이트
 
@@ -28,5 +30,5 @@
 3. 회차별 배경: 원작 회차의 장소 유형에 맞춘 270×480 세로 배경.
 
 ## 크레딧 기록
-- 체험 플랜 40회 중 **23회** 사용 (시험 생성 포함).
+- 체험 플랜 40회 중 **25회** 사용 (시험 생성 포함).
 - `create-character-pro`처럼 일관성 전용 기능은 캐릭터 하나에 10~25회가 든다고 명세에 적혀 있습니다([OpenAPI 명세](https://api.pixellab.ai/v2/openapi.json)).

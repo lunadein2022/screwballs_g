@@ -27,7 +27,6 @@
     this.t += dt;
     const ctx = G.ctx, W = G.W;
     G.art.bg(ctx, 'stage', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(10,8,20,0.5)');
     D().members.forEach((id, k) => {
       const x = W / 2 + (k - 2) * 50;
       const r = this.react;
@@ -87,8 +86,7 @@
   J.frame = function (dt) {
     this.t += dt;
     const ctx = G.ctx, W = G.W, C = D().cast;
-    G.art.bg(ctx, 'stage', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(10,8,20,0.5)');
+    G.art.bg(ctx, 'field', this.t);
     const feet = 400, lx = 58, rx = W - 58;
     const hy = feet - 40;
     const jh = this.jumpH();
@@ -109,10 +107,10 @@
     if (front) drawRope();
 
     G.gameHud(this);
-    G.text('줄넘기 ' + this.jumps + ' / ' + GOAL, 10, 48, { size: 15, color: '#fff', bold: true });
+    G.text('줄넘기 ' + this.jumps + ' / ' + GOAL, 10, 48, { size: 15, color: '#fff', bold: true, shadowColor: '#2a5a9a' });
     for (let i = 0; i < 3; i++) G.art.heart(W - 36 + i * 10, 52, i < this.lives ? '#ff5f7e' : '#555');
-    G.text('줄이 발밑에 오기 직전에', W / 2, 428, { size: 12, align: 'center', color: '#e8e0ff' });
-    G.text('화면을 탭!', W / 2, 446, { size: 14, align: 'center', color: '#ffd95a', bold: true });
+    G.text('줄이 발밑에 오기 직전에', W / 2, 428, { size: 12, align: 'center', color: '#ffffff', shadowColor: '#2a6a2a' });
+    G.text('화면을 탭!', W / 2, 446, { size: 15, align: 'center', color: '#ffe14a', bold: true, shadowColor: '#2a6a2a' });
     if (this.msg && this.msgT > 0) { this.msgT -= dt; G.bubble(this.msg, W / 2, 230); }
     if (!G.countdown(this, dt)) return;
 
@@ -175,7 +173,6 @@
     this.t += dt;
     const ctx = G.ctx, W = G.W;
     G.art.bg(ctx, 'stage', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(10,8,20,0.4)');
     const seats = ['maru', 'bomi', 'dochi', 'yoon', 'haram'];
     const feet = 380;
     seats.forEach((id, k) => {
@@ -195,14 +192,16 @@
       if (id === 'haram') G.text('▲ 나', x, feet + 10, { size: 11, align: 'center', color: '#ffd95a', bold: true });
     });
     G.gameHud(this);
-    G.text('ROUND ' + Math.min(this.round, ROUNDS) + ' / ' + ROUNDS, 10, 48, { size: 13, color: '#fff', bold: true });
-    G.text('탭: 일어나며 숫자 외치기', W / 2, 424, { size: 12, align: 'center', color: '#e8e0ff' });
-    G.text('겹치거나 꼴찌면 벌칙! 들썩임을 읽어라', W / 2, 444, { size: 11, align: 'center', color: '#ffd95a' });
+    G.text('ROUND ' + Math.min(this.round, ROUNDS) + ' / ' + ROUNDS, 10, 48, { size: 13, color: '#fff', bold: true, shadowColor: '#2a5a9a' });
+    G.panel(10, 414, W - 20, 50);
+    G.text('탭: 일어나며 숫자 외치기', W / 2, 422, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
+    G.text('겹치거나 꼴찌면 벌칙! 들썩임을 읽어라', W / 2, 442, { size: 11, align: 'center', color: '#e2455a', shadow: false });
     if (!G.countdown(this, dt)) return;
 
     if (this.state === 'play') {
-      G.text('다음 숫자', W / 2, 90, { size: 12, align: 'center', color: '#e8e0ff' });
-      G.text(String(this.next), W / 2, 108, { size: 48, align: 'center', color: '#ffd95a', bold: true });
+      G.panel(85, 70, 100, 96);
+      G.text('다음 숫자', W / 2, 80, { size: 12, align: 'center', color: '#5a5470', shadow: false });
+      G.text(String(this.next), W / 2, 98, { size: 48, align: 'center', color: '#e2455a', bold: true, shadow: false });
       this.rt += dt;
       for (const n of this.npcs) {
         if (!n.called && this.rt >= n.callT) {

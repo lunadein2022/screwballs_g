@@ -9,12 +9,11 @@
   T.frame = function (dt) {
     this.t += dt;
     const ctx = G.ctx, W = G.W;
-    G.art.bg(ctx, 'studio', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(10,8,20,0.45)');
+    G.art.bg(ctx, 'stage', this.t);
     const spin = this.t * 5;
     G.art.coin(ctx, W / 2, 96 + Math.sin(this.t * 2) * 4, 34, spin, Math.cos(spin) > 0 ? '앞' : '뒤');
-    G.text('앞면뒷면', W / 2, 146, { size: 34, align: 'center', color: '#ffd95a', bold: true, shadowColor: '#7a3b00' });
-    G.text('동전 하나로 시작된 예능 이야기', W / 2, 190, { size: 12, align: 'center', color: '#e8e0ff' });
+    G.text('앞면뒷면', W / 2, 146, { size: 36, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
+    G.text('동전 하나로 시작된 예능 이야기', W / 2, 192, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
     D().members.forEach((id, k) => G.art.char(ctx, D().cast[id], W / 2 + (k - 2) * 50, 330, 3, { t: this.t }));
     const hasSave = Object.keys(sv().cleared).length > 0;
     if (G.button(55, 356, 160, 34, hasSave ? '이어하기' : '시작하기', { key: ['Space', 'Enter'], bold: true, size: 14 })) {
@@ -25,7 +24,7 @@
       G.save.reset();
       G.go('story', { script: 'prologue', next: ['casting'] });
     }
-    G.text('PROTOTYPE · 팬메이드 · 비상업', W / 2, 456, { size: 10, align: 'center', color: '#9a90c0' });
+    G.text('PROTOTYPE · 팬메이드 · 비상업', W / 2, 456, { size: 10, align: 'center', color: '#7a4a10', shadow: false });
   };
 
   // ---------------- 섭외 (튜토리얼) ----------------
@@ -37,7 +36,7 @@
     this.t += dt;
     const ctx = G.ctx, W = G.W;
     G.art.bg(ctx, 'office', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(30,20,50,0.4)');
+    
     G.panel(8, 8, W - 16, 36);
     G.text('튜토리얼 · 카드를 눌러 섭외하기', W / 2, 13, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
     G.text('멤버 ' + this.open.length + ' / 5', W / 2, 28, { size: 10, align: 'center', color: '#5a5470', shadow: false });
@@ -94,13 +93,13 @@
     const ctx = G.ctx, W = G.W;
     G.art.bg(ctx, 'map', this.t);
     const s = sv();
-    G.rect(0, 0, W, 56, '#1b1630');
-    G.text('앞면뒷면 · 시즌 1', 10, 8, { size: 14, color: '#ffd95a', bold: true });
+    G.rect(0, 0, W, 56, '#ff5f7e'); G.rect(0, 54, W, 2, '#1b1630');
+    G.text('앞면뒷면 · 시즌 1', 10, 8, { size: 14, color: '#ffffff', bold: true });
     if (G.button(W - 62, 6, 54, 20, '타이틀', { size: 10, color: '#d8d0f0' })) G.go('title');
     const aired = D().stages.filter((st) => s.epRating[st.id] !== undefined).pop();
-    G.text('시청률 ' + (aired ? s.epRating[aired.id].toFixed(1) + '%' : '-'), 10, 34, { size: 11, color: '#9fe0ff' });
-    G.text('앞면단 ' + s.fandomA, 110, 34, { size: 11, color: '#ffe08a' });
-    G.text('뒷면단 ' + s.fandomB, 186, 34, { size: 11, color: '#ff9fb8' });
+    G.text('시청률 ' + (aired ? s.epRating[aired.id].toFixed(1) + '%' : '-'), 10, 34, { size: 11, color: '#ffffff' });
+    G.text('앞면단 ' + s.fandomA, 110, 34, { size: 11, color: '#fff3a0' });
+    G.text('뒷면단 ' + s.fandomB, 186, 34, { size: 11, color: '#ffffff' });
 
     const items = [{ id: 'prologue', no: 0, title: '프롤로그', sub: '기획 회의 · 멤버 섭외', kind: 'story' }]
       .concat(D().stages.map((st) => Object.assign({ kind: 'stage' }, st)))

@@ -15,9 +15,9 @@
     this.t += dt;
     const ctx = G.ctx, W = G.W;
     G.art.bg(ctx, 'stage', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(10,8,20,0.6)');
-    G.text('EP.' + this.stage.no + '  ' + this.stage.title, W / 2, 24, { size: 16, align: 'center', color: '#ffd95a', bold: true });
-    G.text('운명의 동전', W / 2, 48, { size: 12, align: 'center', color: '#e8e0ff' });
+    G.rect(0, 0, W, G.H, 'rgba(255,255,255,0.15)');
+    G.text('EP.' + this.stage.no + '  ' + this.stage.title, W / 2, 24, { size: 17, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
+    G.text('운명의 동전', W / 2, 48, { size: 12, align: 'center', color: '#1b1630', shadow: false, bold: true });
     G.art.char(ctx, D().cast.dochi, W / 2, 330, 3, { t: this.t, armsUp: this.state === 'flip', mood: this.state === 'done' ? (this.mod.type === 'luck' ? 'happy' : 'shock') : 'normal' });
 
     if (this.state === 'choose') {
@@ -88,7 +88,7 @@
     this.t += dt;
     const ctx = G.ctx, W = G.W;
     G.art.bg(ctx, 'stage', this.t);
-    G.rect(0, 0, W, G.H, 'rgba(10,8,20,0.6)');
+    G.rect(0, 0, W, G.H, 'rgba(255,255,255,0.15)');
     G.panel(12, 30, W - 24, 200);
     G.text('EP.' + this.stage.no + ' 녹화 종료', W / 2, 44, { size: 15, align: 'center', color: '#1b1630', shadow: false, bold: true });
     G.text('점수 ' + Math.round(this.score), W / 2, 68, { size: 22, align: 'center', color: '#c0335a', shadow: false, bold: true });
@@ -116,10 +116,10 @@
   // 미니게임 공통 상단 HUD (두 줄)
   G.gameHud = function (sc) {
     const W = G.W;
-    G.rect(0, 0, W, 38, 'rgba(15,10,30,0.85)');
-    G.text('EP.' + sc.stage.no + ' ' + sc.stage.title, 8, 5, { size: 12, color: '#ffd95a', bold: true });
+    G.rect(0, 0, W, 38, '#ff5f7e'); G.rect(0, 36, W, 2, '#1b1630');
+    G.text('EP.' + sc.stage.no + ' ' + sc.stage.title, 8, 5, { size: 12, color: '#ffffff', bold: true });
     G.text('점수 ' + Math.round(sc.score * sc.mod.scoreMul), W - 8, 5, { size: 12, align: 'right', color: '#fff' });
-    G.text(sc.mod.label, 8, 22, { size: 10, color: sc.mod.type === 'luck' ? '#ffe08a' : '#ff9fb8' });
+    G.text(sc.mod.label, 8, 22, { size: 10, color: sc.mod.type === 'luck' ? '#fff3a0' : '#ffffff' });
   };
   // 카운트다운이 끝나면 true
   G.countdown = function (sc, dt) {
@@ -129,8 +129,8 @@
     sc.cd -= dt;
     const now = Math.ceil(sc.cd - 0.6);
     if (now !== before) G.sfx(now > 0 ? 'count' : 'go');
-    G.rect(0, 0, G.W, G.H, 'rgba(10,8,20,0.35)');
-    G.text(now > 0 ? String(now) : '큐!', G.W / 2, 200, { size: 44, align: 'center', base: 'middle', color: '#ffd95a', bold: true, shadowColor: '#7a3b00' });
+    G.rect(0, 0, G.W, G.H, 'rgba(255,255,255,0.25)');
+    G.text(now > 0 ? String(now) : '큐!', G.W / 2, 200, { size: 48, align: 'center', base: 'middle', color: '#ff5f7e', bold: true, shadowColor: '#1b1630' });
     return false;
   };
   G.finishGame = function (sc) {

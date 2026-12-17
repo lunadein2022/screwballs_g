@@ -56,13 +56,13 @@
       { text: '첫 방송이 나갔다. 숫자는 작았지만, 댓글창이 조금씩 시끄러워지기 시작했다.' },
     ],
     ep2_intro: [
-      { bg: 'studio', show: ['bomi', 'maru', 'dochi'], who: 'me', text: '오늘은 단체 줄넘기! 봄이 님, 도치 님이 줄을 돌리고 마루 님이 뜁니다.' },
+      { bg: 'field', show: ['bomi', 'maru', 'dochi'], who: 'me', text: '오늘은 단체 줄넘기! 봄이 님, 도치 님이 줄을 돌리고 마루 님이 뜁니다.' },
       { who: 'maru', mood: { maru: 'shock' }, text: '내가 뛰는 거야? 내 무릎이 이 날을 기억할 텐데.' },
       { who: 'dochi', text: '누나, 줄 박자만 보세요. 발밑에 오기 직전!' },
       { who: 'bomi', mood: { bomi: 'happy', maru: 'normal' }, text: '안 돼~ 마루 언니 뛰는 거 꼭 봐야 돼!' },
     ],
     ep2_outro: [
-      { bg: 'studio', show: ['bomi', 'maru', 'dochi'], who: 'maru', mood: { maru: 'sad' }, text: '…나 내일 출근 못 할 것 같아.' },
+      { bg: 'field', show: ['bomi', 'maru', 'dochi'], who: 'maru', mood: { maru: 'sad' }, text: '…나 내일 출근 못 할 것 같아.' },
       { who: 'bomi', mood: { bomi: 'happy' }, text: '언니 오늘 레전드였어!' },
       { text: '그 주, \'마루 줄넘기\' 클립이 처음으로 여기저기 공유되기 시작했다.' },
     ],

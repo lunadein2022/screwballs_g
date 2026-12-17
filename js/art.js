@@ -18,8 +18,10 @@
   // 캐릭터 키(픽셀). s=3이 기본 크기(스프라이트 원본 크기)
   A.height = function (ch, s) {
     const img = A.images[ch.id];
-    return img ? Math.round(img.height * s / 3) : (24 + (ch.tall || 0)) * s;
+    return img ? Math.round(img.height * baseK(img) * s / 3) : (24 + (ch.tall || 0)) * s;
   };
+
+  const baseK = (img) => (img.height < 70 ? 2 : 1);
 
   // ch: 캐릭터 데이터 / cx: 가운데 x / feetY: 발 y / s: 배율(3 = 기본)
   // o: { t, mood: normal|happy|sad|shock, talk, wave, armsUp, flip, still }
@@ -31,7 +33,7 @@
 
   function drawSprite(ctx, img, ch, cx, feetY, s, o) {
     const t = o.t || 0;
-    const k = s / 3;
+    const k = (s / 3) * baseK(img);
     const w = Math.round(img.width * k), h = Math.round(img.height * k);
     let bob = 0;
     if (!o.still) bob = Math.round(Math.sin(t * 3 + (ch.phase || 0)) * 0.7);
@@ -151,9 +153,10 @@
     switch (name) {
       case 'office':
       case 'office_night': {
-        R(0, 0, W, H, '#e9dcc4');
-        R(0, F - 20, W, H, '#a9825c');
-        for (let x = 0; x < W; x += 30) R(x, F - 20, 1, H, '#987250');
+        R(0, 0, W, H, '#d8f3ea');
+        for (let y = 0; y < F - 20; y += 20) R(0, y, W, 1, '#c6ebde');
+        R(0, F - 20, W, H, '#e8b878');
+        for (let x = 0; x < W; x += 30) R(x, F - 20, 1, H, '#d6a464');
         R(16, 40, 100, 90, '#5b4a3a'); R(20, 44, 92, 82, '#9fd0ef');
         R(64, 44, 2, 82, '#5b4a3a'); R(20, 84, 92, 2, '#5b4a3a');
         R(130, 36, 126, 104, '#8f8a84'); R(134, 40, 118, 96, '#fdfdf8');
@@ -165,19 +168,37 @@
       }
       case 'studio':
       case 'stage': {
-        R(0, 0, W, H, '#1f1a33');
-        R(0, F - 10, W, H, '#3a2c5c');
-        R(0, F - 10, W, 3, '#5b4690');
-        for (let i = 0; i < 3; i++) {
-          const x = 45 + i * 90;
-          ctx.fillStyle = 'rgba(255,230,140,0.08)';
-          ctx.beginPath(); ctx.moveTo(x - 5, 0); ctx.lineTo(x + 5, 0); ctx.lineTo(x + 45, F); ctx.lineTo(x - 45, F); ctx.fill();
-          R(x - 5, 0, 10, 8, '#555');
-        }
+        // 밝은 실내 버라이어티 세트
+        R(0, 0, W, H, '#7fd3ff');
+        for (let y = 0; y < F - 10; y += 16) R(0, y, W, 8, '#8fdaff');
+        const panels = [['#ffd84a', 8, 40, 70, 120], ['#ff7aa0', 92, 24, 86, 96], ['#7be0b0', 192, 40, 70, 120]];
+        for (const [c, x, y, w, h] of panels) { R(x + 3, y + 3, w, h, 'rgba(0,0,0,0.12)'); R(x, y, w, h, c); R(x + 4, y + 4, w - 8, 4, 'rgba(255,255,255,0.5)'); }
+        for (let i = 0; i < 9; i++) { const x = 10 + i * 30; R(x, 6, 8, 8, i % 2 ? '#fff' : '#ffef9a'); if (Math.sin(t * 4 + i) > 0) R(x + 2, 8, 4, 4, '#ff9f43'); }
+        // 체크무늬 바닥
+        for (let y = F - 10; y < H; y += 14) for (let x = (Math.floor((y - F) / 14) % 2) * 14; x < W; x += 28) { R(x, y, 14, 14, '#ffc94a'); R(x + 14, y, 14, 14, '#ffb02e'); }
+        R(0, F - 10, W, 3, '#ff8a3d');
         if (name === 'studio') {
-          A.coin(ctx, W / 2, 120, 30, Math.sin(t * 0.8) * 0.35, '앞');
-          G.text('앞면뒷면', W / 2, 160, { size: 16, align: 'center', color: '#ffd95a', bold: true });
+          A.coin(ctx, W / 2, 110, 30, Math.sin(t * 0.8) * 0.35, '앞');
+          G.text('앞면뒷면', W / 2, 150, { size: 18, align: 'center', color: '#ffffff', bold: true, shadowColor: '#e2455a' });
         }
+        break;
+      }
+      case 'field': {
+        // 밝은 야외 녹화장
+        R(0, 0, W, H, '#6cc8ff');
+        R(0, 0, W, 60, '#58bdf8');
+        ctx.fillStyle = '#fff3a0'; ctx.beginPath(); ctx.arc(220, 50, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffe14a'; ctx.beginPath(); ctx.arc(220, 50, 16, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 3; i++) {
+          const x = ((i * 110 + t * 8) % (W + 80)) - 60, y = 70 + i * 34;
+          R(x, y, 48, 12, '#ffffff'); R(x + 10, y - 8, 26, 10, '#ffffff'); R(x + 4, y + 12, 40, 2, '#dff1ff');
+        }
+        R(0, F - 70, W, 40, '#8fd16a');
+        for (let x = 0; x < W; x += 36) { R(x + 6, F - 96, 22, 30, '#3f9a5a'); R(x + 14, F - 70, 6, 12, '#7a5030'); }
+        R(0, F - 30, W, H, '#7cc95a');
+        for (let y = F - 30; y < H; y += 10) for (let x = (y / 10) % 2 ? 0 : 6; x < W; x += 12) R(x, y, 2, 3, '#69b84a');
+        // 촬영 깃발
+        R(18, F - 64, 2, 40, '#555'); R(20, F - 64, 22, 14, '#ff5f7e'); G.text('HBS', 31, F - 62, { size: 8, align: 'center', color: '#fff', shadow: false, bold: true });
         break;
       }
       case 'hall': {
