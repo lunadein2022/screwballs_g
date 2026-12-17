@@ -219,22 +219,45 @@
   }
 
   // 동전: phase에 따라 회전하는 것처럼 가로폭이 변함
+  // 동전: 500원 동전 느낌(은색). 앞면 = 날아가는 학, 뒷면 = 숫자 500 (도안 출처: 한국은행 화폐 안내, README 참고)
+  // face: '앞' | '뒤' | '?' | '' (빈 면). 게임 규칙의 앞/뒤는 그대로 쓰고, 그림만 500원 동전으로 보여 줌
   A.coin = function (ctx, cx, cy, r, phase, face) {
     const c = Math.cos(phase);
     const w = Math.max(1, Math.abs(c) * r);
-    ctx.fillStyle = '#8a5a00';
+    ctx.fillStyle = '#4f5763';
     ctx.beginPath(); ctx.ellipse(cx + 1, cy + 2, w, r, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#e0a526';
+    ctx.fillStyle = '#9aa3ae';
     ctx.beginPath(); ctx.ellipse(cx, cy, w, r, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffd95a';
-    ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.82, r * 0.82, 0, 0, Math.PI * 2); ctx.fill();
-    if (w > r * 0.45 && face) {
-      ctx.save();
-      ctx.translate(cx, cy); ctx.scale(Math.abs(c), 1);
-      G.text(face, 0, 1, { size: Math.round(r * 0.9), align: 'center', base: 'middle', color: '#8a5a00', shadow: false, bold: true });
-      ctx.restore();
+    ctx.fillStyle = '#dfe4ea';
+    ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.84, r * 0.84, 0, 0, Math.PI * 2); ctx.fill();
+    if (r >= 12) { ctx.strokeStyle = 'rgba(79,87,99,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.72, r * 0.72, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(cx - w * 0.35, cy - r * 0.4, w * 0.18, r * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
+    if (w <= r * 0.45 || !face) return;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(Math.abs(c), 1);
+    const ink = '#5d6570';
+    if (face === '앞') {
+      // 날아가는 학
+      const k = r / 10;
+      ctx.scale(k, k); ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineCap = 'round';
+      // 날개 두 장 (넓게 펼친 V자, 끝은 깃털처럼 들쭉날쭉)
+      ctx.beginPath(); ctx.moveTo(-0.6, 0.2); ctx.lineTo(-3.2, -3.4); ctx.lineTo(-4.8, -6.6); ctx.lineTo(-5.6, -5.2); ctx.lineTo(-6.6, -5.8); ctx.lineTo(-6.0, -3.6); ctx.lineTo(-3.4, 0.8); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0.6, -0.1); ctx.lineTo(2.0, -3.6); ctx.lineTo(2.6, -7.0); ctx.lineTo(3.6, -5.8); ctx.lineTo(4.6, -6.6); ctx.lineTo(4.4, -4.2); ctx.lineTo(2.4, 0.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-0.6, 0.7, 3.4, 1.7, -0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-3.6, 0.6); ctx.lineTo(-5.6, 1.8); ctx.lineTo(-3.2, 1.6); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(2.4, 0.2); ctx.lineTo(5.6, -1.6); ctx.stroke();
+      ctx.beginPath(); ctx.arc(5.9, -1.8, 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(6.6, -1.7); ctx.lineTo(8.4, -1.2); ctx.stroke();
+      ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-3.2, 1.3); ctx.lineTo(-7.4, 3.0); ctx.moveTo(-3.0, 1.7); ctx.lineTo(-7.0, 3.8); ctx.stroke();
+      ctx.fillStyle = '#c9373d'; ctx.beginPath(); ctx.arc(5.9, -2.5, 0.45, 0, Math.PI * 2); ctx.fill();
+    } else if (face === '뒤') {
+      G.text('500', 0, 1, { size: Math.max(6, Math.round(r * 0.62)), align: 'center', base: 'middle', color: ink, shadow: false, bold: true });
+    } else {
+      G.text(face, 0, 1, { size: Math.round(r * 0.9), align: 'center', base: 'middle', color: ink, shadow: false, bold: true });
     }
+    ctx.restore();
   };
+
 
   A.heart = function (x, y, c) {
     const p = (dx, dy, w, h) => G.rect(x + dx, y + dy, w, h, c || '#ff5f7e');

@@ -73,6 +73,8 @@ docs/PIXELLAB.md      PixelLab 에셋 목록과 교체 방법
 ## 출처
 
 - 퀴즈의 동전 도안(100원 이순신 장군, 500원 학, 10원 다보탑, 50원 벼 이삭): [한국은행](https://www.bok.or.kr) 누리집의 화폐 › 현용 화폐 메뉴
+- 게임 속 동전 그림(앞면 학 · 뒷면 500): 500원 동전 도안을 단순하게 다시 그린 것. 도안 출처는 위와 같음
+- 타이틀 음악 `assets/audio/title.mp3`: KBS 「홍김동전」 오프닝 음원. 제작자(사용자)가 보낸 화면 녹화(인스타그램 게시물, 게시물에 "출처 - KBS 홍김동전" 표기)에서 소리만 잘라 냄. 팬 2차 제작 사용이 괜찮다고 전달받았다고 사용자가 알림(2026-12-17, 별도 문서 없음). 권리자가 문제를 제기하면 바로 내리고 지움. 파일을 지우면 게임은 직접 만든 8비트 곡(`js/bgm.js`)을 대신 틂
 - 한글 픽셀 폰트 Galmuri 2.40.3 (SIL Open Font License 1.1): [github.com/quiple/galmuri](https://github.com/quiple/galmuri). `assets/fonts/`에 함께 넣었고 라이선스 전문은 `assets/fonts/OFL.md`
 
 ## 윈도우 시험판 (Electron)

@@ -26,7 +26,10 @@
     },
   };
 
+  // 음원 파일이 있는 곡은 파일을 반복 재생(불러오지 못하면 위의 8비트 곡으로 대신)
+  const FILES = { title: 'assets/audio/title.mp3' };
   let ac = null, out = null, noise = null, timer = null, cur = null, want = null, step = 0, nextT = 0;
+  let fileOut = null, src = null; const bufs = {}, loading = {}, failed = {};
   const B = (G.bgm = {});
   function ctx() { return G.audioContext && G.audioContext(); }
   function setup() {
@@ -88,14 +91,35 @@
       step = (step + 1) % total; nextT += sx;
     }
   }
+  function loadFile(name) {
+    if (loading[name]) return; loading[name] = true;
+    fetch(FILES[name]).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)))
+      .then((b) => { bufs[name] = b; if (want === name) start(); })
+      .catch(() => { failed[name] = true; if (want === name) start(); });
+  }
+  function halt() {
+    cur = null;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (src) { try { src.stop(); } catch (e) { /* 이미 멈춤 */ } src = null; }
+  }
   function start() {
     if (!want || G.settings.mute || !setup() || ac.state !== 'running') return;
-    if (cur === want && timer) return;
-    cur = want; step = 0; nextT = ac.currentTime + 0.05;
-    if (!timer) timer = setInterval(() => schedule(), 25);
+    if (cur === want) return;
+    if (FILES[want] && !failed[want]) {
+      if (!bufs[want]) return loadFile(want);
+      halt(); cur = want;
+      if (!fileOut) { fileOut = ac.createGain(); fileOut.gain.value = 0.8; fileOut.connect(ac.destination); }
+      src = ac.createBufferSource(); src.buffer = bufs[want]; src.loop = true; src.connect(fileOut); src.start();
+      return;
+    }
+    if (!SONGS[want]) return;
+    halt(); cur = want; step = 0; nextT = ac.currentTime + 0.05;
+    timer = setInterval(() => schedule(), 25);
   }
-  B.play = function (name) { if (!SONGS[name]) return B.stop(); if (want === name && timer) return; want = name; cur = null; if (timer) { clearInterval(timer); timer = null; } start(); };
-  B.stop = function () { want = null; cur = null; if (timer) { clearInterval(timer); timer = null; } };
+  B.play = function (name) { if (!SONGS[name] && !FILES[name]) return B.stop(); if (want === name && cur === name) return; want = name; halt(); start(); };
+  B.stop = function () { want = null; halt(); };
+  B.status = () => ({ want, cur, file: !!src, chip: !!timer });
   B.kick = start;
   // 미리 듣기용: 곡을 오프라인으로 렌더링해 AudioBuffer로 돌려줌 (개발 도구)
   B.render = function (name, secs) {
