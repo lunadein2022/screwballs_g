@@ -64,3 +64,15 @@ docs/PIXELLAB.md      PixelLab 에셋 목록과 교체 방법
 
 - 퀴즈의 동전 도안(100원 이순신 장군, 500원 학, 10원 다보탑, 50원 벼 이삭): [한국은행](https://www.bok.or.kr) 누리집의 화폐 › 현용 화폐 메뉴
 - 한글 픽셀 폰트 Galmuri 2.40.3 (SIL Open Font License 1.1): [github.com/quiple/galmuri](https://github.com/quiple/galmuri). `assets/fonts/`에 함께 넣었고 라이선스 전문은 `assets/fonts/OFL.md`
+
+## 윈도우 시험판 (Electron)
+
+`desktop/` 폴더에 웹게임을 Electron 창으로 감싸는 설정이 있다. (Electron: https://www.electronjs.org/docs/latest/ · @electron/packager: https://github.com/electron/packager)
+
+```bash
+cd desktop && npm install && npm run build:win
+```
+
+- `npm run build:win`: 게임 파일(index.html·js·assets)을 `desktop/game/`에 복사한 뒤 `desktop/dist/HongKimDora-win32-x64/HongKimDora.exe`를 만든다.
+- `npm start`: 같은 창을 지금 컴퓨터에서 바로 띄운다.
+- 코드 서명이 없어 처음 실행 때 Windows SmartScreen 경고가 뜬다. 아이콘은 기본 Electron 아이콘.

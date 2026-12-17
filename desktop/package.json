@@ -1,0 +1,17 @@
+{
+  "name": "hongkimdora",
+  "productName": "홍김도라",
+  "version": "0.1.0",
+  "description": "홍김도라 — 비공식 팬메이드 · 비상업 게임 (윈도우 시험판)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "stage": "rm -rf game && mkdir game && cp -r ../index.html ../js ../assets game/",
+    "start": "npm run stage && electron .",
+    "build:win": "npm run stage && electron-packager . HongKimDora --platform=win32 --arch=x64 --out=dist --overwrite --ignore=^/dist --ignore=^/build.sh"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.1"
+  }
+}
