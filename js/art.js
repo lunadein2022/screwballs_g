@@ -266,8 +266,8 @@
         R(0, F - 14, W, 14, '#ff8a3d'); R(0, F - 14, W, 3, '#ffb36b');
         for (let y = F; y < H; y += 16) for (let x = (Math.floor((y - F) / 16) % 2) * 16; x < W; x += 32) { R(x, y, 16, 16, '#ffc94a'); R(x + 16, y, 16, 16, '#ffb02e'); }
         if (name === 'studio') {
-          A.coin(ctx, W / 2, 166, 34, Math.sin(t * 0.8) * 0.35, '앞');
-          G.outline('홍김동전', W / 2, 216, { size: 22, color: '#fff', stroke: '#1b1630', sw: 6, depth: 3 });
+          A.coin(ctx, W / 2, 66, 26, Math.sin(t * 0.8) * 0.35, '앞');
+          G.outline('홍김동전', W / 2, 108, { size: 22, color: '#fff', stroke: '#1b1630', sw: 6, depth: 3 });
         }
         if (dora) G.outline('도라이버', W / 2, 64, { size: 22, color: '#ffd23f', stroke: '#1b1630', sw: 6, depth: 3 });
         break;
