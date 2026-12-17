@@ -27,7 +27,17 @@
   // 홍진경·조세호·PD·작가님: 시트에 그려진 걷기 4프레임 / 김숙·장우영·주우재: 시트에 걷기 프레임이 없어 옆모습 + 보폭 2프레임
   A.walk = {};
   const WALK = { bomi: ['walk0', 'walk1', 'walk2', 'walk3'], dochi: ['walk0', 'walk1', 'walk2', 'walk3'], maru: ['side', 'step'], haram: ['side', 'step'], yoon: ['side', 'step'], me: ['walk0', 'walk1', 'walk2', 'walk3'], cp: ['walk0', 'walk1', 'walk2', 'walk3'] };
+  // 달리기: 홍진경·조세호는 시트의 달리기 4프레임, 나머지는 달리기 포즈 1장을 통통 튀게
+  A.run = {};
   A.loadWalk = function () {
+    for (const id of ['bomi', 'dochi']) {
+      const frames = [];
+      for (let k = 0; k < 4; k++) {
+        const img = new Image();
+        img.onload = () => { frames[k] = img; if (frames.filter(Boolean).length === 4) A.run[id] = frames; };
+        img.src = `assets/characters/walk/${id}_run${k}.png`;
+      }
+    }
     for (const id in WALK) {
       const frames = [];
       WALK[id].forEach((f, k) => {
@@ -73,6 +83,13 @@
   // o: { t, mood: normal|happy|sad|shock, talk, wave, armsUp, flip, still }
   // o.walk: 걷기 시간(초). 값이 있으면 걷기 프레임으로 그림
   A.char = function (ctx, ch, cx, feetY, s, o = {}) {
+    if (o.run !== undefined) {
+      const rf = A.run[ch.id], rp = A.poses[ch.id + '_run'];
+      const base = Object.assign({}, o, { still: true, mood: null, pose: null });
+      if (rf) return drawSprite(ctx, rf[Math.floor(o.run * 12) % 4], ch, cx, feetY, s, base);
+      if (rp) return drawSprite(ctx, rp, ch, cx, feetY, s, Object.assign(base, { lift: Math.floor(o.run * 10) % 2 ? 2 : 0 }));
+      o = Object.assign({}, o, { walk: o.run });
+    }
     const wf = o.walk !== undefined && A.walk[ch.id];
     if (wf) {
       const n = wf.length, k = Math.floor(o.walk * (n === 4 ? 8 : 6)) % n;

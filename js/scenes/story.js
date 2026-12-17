@@ -17,7 +17,7 @@
     if (this.i >= this.lines.length) { G.go(this.next[0], this.next[1]); return; }
     const L = this.lines[this.i];
     if (L.bg) this.bg = L.bg;
-    if (L.show) { this.show = L.show; this.mood = {}; this.pose = {}; }
+    if (L.show) { this.show = L.show; this.mood = {}; this.pose = {}; this.enterRun = L.enter === 'run'; }
     if (L.mood) Object.assign(this.mood, L.mood);
     if (L.pose) Object.assign(this.pose, L.pose);
     if (L.banner !== undefined) this.banner = L.banner;
@@ -46,19 +46,19 @@
 
     // 무대 위 인물: 새로 등장하는 사람은 가까운 화면 끝에서 걸어 들어오고, 자리가 바뀌면 걸어서 옮김
     const n = this.show.length, who = this.line && this.line.who;
-    const gap = n >= 5 ? 92 : 110;
+    const gap = n >= 5 ? 92 : n <= 2 ? 190 : 120;
     this.show.forEach((id, k) => {
       const ch = D().cast[id];
       const tx = W / 2 + (k - (n - 1) / 2) * gap;
       let p = this.pos[id];
       if (!p) p = this.pos[id] = { x: this.t < 0.05 && this.i === 0 && !this.lines[0].walkIn ? tx : (tx < W / 2 ? -40 : W + 40), wt: 0 };
       const dx = tx - p.x, walking = Math.abs(dx) > 1;
-      if (walking) { p.x += Math.sign(dx) * Math.min(Math.abs(dx), 170 * dt); p.wt += dt; p.dir = dx < 0; }
+      if (walking) { p.x += Math.sign(dx) * Math.min(Math.abs(dx), (this.enterRun ? 320 : 170) * dt); p.wt += dt; p.dir = dx < 0; }
       const cx = p.x;
       const talking = who === id && this.chars < this.fullLen();
       if (who === id && !walking) { ctx.fillStyle = 'rgba(255,210,63,0.45)'; ctx.beginPath(); ctx.ellipse(cx, G.art.FLOOR, 34, 7, 0, 0, Math.PI * 2); ctx.fill(); }
       G.art.char(ctx, ch, cx, G.art.FLOOR, 3, walking
-        ? { t: this.t, walk: p.wt, flip: p.dir }
+        ? (this.enterRun ? { t: this.t, run: p.wt, flip: p.dir } : { t: this.t, walk: p.wt, flip: p.dir })
         : { t: this.t, mood: this.mood[id], pose: this.pose[id], talk: talking, flip: cx > W / 2 + 1 });
     });
     for (const id in this.pos) if (!this.show.includes(id)) delete this.pos[id];

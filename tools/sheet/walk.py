@@ -54,10 +54,16 @@ SIDE = {  # id: (시트, 오른쪽을 보는 옆모습 위치, 격자 크기, �
     'haram': ('04_woo_young.png', (784, 61, 1007, 398), 7.36, 7),   # 앞모습(키 46)과 같은 키가 되도록
     'yoon': ('05_joo_woo_jae.png', (961, 117, 1137, 401), HAT['joo'] / 30, 8),
 }
+RUN = {  # 달리기 4프레임 (걷기와 같은 줄에 같은 크기로 그려져 있어 걷기 묶음과 같은 격자 크기를 씀)
+    'bomi': ('02_hong_jin_kyung.png', [(534, 787, 640, 949), (658, 788, 761, 949), (775, 788, 879, 949), (887, 788, 993, 949)]),
+    'dochi': ('03_jo_se_ho.png', [(816, 488, 947, 670), (984, 487, 1123, 669), (1168, 489, 1297, 669), (1328, 490, 1477, 673)]),
+}
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for id, (sheet, bbs, h) in FOUR.items():
         raws = [cut(sheet, bb) for bb in bbs]; p = max(r.height for r in raws) / h
         for k, r in enumerate(raws): o = no_shadow(px(r, p)); o.save(os.path.join(OUT, f'{id}_walk{k}.png')); print(id, k, o.size)
+        if id in RUN:
+            for k, bb in enumerate(RUN[id][1]): o = no_shadow(px(cut(RUN[id][0], bb), p)); o.save(os.path.join(OUT, f'{id}_run{k}.png')); print(id, 'run', k, o.size)
     for id, (sheet, bb, p, rows) in SIDE.items():
         s = no_shadow(px(cut(sheet, bb), p)); s.save(os.path.join(OUT, f'{id}_side.png')); stride(s, rows).save(os.path.join(OUT, f'{id}_step.png')); print(id, s.size)

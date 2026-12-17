@@ -34,6 +34,7 @@
   // 대사 스크립트
   // bg: 배경 / show: 화면에 세울 인물 / who: 말하는 사람(없으면 내레이션) / mood: {id: 표정}
   // pose: {id: 특수 동작(cheer·shout·idea 등), null이면 원래 모습} — show가 바뀔 때까지 유지
+  // enter: 'run'이면 새로 나오는 인물이 걷지 않고 뛰어 들어옴
   // sfx: 효과음 / shake: 화면 흔들림 / banner: 전광판 문구
   D.scripts = {
     prologue: [
@@ -57,7 +58,9 @@
       { pose: { bomi: null }, text: '그렇게 다섯 명과 동전 하나가 모였다.\n아무도 몰랐다. 이 동전이 몇 번이나 공중에서 돌게 될지.' },
     ],
     ep1_intro: [
-      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '첫 미션은 \'동전 퀴즈\'! 동전에 관한 문제와… 여러분에 관한 문제입니다.' },
+      { bg: 'studio', show: ['cp', 'me'], who: 'me', pose: { me: 'clap' }, text: '자, 첫 녹화 슛 들어갑니다!' },
+      { who: 'cp', pose: { cp: 'radio' }, text: '출연자분들 입장할게요~ 큐!' },
+      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '첫 미션은 \'동전 퀴즈\'! 동전에 관한 문제와… 여러분에 관한 문제입니다.' },
       { who: 'yoon', mood: { yoon: 'shock' }, text: '저희에 관한 거요? 만난 지 하루 됐는데?' },
       { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, pose: { bomi: 'cheer' }, text: '그러니까 재밌는 거지!' },
       { who: 'me', pose: { bomi: null }, text: '녹화 전에 동전부터 던집니다. 맞히면 행운, 틀리면… 벌칙이에요.' },
@@ -66,9 +69,12 @@
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '생각보다… 재밌네?' },
       { who: 'dochi', pose: { dochi: 'idea' }, text: '생각보다라뇨. 제가 있는데.' },
       { pose: { dochi: null }, text: '첫 방송이 나갔다. 숫자는 작았지만, 댓글창이 조금씩 시끄러워지기 시작했다.' },
+      { bg: 'office_night', show: ['me'], pose: { me: 'work' }, text: '편집실의 밤. PD는 같은 장면을 몇 번이고 돌려 보고 있었다.' },
     ],
     ep2_intro: [
-      { bg: 'field', show: ['bomi', 'maru', 'dochi'], who: 'me', text: '오늘은 단체 줄넘기! 진경 님, 세호 님이 줄을 돌리고 숙 님이 뜁니다.' },
+      { bg: 'field', show: ['me'], who: 'me', pose: { me: 'radio' }, text: '야외 촬영 준비됐나요? …네, 출발하세요!' },
+      { show: ['bomi', 'maru', 'dochi'], enter: 'run', text: '저 멀리서 세 사람이 뛰어왔다.' },
+      { who: 'me', text: '오늘은 단체 줄넘기! 진경 님, 세호 님이 줄을 돌리고 숙 님이 뜁니다.' },
       { who: 'maru', mood: { maru: 'shock' }, text: '내가 뛰는 거야? 내 무릎이 이 날을 기억할 텐데.' },
       { who: 'dochi', pose: { dochi: 'idea' }, text: '누나, 줄 박자만 보세요. 발밑에 오기 직전!' },
       { who: 'bomi', mood: { bomi: 'happy', maru: 'normal' }, pose: { dochi: null, bomi: 'shout' }, text: '안 돼~ 숙이 언니 뛰는 거 꼭 봐야 돼!' },
@@ -76,10 +82,14 @@
     ep2_outro: [
       { bg: 'field', show: ['bomi', 'maru', 'dochi'], who: 'maru', mood: { maru: 'sad' }, text: '…나 내일 출근 못 할 것 같아.' },
       { who: 'bomi', mood: { bomi: 'happy' }, pose: { bomi: 'cheer' }, text: '언니 오늘 레전드였어!' },
+      { who: 'dochi', pose: { bomi: null, dochi: 'sleep' }, text: '…줄 돌리는 것도 운동이네요. 저 잠깐만 누워 있을게요.' },
+      { who: 'maru', mood: { maru: 'happy' }, text: '세호야, 거기 운동장 한가운데야.' },
       { pose: { bomi: null }, text: '그 주, \'숙이 언니 줄넘기\' 클립이 처음으로 여기저기 공유되기 시작했다.' },
     ],
     ep3_intro: [
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '오늘은 눈치게임! 숫자를 외치며 일어나되, 겹치거나 꼴찌면 벌칙입니다.' },
+      { who: 'haram', pose: { haram: 'map' }, text: '(지도를 접으며) 다행이다, 녹화장 제대로 찾아왔네요.' },
+      { who: 'bomi', mood: { bomi: 'happy' }, pose: { haram: null }, text: '우영아, 여기 매주 오는 데잖아~' },
       { who: 'yoon', text: '이건 눈치가 아니라 심리전이죠.' },
       { who: 'dochi', text: '우영아, 형 얼굴 보지 마. 표정 다 읽힌다.' },
       { who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'cheer' }, text: '저 이번엔 진짜 안 져요! (장우영을 조작합니다)' },
@@ -87,13 +97,15 @@
     ep3_outro: [
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'cheer' }, text: '봤죠?! 봤죠?!' },
       { who: 'yoon', pose: { haram: null }, text: '…운이었어.' },
+      { who: 'yoon', pose: { yoon: 'camera' }, text: '그래도 이건 찍어 둬야겠다. 장우영이 이긴 날.' },
+      { who: 'haram', mood: { haram: 'happy' }, pose: { yoon: null, haram: 'cheer' }, text: '형! 잘 나오게 찍어 주세요!' },
       { who: 'maru', mood: { maru: 'happy' }, text: '운도 실력이야. 우리 프로가 원래 그런 프로잖아.' },
       { text: '회차가 쌓였다. 웃음도, 팬도.\n그리고 매주 같은 시간을 기다려 주는 사람들도.' },
     ],
     // 특별 챕터: 폐지 → 연말 시상식 → 눈 오던 밤
     sp1_a: [
-      { bg: 'office_night', show: [], text: '1년 반이 지난 12월. 다음 개편 편성표가 나왔다.' },
-      { text: '아무리 찾아도, 거기에 \'홍김동전\'은 없었다.' },
+      { bg: 'office_night', show: ['cp', 'me'], pose: { cp: 'sleep', me: 'work' }, text: '1년 반이 지난 12월. 다음 개편 편성표가 나왔다.' },
+      { pose: { cp: null }, text: '아무리 찾아도, 거기에 \'홍김동전\'은 없었다.' },
       { show: ['cp', 'me'], who: 'cp', mood: { cp: 'sad' }, text: '…PD님, 들었어요? 위에서 결정이 났대요.' },
       { who: 'me', text: '시청률 때문이에요?' },
       { who: 'cp', text: '그것만은 아니래요. 회사 사정이… 다들 어렵대요.' },
