@@ -55,7 +55,17 @@
     // 왼쪽: 로고
     const pop = (d) => ui.ease((t - d) / 0.4);
     const cs = pop(0.05);
-    if (cs > 0) { const spin = t * 4; G.art.coin(ctx, 56, 52 + Math.sin(t * 2.2) * 3, 22 * cs, spin, Math.cos(spin) > 0 ? '앞' : '뒤'); }
+    // 오른쪽 위: 크게 도는 운명의 동전 (빈 자리를 채우고, 동전 게임이라는 걸 보여 줌)
+    if (cs > 0) {
+      const spin = t * 3, cx = 520, cy = 92 + Math.sin(t * 2.2) * 4;
+      ctx.fillStyle = 'rgba(27,22,48,0.18)'; ctx.beginPath(); ctx.ellipse(cx + 6, cy + 8, 40 * cs, 40 * cs, 0, 0, Math.PI * 2); ctx.fill();
+      G.art.coin(ctx, cx, cy, 40 * cs, spin, Math.cos(spin) > 0 ? '앞' : '뒤');
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 1.1 + i * 0.33) % 1, r = Math.round(Math.sin(ph * Math.PI) * 5);
+        const sx = [462, 580, 598][i], sy = [46, 40, 128][i];
+        if (r > 0) { G.rect(sx - r, sy, r * 2 + 1, 1, '#fff'); G.rect(sx, sy - r, 1, r * 2 + 1, '#fff'); }
+      }
+    }
     const wob = Math.sin(t * 2) * 0.02;
     const logo = (str, x, y, d, rot, col, size = 56) => {
       const k = pop(d); if (k <= 0) return;
@@ -64,17 +74,17 @@
       ctx.restore();
     };
     // 게임 이름 「홍김동전 도라와 주우세호」: 세 줄 로고
-    logo('홍김동전', 160, 50, 0.2, -0.07 + wob, '#ffffff', 40);
-    logo('도라와', 186, 98, 0.3, -0.07 - wob, c.coral, 40);
-    logo('주우세호', 172, 146, 0.4, -0.07 + wob, c.sun, 40);
+    logo('홍김동전', 176, 48, 0.2, -0.07 + wob, '#ffffff', 52);
+    logo('도라와', 206, 106, 0.3, -0.07 - wob, c.coral, 52);
+    logo('주우세호', 188, 164, 0.4, -0.07 + wob, c.sun, 52);
     for (let i = 0; i < 4; i++) {
       const ph = (t * 0.9 + i * 0.27) % 1, r = Math.round(Math.sin(ph * Math.PI) * 6);
-      const sx = [40, 262, 70, 284][i], sy = [100, 46, 160, 120][i];
+      const sx = [30, 330, 46, 334][i], sy = [100, 40, 176, 128][i];
       if (r > 0) { G.rect(sx - r, sy, r * 2 + 1, 1, '#fff'); G.rect(sx, sy - r, 1, r * 2 + 1, '#fff'); }
     }
     const rk = pop(0.5);
     if (rk > 0) {
-      ctx.save(); ctx.translate(166, 178); ctx.scale(rk, 1);
+      ctx.save(); ctx.translate(166, 200); ctx.scale(rk, 1);
       G.rect(-118, 3, 14, 20, c.coralD); G.rect(104, 3, 14, 20, c.coralD);
       G.rect(-108, -2, 216, 22, c.navy); G.rect(-106, 0, 212, 18, '#fff');
       G.text('홍김동전에서 도라이버까지', 0, 9, { size: 12, align: 'center', base: 'middle', color: c.navy, shadow: false, bold: true });
@@ -84,17 +94,17 @@
     // 메뉴
     const hasSave = Object.keys(sv().cleared).length > 0 || G.TEST_UNLOCK_ALL;
     if (pop(0.8) > 0.5) {
-      let y = 206;
+      let y = 228;
       const start = () => G.go('story', { script: 'prologue', next: ['casting'] });
       if (G.ui.button(76, y, 180, 30, hasSave ? '이어하기' : '시작하기', { variant: 'accent', size: 15, outline: true })) {
         if (hasSave) G.go('map'); else start();
       }
-      y += 38;
+      y += 34;
       if (hasSave) {
-        if (G.ui.button(76, y, 180, 24, '처음부터 하기', { variant: 'soft', size: 12 })) { G.save.reset(); start(); }
-        y += 30;
+        if (G.ui.button(76, y, 180, 22, '처음부터 하기', { variant: 'soft', size: 12 })) { G.save.reset(); start(); }
+        y += 26;
       }
-      if (G.ui.button(76, y, 180, 24, '설정', { variant: 'soft', size: 12 })) G.go('settings', { back: 'title' });
+      if (G.ui.button(76, y, 180, 22, '설정', { variant: 'soft', size: 12 })) G.go('settings', { back: 'title' });
     }
     G.text('비공식 팬메이드 · 비상업 · v0.3' + (G.TEST_UNLOCK_ALL ? ' · 테스트: 모든 회차 열림' : ''), 12, H - 16, { size: 9, color: 'rgba(255,255,255,0.9)', shadow: false });
     G.ui.hints([['↑↓', '선택'], ['Enter', '결정'], ['F11', '전체 화면']], { x: W - 236, y: H - 19, color: '#fff' });
