@@ -65,6 +65,12 @@
       { who: 'dochi', text: '앞사람이 손가락으로 보여 준 숫자를 말하고, 내 손가락은 다른 숫자! 말이랑 손이 같으면 탈락!' },
       { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, text: '헷갈리라고 만든 거지? 좋아, 해 보자!' },
     ],
+    ep0_mid: [
+      { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'haram', mood: { haram: 'happy' }, text: '다음은 제 게임입니다. 장우영 게임 — 탐관오리를 잡아라!' },
+      { who: 'yoon', mood: { yoon: 'shock', haram: 'normal' }, text: '탐관오리요? 오리… 아, 고무 오리?' },
+      { who: 'haram', text: '막대에 매달린 공으로 탁자 위 오리를 전부 떨어뜨리면 됩니다. 60초!' },
+      { who: 'dochi', mood: { dochi: 'happy' }, text: '이건 내가 해 볼게. 공 좀 줘 봐!' },
+    ],
     ep0_outro: [
       { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '처음 만난 날인데 벌써 정신이 하나도 없네.' },
       { who: 'haram', mood: { haram: 'happy' }, text: '근데… 재밌는데요?' },
@@ -194,10 +200,10 @@
 
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
   // 대본별 의상 (회차 의상: js/art.js의 COSTUMES)
-  D.scriptCostume = { ep0_intro: 'beginz', ep0_outro: 'beginz' };
+  D.scriptCostume = { ep0_intro: 'beginz', ep0_mid: 'beginz', ep0_outro: 'beginz' };
   D.stages = [
     // 0화 「홍김동전 비긴즈」: 사용자 제공 정보(1화 전, 영화 같은 느낌의 회차). 방송 화면 자막의 코너 이름을 따름. 원작 시청률 자료가 없어 시청률은 매기지 않음
-    { id: 'ep0', no: 0, label: '비긴즈', title: '홍김동전 비긴즈', sub: '첫 만남 · 조세호 게임 – 언행불일치', game: 'eonhaeng', coinInLevel: true, noRating: true, costume: 'beginz', intro: 'ep0_intro', outro: 'ep0_outro', stars: [70, 110, 140] },
+    { id: 'ep0', no: 0, label: '비긴즈', title: '홍김동전 비긴즈', sub: '언행불일치 · 탐관오리를 잡아라', game: 'eonhaeng', games: ['eonhaeng', 'tamgwan'], mids: ['ep0_mid'], coinInLevel: true, noRating: true, costume: 'beginz', intro: 'ep0_intro', outro: 'ep0_outro', stars: [150, 230, 300] },
     { id: 'ep1', no: 1, title: '첫 녹화', sub: '동전 카드 녹화', game: 'cards', coinInLevel: true, intro: 'ep1_intro', outro: 'ep1_outro', stars: [55, 80, 95],
       quiz: [
         // 동전 도안 출처: 한국은행 화폐 안내 (README 참고)

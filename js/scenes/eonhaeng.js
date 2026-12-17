@@ -13,7 +13,7 @@
 
   const E = (G.scenes.eonhaeng = {});
   E.enter = function (arg) {
-    this.stage = arg.stage;
+    this.stage = arg.stage; this.gi = arg.gi || 0; this.acc = arg.acc || 0;
     this.mod = { type: 'luck', label: '언행불일치', scoreMul: 1, hard: 1, fandom: 'A' };
     this.t = 0; this.st = 0; this.cd = 1; this.finished = false;
     this.score = 0; this.myOk = 0; this.ng = 0; this.turns = 0; this.ticket = true; this.aiFails = 0;

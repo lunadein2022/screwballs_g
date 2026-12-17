@@ -172,6 +172,11 @@
   G.finishGame = function (sc) {
     if (sc.finished) return;
     sc.finished = true;
-    G.go('result', { stage: sc.stage, mod: sc.mod, score: sc.score * sc.mod.scoreMul });
+    // 게임이 여러 개인 회차(비긴즈): 다음 게임으로 넘어가며 점수를 더함, 사이에 짧은 대사
+    const st = sc.stage, gi = sc.gi || 0, total = (sc.acc || 0) + sc.score * sc.mod.scoreMul;
+    if (st.games && gi < st.games.length - 1) {
+      return G.go('story', { script: st.mids[gi], next: [st.games[gi + 1], { stage: st, gi: gi + 1, acc: total }] });
+    }
+    G.go('result', { stage: sc.stage, mod: sc.mod, score: total });
   };
 })();
