@@ -22,7 +22,9 @@
     if (G.voice) G.voice.play('assets/audio/ep0_start.mp3');
   };
   const name = (id) => D().cast[id].name;
-  const seats = () => D().members;
+  // 앉는 순서: 사용자가 보낸 방송 화면 그대로 (왼쪽부터 김숙·장우영·조세호·홍진경·주우재)
+  const SEATS = ['maru', 'haram', 'dochi', 'bomi', 'yoon'];
+  const seats = () => SEATS;
   const other = (n) => { let f; do f = G.randi(1, 5); while (f === n); return f; };
 
   E.nextTurn = function () {
@@ -149,7 +151,7 @@
       if (this.st > 1.8) G.finishGame(this);
     }
     if (this.say) { this.say.t -= dt; const k = seats().indexOf(this.say.id); if (this.say.t > 0) G.ui.bubble(name(this.say.id) + ': ' + this.say.line, this.seatX(k), 96, { size: 10 }); else this.say = null; }
-    if (this.cap) { this.cap.t += dt; G.ui.caption(this.cap.str, W / 2, 74, this.cap.t, { size: 20, color: this.cap.color }); if (this.cap.t > 1.4) this.cap = null; }
+    if (this.cap) { this.cap.t += dt; G.ui.caption(this.cap.str, W / 2, 60, this.cap.t, { size: 20, color: this.cap.color }); if (this.cap.t > 1.4) this.cap = null; }
     G.ui.drawParticles(dt);
   };
 

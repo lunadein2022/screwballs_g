@@ -132,11 +132,11 @@
   //   홍진경 파란 쾌자 + 흰 바지 + 파란 허리띠 / 주우재 연보라빛 회색 한복 + 회색 바지 + 검은 관(모자)
   const COSTUMES = {
     beginz: {
-      maru: { vest: '#9c9ca8', shirt: '#cfcfd6', pants: '#b8b8c2', sash: '#8a8a96', noHat: true, band: '#d6d6dc', hair: '#d2d2da', beard: true },
-      haram: { vest: '#26262f', shirt: '#30303b', pants: '#1f1f27', sash: '#26262f', noHat: true, capHair: '#2b2026' },
-      dochi: { pants: '#6f8fc8', sash: '#26262f' },
+      maru: { vest: '#9c9ca8', shirt: '#cfcfd6', pants: '#b8b8c2', sash: '#8a8a96', noHat: true, band: '#d6d6dc', hair: '#d2d2da', head: 'sage' },
+      haram: { vest: '#26262f', shirt: '#30303b', pants: '#1f1f27', sash: '#26262f', noHat: true, head: 'slick' },
+      dochi: { pants: '#6f8fc8', sash: '#26262f', noHat: true, head: 'gat' },
       bomi: { sash: '#3a4bd0' },
-      yoon: { vest: '#aaa6c0', pants: '#8c8c98', sash: '#aaa6c0', hat: '#2a2a33' },
+      yoon: { vest: '#aaa6c0', pants: '#8c8c98', sash: '#aaa6c0', noHat: true, head: 'gwan' },
     },
   };
   A.costumeSet = null;
@@ -148,15 +148,87 @@
     return [h, mx ? d / mx : 0, mx / 255];
   }
   const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  // 픽셀 도구: 빈 칸에만 칠하기(behind) 또는 덮어 칠하기, 칠한 모양 둘레에 윤곽선
+  function mkPix(d, W, H) {
+    const P = {
+      W, H,
+      empty: (x, y) => x < 0 || y < 0 || x >= W || y >= H || d[(y * W + x) * 4 + 3] === 0,
+      set(x, y, c, behind) {
+        x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return;
+        const j = (y * W + x) * 4; if (behind && d[j + 3] > 0) return;
+        const [r, g, b] = hex(c); d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = 255;
+      },
+      // 모양(fn(x,y)→색 또는 null)을 칠하고, 바깥 둘레에 윤곽선
+      shape(x0, y0, x1, y1, fn, behind, line = '#1b1630') {
+        const on = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && !!fn(x, y);
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = fn(x, y); if (c) P.set(x, y, c, behind); }
+        for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
+          if (on(x, y) || !P.empty(x, y) && !behind) continue;
+          if (on(x + 1, y) || on(x - 1, y) || on(x, y + 1) || on(x, y - 1)) P.set(x, y, line, true);
+        }
+      },
+    };
+    return P;
+  }
+  // 회차 의상의 머리 모양 (g: 얼굴 왼쪽 L · 오른쪽 R · 머리 맨 위 top · 턱 chin, 스프라이트 픽셀 단위)
+  const HEADS = {
+    // 김숙: 흰 가발(정수리 + 어깨까지 내려오는 긴 머리) + 큰 흰 수염
+    sage(P, g) {
+      const cx = (g.L + g.R) / 2, rx = (g.R - g.L) / 2 + 3;
+      P.shape(Math.floor(cx - rx), g.top - 5, Math.ceil(cx + rx), g.top + 3, (x, y) => (((x - cx) / rx) ** 2 + ((y - g.top - 2) / 7) ** 2 <= 1 ? (y < g.top - 2 ? '#f0f0f4' : '#dcdce3') : null), true);
+      for (const side of [-1, 1]) {
+        const x0 = side < 0 ? g.L - 4 : g.R + 1, x1 = side < 0 ? g.L - 1 : g.R + 4;
+        P.shape(x0, g.top, x1, g.chin + 8, (x, y) => { const k = (y - g.top) / (g.chin + 8 - g.top); const w = 4 - Math.floor(k * 2); const inner = side < 0 ? x1 - x : x - x0; return inner < w ? (inner === 0 ? '#bdbdc8' : '#e4e4ea') : null; }, true);
+      }
+      const bw = Math.max(8, Math.round((g.R - g.L) * 0.8));
+      P.shape(Math.floor(cx - bw / 2), g.chin - 4, Math.ceil(cx + bw / 2), g.chin + 9, (x, y) => {
+        const k = y - (g.chin - 4), w = k < 2 ? bw * 0.7 : bw - Math.max(0, k - 6) * 1.6;
+        return Math.abs(x - cx) <= w / 2 ? (k === 0 ? '#e9e9ee' : (x + y) % 5 === 0 ? '#e4e4ea' : '#f8f8fa') : null;
+      }, false, '#8a8a94');
+    },
+    // 장우영: 뒤로 넘긴 검은 머리(앞머리가 높게 솟은 올백), 윤기 두 줄
+    slick(P, g) {
+      const cx = (g.L + g.R) / 2, rx = (g.R - g.L) / 2 + 1;
+      P.shape(Math.floor(cx - rx), g.top - 7, Math.ceil(cx + rx), g.top + 3, (x, y) => {
+        const k = (x - (cx - rx)) / (2 * rx); // 왼쪽(앞)이 높고 뒤로 갈수록 낮게
+        const topY = g.top - 5 + Math.round(k * 3) + Math.round(Math.abs(x - cx) > rx - 2 ? 2 : 0);
+        return y >= topY ? '#1e1922' : null;
+      }, true);
+      for (let i = 0; i < 2; i++) for (let x = Math.round(cx - rx + 2); x <= Math.round(cx + 1); x++) P.set(x, g.top - 3 + i * 2 + Math.round(((x - (cx - rx)) / (2 * rx)) * 3), i ? '#3e3850' : '#625a74');
+    },
+    // 주우재: 짧은 검은 머리 위에 높은 검은 관(두 단, 위가 뾰족한 산 모양, 망사 무늬)
+    gwan(P, g) {
+      const cx = (g.L + g.R) / 2, rx = (g.R - g.L) / 2 + 1;
+      P.shape(Math.floor(cx - rx), g.top - 2, Math.ceil(cx + rx), g.top + 3, (x, y) => (((x - cx) / rx) ** 2 + ((y - g.top - 1) / 4) ** 2 <= 1 ? '#2b2026' : null), true);
+      const b = g.top - 1, w1 = Math.max(5, Math.round(rx * 0.72)), w2 = Math.max(4, Math.round(rx * 0.52));
+      const mesh = (x, y) => ((x + y) % 2 ? '#22202c' : '#3e3b4c');
+      P.shape(Math.floor(cx - rx + 2), b - 1, Math.ceil(cx + rx - 2), b, () => '#15131b');
+      P.shape(Math.floor(cx - w1), b - 9, Math.ceil(cx + w1), b - 2, (x, y) => (y < b - 6 && Math.abs(x - cx) > w1 - (b - 2 - y) + 1 ? null : mesh(x, y)));
+      P.shape(Math.floor(cx - w2), b - 17, Math.ceil(cx + w2), b - 10, (x, y) => {
+        const peak = Math.abs(x - cx) < 1.5 ? b - 17 : Math.abs(Math.abs(x - cx) - w2 + 1) < 1.5 ? b - 16 : b - 14;
+        return y >= peak ? mesh(x, y) : null;
+      });
+    },
+    // 조세호: 금발(앞머리까지) 위에 작게 얹은 밀짚 갓
+    gat(P, g) {
+      const cx = (g.L + g.R) / 2, rx = (g.R - g.L) / 2 + 2, hy = g.top - 3;
+      P.shape(Math.floor(cx - rx), hy - 4, Math.ceil(cx + rx), g.top + 1, (x, y) => (((x - cx) / rx) ** 2 + ((y - hy) / 5) ** 2 <= 1 || (y >= hy && Math.abs(x - cx) <= rx) ? ((x * 3 + y) % 5 === 0 ? '#f3d76a' : '#fff0a8') : null), true);
+      const bw = Math.round(rx * 1.35), cw = Math.round(rx * 0.8), b = hy - 3;
+      P.shape(Math.floor(cx - bw), b - 1, Math.ceil(cx + bw), b, (x, y) => (y === b ? '#b9864a' : '#dcaa5e'));
+      P.shape(Math.floor(cx - cw / 2), b - 6, Math.ceil(cx + cw / 2), b - 2, (x, y) => (y === b - 2 ? '#a5773e' : (x + y) % 3 === 0 ? '#d29e55' : '#e6b96c'));
+    },
+  };
   function dress(img, id, set) {
     const cos = COSTUMES[set] && COSTUMES[set][id];
     if (!cos) return img;
     const key = img.src + '|' + set;
     if (costumeCache.has(key)) return costumeCache.get(key);
-    let out = img;
+    let out = img, geom = null;
     try {
-      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-      const x2 = cv.getContext('2d'); x2.drawImage(img, 0, 0);
+      // 위쪽에 여백을 두어 높은 관 같은 모자가 잘리지 않게 (배율 기준 70px 미만은 유지)
+      const pad = img.height < 70 ? Math.max(0, Math.min(16, 69 - img.height)) : 16;
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height + pad;
+      const x2 = cv.getContext('2d'); x2.drawImage(img, 0, pad);
       const W = cv.width, H = cv.height, im = x2.getImageData(0, 0, W, H), d = im.data;
       // 그림 안에서 몸이 차지하는 세로 범위(투명 아닌 부분)
       let top = H, bot = 0;
@@ -203,7 +275,8 @@
         for (let q = 0; q < W * H; q++) if (d[q * 4 + 3] > 0 && lab[q] !== best) d[q * 4 + 3] = 0;
         // 모자에 가려 잘렸던 정수리를 머리카락으로 둥글게 채움
         let hTop = H; for (let y = 0; y < H && hTop === H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 0) { hTop = y; break; }
-        if (skinR > skinL) {
+        geom = { L: skinL, R: skinR, top: hTop, chin: skinB };
+        if (skinR > skinL && !cos.head) {
           const hc = hex(cos.hair || cos.capHair || '#2e2228'), cxh = (skinL + skinR) / 2, rx = (skinR - skinL) / 2 + 3, ry = 6, cyh = hTop + 3;
           const isIn = (x, y) => ((x - cxh) / rx) ** 2 + ((y - cyh) / ry) ** 2 <= 1 && y <= hTop + 2;
           for (let y = Math.max(0, cyh - ry); y <= hTop + 2; y++) for (let x = 0; x < W; x++) {
@@ -216,17 +289,8 @@
           }
         }
       }
+      if (cos.head && geom && geom.R > geom.L) HEADS[cos.head](mkPix(d, W, H), geom);
       x2.putImageData(im, 0, 0);
-      // 흰 수염 (얼굴 아래쪽에 덧그림)
-      if (cos.beard && skinB > 0) {
-        const cx = Math.round((skinL + skinR) / 2), bw = Math.max(6, Math.round((skinR - skinL) * 0.55));
-        x2.fillStyle = '#7c7c86';
-        x2.fillRect(cx - (bw >> 1) - 1, skinB - 3, bw + 2, 1);
-        for (let k = 0; k < 7; k++) { const w = Math.max(2, bw - k * 1.2); x2.fillRect(Math.round(cx - w / 2) - 1, skinB - 2 + k, Math.round(w) + 2, 1); }
-        x2.fillStyle = '#f4f4f6';
-        x2.fillRect(cx - (bw >> 1), skinB - 3, bw, 1);
-        for (let k = 0; k < 6; k++) { const w = Math.max(1, bw - 1 - k * 1.2); x2.fillRect(Math.round(cx - w / 2), skinB - 2 + k, Math.round(w), 1); }
-      }
       out = cv;
     } catch (e) { out = img; /* 파일을 바로 연 경우 등 픽셀을 읽을 수 없으면 원래 옷 그대로 */ }
     costumeCache.set(key, out);

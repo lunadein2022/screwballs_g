@@ -59,14 +59,14 @@
     ],
     ep0_intro: [
       { bg: 'beginz', show: [], text: '홍김동전, 그 시작.\n붉은 벽돌 방에 의자 다섯 개가 놓였다.' },
-      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], enter: 'run', text: '그리고 — 처음 보는 조합의 다섯 사람이 앉았다.' },
+      { show: ['maru', 'haram', 'dochi', 'bomi', 'yoon'], enter: 'run', text: '그리고 — 처음 보는 조합의 다섯 사람이 앉았다.' },
       { who: 'dochi', mood: { dochi: 'happy' }, text: '자, 첫 게임 갑니다! 이름하여 조세호 게임, 언행불일치!' },
       { who: 'yoon', mood: { yoon: 'shock', dochi: 'normal' }, text: '게임 이름에 본인 이름을 붙인다고요?' },
       { who: 'dochi', text: '앞사람이 손가락으로 보여 준 숫자를 말하고, 내 손가락은 다른 숫자! 말이랑 손이 같으면 탈락!' },
       { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, text: '헷갈리라고 만든 거지? 좋아, 해 보자!' },
     ],
     ep0_outro: [
-      { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '처음 만난 날인데 벌써 정신이 하나도 없네.' },
+      { bg: 'beginz', show: ['maru', 'haram', 'dochi', 'bomi', 'yoon'], who: 'maru', mood: { maru: 'happy' }, text: '처음 만난 날인데 벌써 정신이 하나도 없네.' },
       { who: 'haram', mood: { haram: 'happy' }, text: '근데… 재밌는데요?' },
       { text: '어색함은 손가락 숫자 사이로 사라졌다.\n이 다섯이라면 — 뭔가 될 것 같았다.' },
     ],
