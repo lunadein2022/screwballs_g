@@ -7,7 +7,7 @@
   S.enter = function (arg) {
     this.lines = D().scripts[arg.script] || [];
     this.next = arg.next || ['map'];
-    this.i = -1; this.bg = 'black'; this.show = []; this.mood = {}; this.banner = null; this.t = 0;
+    this.i = -1; this.bg = 'black'; this.show = []; this.mood = {}; this.pose = {}; this.banner = null; this.t = 0;
     this.line = null; this.faceT = 0; this.pos = {}; this.auto = false; this.autoT = 0;
     this.advance();
   };
@@ -17,8 +17,9 @@
     if (this.i >= this.lines.length) { G.go(this.next[0], this.next[1]); return; }
     const L = this.lines[this.i];
     if (L.bg) this.bg = L.bg;
-    if (L.show) { this.show = L.show; this.mood = {}; }
+    if (L.show) { this.show = L.show; this.mood = {}; this.pose = {}; }
     if (L.mood) Object.assign(this.mood, L.mood);
+    if (L.pose) Object.assign(this.pose, L.pose);
     if (L.banner !== undefined) this.banner = L.banner;
     if (L.sfx) G.sfx(L.sfx);
     if (L.shake) G.shake();
@@ -58,7 +59,7 @@
       if (who === id && !walking) { ctx.fillStyle = 'rgba(255,210,63,0.45)'; ctx.beginPath(); ctx.ellipse(cx, G.art.FLOOR, 34, 7, 0, 0, Math.PI * 2); ctx.fill(); }
       G.art.char(ctx, ch, cx, G.art.FLOOR, 3, walking
         ? { t: this.t, walk: p.wt, flip: p.dir }
-        : { t: this.t, mood: this.mood[id], talk: talking, flip: cx > W / 2 + 1 });
+        : { t: this.t, mood: this.mood[id], pose: this.pose[id], talk: talking, flip: cx > W / 2 + 1 });
     });
     for (const id in this.pos) if (!this.show.includes(id)) delete this.pos[id];
 

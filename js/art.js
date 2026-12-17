@@ -37,6 +37,22 @@
       });
     }
   };
+  // 특수 동작 (사용자 시트의 포즈 줄에서 자름: tools/sheet/pose.py)
+  // cheer 만세 · shout 확성기 · run 달리기 · work 노트북 · 그 밖에 멤버별 포즈
+  A.poses = {};
+  const POSES = {
+    maru: ['cheer', 'shout', 'run', 'work'], bomi: ['cheer', 'shout', 'run', 'wink'], dochi: ['cheer', 'shout', 'idea', 'sleep'],
+    haram: ['cheer', 'run', 'map', 'work'], yoon: ['cheer', 'shout', 'run', 'work', 'camera'],
+    me: ['shout', 'point', 'clap', 'work', 'tablet', 'radio', 'camera'], cp: ['work', 'write', 'tablet', 'radio', 'sleep'],
+  };
+  A.loadPoses = function () {
+    for (const id in POSES) for (const ps of POSES[id]) {
+      const img = new Image();
+      img.onload = () => { A.poses[id + '_' + ps] = img; };
+      img.src = `assets/characters/pose/${id}_${ps}.png`;
+    }
+  };
+  A.hasPose = (ch, pose) => !!(pose && A.poses[ch.id + '_' + pose]);
   A.face = function (ch, mood) {
     if (!ch || !ch.face) return null;
     const f = ch.face.map[mood || 'normal'] || ch.face.map.normal;
@@ -62,6 +78,8 @@
       const n = wf.length, k = Math.floor(o.walk * (n === 4 ? 8 : 6)) % n;
       return drawSprite(ctx, wf[k], ch, cx, feetY, s, Object.assign({}, o, { still: true, mood: o.mood === 'happy' ? null : o.mood, lift: n === 2 && k === 1 ? 1 : 0 }));
     }
+    const pimg = o.pose && A.poses[ch.id + '_' + o.pose];
+    if (pimg) return drawSprite(ctx, pimg, ch, cx, feetY, s, Object.assign({}, o, { armsUp: false, wave: false, still: o.pose === 'sleep' || o.still }));
     const img = A.images[ch.id];
     if (img) return drawSprite(ctx, img, ch, cx, feetY, s, o);
     drawCoded(ctx, ch, cx, feetY, s, o);

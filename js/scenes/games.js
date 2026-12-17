@@ -31,7 +31,7 @@
       const x = W / 2 + (k - 2) * 100;
       const r = this.react;
       const mood = r ? (r.ok ? 'happy' : r.id === id ? 'shock' : 'normal') : 'normal';
-      G.art.char(ctx, D().cast[id], x, 350, 3, { t: this.t, mood, armsUp: r && r.ok && r.id === id });
+      G.art.char(ctx, D().cast[id], x, 350, 3, { t: this.t, mood, armsUp: r && r.ok && r.id === id, pose: r && r.ok && r.id === id ? 'cheer' : null });
     });
     if (this.react) {
       const k = D().members.indexOf(this.react.id);
@@ -106,7 +106,7 @@
     G.art.char(ctx, C.dochi, rx + 30, feet, 3, { t: this.t, flip: true, mood: this.lives < 3 ? 'happy' : 'normal' });
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.ellipse(W / 2, feet, 20 - jh / 5, 5, 0, 0, Math.PI * 2); ctx.fill();
-    G.art.char(ctx, C.maru, W / 2, feet - jh, 3, { t: this.t, mood: this.mood, still: jh > 0 });
+    G.art.char(ctx, C.maru, W / 2, feet - jh, 3, { t: this.t, mood: this.mood, still: jh > 0, pose: jh > 6 ? 'cheer' : null });
     if (front) drawRope();
 
     G.gameHud(this);
@@ -191,7 +191,7 @@
       }
       if (this.state === 'end' && this.loser.includes(id)) mood = 'shock';
       G.ui.shape(x - 30, feet - 6, 60, 12, c.navy, 2); G.ui.shape(x - 28, feet - 4, 56, 8, id === 'haram' ? c.sun : '#c98a52', 2);
-      G.art.char(ctx, D().cast[id], x, feet - up, 3, { t: this.t, mood, armsUp: arms, still: !arms });
+      G.art.char(ctx, D().cast[id], x, feet - up, 3, { t: this.t, mood, armsUp: arms, still: !arms, pose: arms ? 'cheer' : null });
       if (num) G.ui.bubble(num + '!', x, feet - up - G.art.height(D().cast[id], 3) - 2, { size: 14, fill: id === 'haram' ? '#fff1c1' : '#fff' });
       if (id === 'haram') G.ui.chip(x, feet + 10, '▲ 나', { align: 'center', bg: c.sun, size: 10 });
     });

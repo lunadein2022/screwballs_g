@@ -18,7 +18,7 @@
     G.header('EP.' + this.stage.no + '  ' + this.stage.title, '운명의 동전');
     const done = this.state === 'done';
     const luck = done && this.mod.type === 'luck';
-    G.art.char(ctx, D().cast.dochi, 470, G.art.FLOOR, 3, { t: this.t, armsUp: this.state === 'flip', flip: true, mood: done ? (luck ? 'happy' : 'shock') : 'normal' });
+    G.art.char(ctx, D().cast.dochi, 540, G.art.FLOOR, 3, { t: this.t, armsUp: this.state === 'flip', flip: true, mood: done ? (luck ? 'happy' : 'shock') : 'normal', pose: this.state === 'choose' ? 'idea' : done && luck ? 'cheer' : null });
     G.ui.caption('운명의 동전', 160, 70, this.t, { size: 26, rot: -0.05 });
 
     if (this.state === 'choose') {
@@ -90,7 +90,7 @@
     this.t += dt;
     const ctx = G.ctx, W = G.W, c = G.ui.C;
     G.art.bg(ctx, 'stage', this.t);
-    D().members.forEach((id, k) => G.art.char(ctx, D().cast[id], W / 2 + (k - 2) * 100, 352, 3, { t: this.t, mood: this.star > 0 ? 'happy' : 'sad', armsUp: this.star >= 2 && k % 2 === 0 }));
+    D().members.forEach((id, k) => G.art.char(ctx, D().cast[id], W / 2 + (k - 2) * 100, 352, 3, { t: this.t, mood: this.star > 0 ? 'happy' : 'sad', armsUp: this.star >= 2 && k % 2 === 0, pose: this.star >= 3 || (this.star === 2 && k % 2 === 0) ? 'cheer' : null }));
     const k = G.ui.ease(this.t / 0.35);
     const py = Math.round(12 + (1 - k) * -60);
     G.ui.panel(150, py, 340, 180, { header: c.navy, headerH: 24 });
