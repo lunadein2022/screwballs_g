@@ -33,13 +33,13 @@
 
   // 대사 스크립트
   // bg: 배경 / show: 화면에 세울 인물 / who: 말하는 사람(없으면 내레이션) / mood: {id: 표정}
-  // pose: {id: 특수 동작(cheer·shout·idea 등), null이면 원래 모습} — show가 바뀔 때까지 유지
+  // pose: {id: 특수 동작(cheer·shout·idea 등, 'back'은 뒷모습), null이면 원래 모습} — show가 바뀔 때까지 유지
   // enter: 'run'이면 새로 나오는 인물이 걷지 않고 뛰어 들어옴
   // sfx: 효과음 / shake: 화면 흔들림 / banner: 전광판 문구
   D.scripts = {
     prologue: [
-      { bg: 'office', show: [], text: '어느 여름, KBS 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
-      { show: ['cp', 'me'], who: 'cp', pose: { cp: 'tablet' }, text: 'PD님, 새 예능 기획안 이번 주까지래요. 뭐 있어요?' },
+      { bg: 'office', show: ['me'], pose: { me: 'back' }, text: '어느 여름, KBS 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
+      { show: ['cp', 'me'], who: 'cp', pose: { cp: 'tablet', me: null }, text: 'PD님, 새 예능 기획안 이번 주까지래요. 뭐 있어요?' },
       { who: 'me', pose: { me: 'point' }, text: '…동전이요.' },
       { who: 'cp', mood: { cp: 'shock' }, pose: { cp: null }, text: '동전?' },
       { who: 'me', mood: { cp: 'normal' }, pose: { me: null }, text: '출연자가 뭘 하든, 마지막 결정은 동전이 하는 거예요. 앞면이냐, 뒷면이냐.' },
@@ -149,12 +149,12 @@
       { show: ['cp', 'me'], who: 'cp', mood: { cp: 'sad' }, text: '…PD님, 들었어요? 위에서 결정이 났대요.' },
       { who: 'me', text: '시청률 때문이에요?' },
       { who: 'cp', text: '그것만은 아니래요. 회사 사정이… 다들 어렵대요.' },
-      { show: [], text: '복도에서 다른 PD들과 마주쳤다. 아무도 먼저 말을 꺼내지 못했다.\n눈이 마주치면, 그냥 같이 울었다.' },
+      { show: ['cp', 'me'], pose: { cp: 'back', me: 'back' }, text: '복도에서 다른 PD들과 마주쳤다. 아무도 먼저 말을 꺼내지 못했다.\n눈이 마주치면, 그냥 같이 울었다.' },
       { bg: 'night', banner: '홍김동전을 지켜주세요. 우리는 아직 더 웃고 싶어요.', text: '그 주, 방송국 앞에 트럭 한 대가 섰다.\n전광판엔 팬들이 보낸 문장이 밤새 흘렀다.' },
       { text: '동전은 아직 공중에 있었다. 다만, 떨어질 곳이 정해져 있을 뿐.' },
     ],
     sp1_b: [
-      { bg: 'hall', show: [], text: '그리고 연말. KBS 연예대상.' },
+      { bg: 'hall', show: ['maru', 'bomi', 'yoon', 'dochi', 'haram'], pose: { maru: 'back', bomi: 'back', yoon: 'back', dochi: 'back', haram: 'back' }, text: '그리고 연말. KBS 연예대상.\n다섯 사람은 나란히 무대를 바라보고 있었다.' },
       { sfx: 'win', text: '"우수상… 홍김동전, 주우재!"' },
       { show: ['yoon'], who: 'yoon', mood: { yoon: 'shock' }, text: '…어. 저요?' },
       { who: 'yoon', mood: { yoon: 'sad' }, text: '아… 진짜 안 울려고 했는데.' },
@@ -173,6 +173,7 @@
       { bg: 'night', show: ['maru'], who: 'maru', text: '얼른 들어가. 감기 걸린다.' },
       { text: '팬들은 쉽게 돌아가지 않았다.\n숙이 언니도 쉽게 들어가지 않았다.' },
       { who: 'maru', mood: { maru: 'happy' }, text: '…우리 또 봐요. 동전, 아직 안 떨어졌거든.' },
+      { pose: { maru: 'back' }, text: '숙이 언니는 몇 번이고 뒤를 돌아보며 손을 흔들었다.' },
       { show: [], text: '그날 밤, 눈이 아주 많이 왔다.' },
       { text: '— 다음 이야기: 「보릿고개」\n그리고 새로운 이름, 「도라이버」 —' },
     ],
