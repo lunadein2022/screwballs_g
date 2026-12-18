@@ -84,16 +84,26 @@
   // 회차별 의상 그림 (PixelLab으로 타이틀 그림을 스타일 기준 삼아 만든 서 있는 그림 1장)
   // assets/characters/<세트>/<id>.png 가 있으면 그 회차 동안 이 그림을 씀. 없으면 아래 색 바꾸기(COSTUMES)로 대신함
   A.cos = {};
-  A.loadCostumes = function (set, ids) {
-    A.cos[set] = A.cos[set] || {};
+  // 걷기: assets/characters/<세트>/walk/<id>_0~7.png (오른쪽을 봄, 8프레임). 'base' 세트는 회차 의상이 없을 때 쓰는 기본 그림
+  A.cosWalk = {};
+  A.loadCostumes = function (set, ids, walkN = 8) {
+    A.cos[set] = A.cos[set] || {}; A.cosWalk[set] = A.cosWalk[set] || {};
     for (const id of ids) {
       const img = new Image();
       img.onload = () => { A.cos[set][id] = img; };
       img.onerror = () => {};
       img.src = `assets/characters/${set}/${id}.png`;
+      const frames = [];
+      for (let k = 0; k < walkN; k++) {
+        const f = new Image();
+        f.onload = () => { frames[k] = f; if (frames.filter(Boolean).length === walkN) A.cosWalk[set][id] = frames; };
+        f.onerror = () => {};
+        f.src = `assets/characters/${set}/walk/${id}_${k}.png`;
+      }
     }
   };
-  const cosImg = (ch) => (A.costumeSet && A.cos[A.costumeSet] && A.cos[A.costumeSet][ch.id]) || null;
+  const cosSet = (ch) => (A.costumeSet && A.cos[A.costumeSet] && A.cos[A.costumeSet][ch.id] ? A.costumeSet : A.cos.base && A.cos.base[ch.id] ? 'base' : null);
+  const cosImg = (ch) => { const k = cosSet(ch); return k ? A.cos[k][ch.id] : null; };
 
   A.hasPose = (ch, pose) => !cosImg(ch) && !!(pose && A.poses[ch.id + '_' + pose]);
   A.face = function (ch, mood) {
@@ -122,6 +132,11 @@
     if (ci) {
       // 의상 그림은 서 있는 1장뿐: 걷기·달리기는 통통 튀게, 포즈는 기본 그림 + 감정 표시로
       const mv = o.run !== undefined ? o.run * 10 : o.walk !== undefined ? o.walk * 6 : null;
+      const wf = mv !== null && A.cosWalk[cosSet(ch)] && A.cosWalk[cosSet(ch)][ch.id];
+      if (wf) {
+        const k = Math.floor((o.run !== undefined ? o.run * 16 : o.walk * 10)) % wf.length;
+        return drawSprite(ctx, wf[k], ch, cx, feetY, s, Object.assign({}, o, { cos: true, still: true, mood: o.mood === 'happy' ? null : o.mood }));
+      }
       const lift = mv !== null && Math.floor(mv) % 2 ? 2 : 0;
       return drawSprite(ctx, ci, ch, cx, feetY, s, Object.assign({}, o, { cos: true, lift, still: mv !== null || o.still, mood: o.pose === 'back' ? null : o.mood }));
     }
