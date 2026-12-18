@@ -29,7 +29,8 @@
     #rotate b { font-size: 20px; color: #ffd23f; }
     #rotate span { font-size: 13px; color: #cfc8e8; line-height: 1.6; }
     @keyframes turn { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
-    @media (orientation: portrait) { #rotate { display: flex; } }
+    /* 가로 안내는 휴대폰·태블릿(손가락 터치)에서만. 컴퓨터는 창이 세로로 길어도 그대로 플레이 */
+    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
   </style>
 </head>
 <body>
