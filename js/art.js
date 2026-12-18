@@ -81,7 +81,21 @@
       }
     }
   };
-  A.hasPose = (ch, pose) => !!(pose && A.poses[ch.id + '_' + pose]);
+  // 회차별 의상 그림 (PixelLab으로 타이틀 그림을 스타일 기준 삼아 만든 서 있는 그림 1장)
+  // assets/characters/<세트>/<id>.png 가 있으면 그 회차 동안 이 그림을 씀. 없으면 아래 색 바꾸기(COSTUMES)로 대신함
+  A.cos = {};
+  A.loadCostumes = function (set, ids) {
+    A.cos[set] = A.cos[set] || {};
+    for (const id of ids) {
+      const img = new Image();
+      img.onload = () => { A.cos[set][id] = img; };
+      img.onerror = () => {};
+      img.src = `assets/characters/${set}/${id}.png`;
+    }
+  };
+  const cosImg = (ch) => (A.costumeSet && A.cos[A.costumeSet] && A.cos[A.costumeSet][ch.id]) || null;
+
+  A.hasPose = (ch, pose) => !cosImg(ch) && !!(pose && A.poses[ch.id + '_' + pose]);
   A.face = function (ch, mood) {
     if (!ch || !ch.face) return null;
     const f = ch.face.map[mood || 'normal'] || ch.face.map.normal;
@@ -92,6 +106,8 @@
 
   // 캐릭터 키(픽셀). s=3이 기본 크기(스프라이트 원본 크기)
   A.height = function (ch, s) {
+    const ci = cosImg(ch);
+    if (ci) return Math.round(ci.height * s / 3);
     const img = A.images[ch.id];
     return img ? Math.round(img.height * baseK(img) * s / 3) : (24 + (ch.tall || 0)) * s;
   };
@@ -102,6 +118,13 @@
   // o: { t, mood: normal|happy|sad|shock, talk, wave, armsUp, flip, still }
   // o.walk: 걷기 시간(초). 값이 있으면 걷기 프레임으로 그림
   A.char = function (ctx, ch, cx, feetY, s, o = {}) {
+    const ci = cosImg(ch);
+    if (ci) {
+      // 의상 그림은 서 있는 1장뿐: 걷기·달리기는 통통 튀게, 포즈는 기본 그림 + 감정 표시로
+      const mv = o.run !== undefined ? o.run * 10 : o.walk !== undefined ? o.walk * 6 : null;
+      const lift = mv !== null && Math.floor(mv) % 2 ? 2 : 0;
+      return drawSprite(ctx, ci, ch, cx, feetY, s, Object.assign({}, o, { cos: true, lift, still: mv !== null || o.still, mood: o.pose === 'back' ? null : o.mood }));
+    }
     if (o.run !== undefined) {
       const rf = A.run[ch.id], rp = A.poses[ch.id + '_run'];
       const base = Object.assign({}, o, { still: true, mood: null, pose: null });
@@ -234,9 +257,9 @@
   }
 
   function drawSprite(ctx, img, ch, cx, feetY, s, o) {
-    if (A.costumeSet && img.src) img = dress(img, ch.id, A.costumeSet);
+    if (A.costumeSet && img.src && !o.cos) img = dress(img, ch.id, A.costumeSet);
     const t = o.t || 0;
-    const k = (s / 3) * baseK(img);
+    const k = (s / 3) * (o.cos ? 1 : baseK(img));
     const w = Math.round(img.width * k), h = Math.round(img.height * k);
     let bob = 0;
     if (!o.still) bob = Math.round(Math.sin(t * 3 + (ch.phase || 0)) * 0.7);

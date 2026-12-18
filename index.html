@@ -55,6 +55,7 @@
   <script>
     G.art.loadFaces(G.data.cast); G.art.loadWalk(); G.art.loadPoses(); G.art.loadIdle();
     G.art.loadOverrides(Object.keys(G.data.cast).concat(['group', 'fan0', 'fan1', 'fan2', 'fan3', 'fan4', 'fan5', 'fan6', 'fan7']));
+    G.art.loadCostumes('beginz', G.data.members);
     const start = () => G.init('title');
     if (document.fonts && document.fonts.load) {
       Promise.race([Promise.all([document.fonts.load('12px "Galmuri11"'), document.fonts.load('bold 12px "Galmuri11"'), document.fonts.load('14px "Galmuri14"')]), new Promise((r) => setTimeout(r, 1500))]).then(start, start);
