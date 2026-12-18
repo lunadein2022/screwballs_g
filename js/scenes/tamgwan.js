@@ -6,9 +6,12 @@
 // 말풍선 중 「아 좀 잘 맞혀봐」「형! 점프를 해서 찍어요!」는 같은 녹화 속 자막 대사(README 출처), 나머지는 창작.
 (function () {
   const D = () => G.data;
-  const SHOTS = 10, N_DUCK = 8, CR = 10, DR = 10, MAXPULL = 110, MAXV = 760;
-  const TB = { x0: 128, y0: 48, x1: 512, y1: 328 }; // 탁자 (위에서 본 모습)
-  const START = { x: 320, y: 296 };
+  // 휴대폰에서 엄지로 당길 수 있게: 탁자를 조금 줄이고 동전 출발 자리를 위로, 꽉 당기는 거리도 짧게
+  const SHOTS = 9, N_DUCK = 8, CR = 10, DR = 10, MAXPULL = 80, MAXV = 820;
+  const TB = { x0: 150, y0: 52, x1: 490, y1: 276 }; // 탁자 (위에서 본 모습)
+  const START = { x: 320, y: 236 };
+  // 당구처럼 '따닥': 동전과 오리의 무게를 같게, 부딪힘은 거의 탄성, 미끄러짐은 오래 → 오리가 다른 오리를 연달아 침
+  const FRICTION = 130, DRAG = 0.55, BOUNCE = 1.92, DUCK_M = 1;
   const CHEER = [['maru', '아 좀 잘 맞혀봐'], ['haram', '형! 점프를 해서 찍어요!']];
   const MINE = ['잡았다!', '탐관오리 퇴치!', '하나 더!'];
   const MISS = ['아 이건 아니지…', '동전이 도망갔어!', '다시!'];
@@ -27,7 +30,7 @@
     while (this.ducks.length < N_DUCK && tries++ < 800) {
       const cluster = this.ducks.length < 3;
       const x = cluster ? 320 + G.rand(-40, 40) : G.rand(TB.x0 + 26, TB.x1 - 26);
-      const y = cluster ? 150 + G.rand(-30, 30) : G.rand(TB.y0 + 24, TB.y1 - 110);
+      const y = cluster ? 130 + G.rand(-26, 26) : G.rand(TB.y0 + 22, TB.y1 - 80);
       if (this.ducks.every((d) => Math.hypot(d.x - x, d.y - y) > DR * 2 + 6)) this.ducks.push({ x, y, vx: 0, vy: 0, a: G.rand(0, Math.PI * 2), va: 0, fall: 0 });
     }
   };
@@ -46,20 +49,20 @@
       o.x += o.vx * dt; o.y += o.vy * dt;
       // 마찰: 천천히 멈춤
       const s = Math.hypot(o.vx, o.vy);
-      if (s > 0) { const ns = Math.max(0, s - 240 * dt) * Math.exp(-0.9 * dt); o.vx *= ns / s; o.vy *= ns / s; }
+      if (s > 0) { const ns = Math.max(0, s - FRICTION * dt) * Math.exp(-DRAG * dt); o.vx *= ns / s; o.vy *= ns / s; }
       if (o.va) { o.a += o.va * dt; o.va *= Math.exp(-3 * dt); }
     }
-    // 원끼리 부딪힘 (동전 1, 오리 1.3 무게)
+    // 원끼리 부딪힘 (동전과 오리 무게 같음)
     for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
       const a = bodies[i], b = bodies[j]; if (a.fall || b.fall) continue;
       const ra = a === this.coin ? CR : DR, rb = DR;
       const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), min = ra + rb;
       if (dd >= min || dd === 0) continue;
-      const nx = dx / dd, ny = dy / dd, ma = a === this.coin ? 1 : 1.3, mb = 1.3;
+      const nx = dx / dd, ny = dy / dd, ma = a === this.coin ? 1 : DUCK_M, mb = DUCK_M;
       const ov = (min - dd) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
       const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
       if (rel <= 0) continue;
-      const imp = (1.85 * rel) / (1 / ma + 1 / mb);
+      const imp = (BOUNCE * rel) / (1 / ma + 1 / mb);
       a.vx -= (imp / ma) * nx; a.vy -= (imp / ma) * ny; b.vx += (imp / mb) * nx; b.vy += (imp / mb) * ny;
       b.va = (Math.random() - 0.5) * 12;
       if (rel > 120) G.sfx('blip');
@@ -71,10 +74,12 @@
   T.caught = function (d) {
     const c = G.ui.C;
     this.got++; this.hitThisShot++; this.score += 15; G.sfx('good');
-    if (this.hitThisShot > 1) this.score += 5; // 한 번에 여러 마리 보너스
+    if (this.hitThisShot > 1) this.score += 10 * (this.hitThisShot - 1); // 따닥 보너스: 한 번에 여러 마리
     G.ui.burst(d.x, d.y, 12, [c.sun, '#fff', c.coral]);
     this.say = { id: 'dochi', line: G.pick(MINE), t: 1.2 };
-    this.cap = { str: (this.hitThisShot > 1 ? this.hitThisShot + '마리 한꺼번에! ' : '') + '탐관오리 ' + this.got + ' / ' + N_DUCK, t: 0, color: c.sun };
+    const combo = this.hitThisShot >= 3 ? '따다닥! ' : this.hitThisShot === 2 ? '따닥! ' : '';
+    this.cap = { str: combo + '탐관오리 ' + this.got + ' / ' + N_DUCK, t: 0, color: this.hitThisShot > 1 ? c.coral : c.sun };
+    if (this.hitThisShot > 1) G.shake(0.15);
   };
   T.finish = function () {
     if (this.state === 'end') return;
