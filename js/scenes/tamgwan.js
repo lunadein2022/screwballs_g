@@ -4,7 +4,9 @@
 // 말풍선 중 「아 좀 잘 맞혀봐」「형! 점프를 해서 찍어요!」는 같은 녹화 속 자막 대사(README 출처), 나머지는 창작.
 (function () {
   const D = () => G.data;
-  const TIME = 60, ROPE = 74, BR = 7, GRAV = 900;
+  const TIME = 60, ROPE = 88, BR = 6, GRAV = 900;
+  // 난이도: 오리는 무거워서 위에서 내리찍듯 세게 맞혀야 날아감(방송 속 '점프를 해서 찍어요'), 막대는 손을 한 박자 늦게 따라옴
+  const HIT_SPEED = 300, HIT_DOWN = 120, FOLLOW = 7;
   const TABLE = { x0: 206, x1: 360, top: 196 }; // 막대+줄이 닿는 범위 안에 (맨 왼쪽 오리까지 닿게)
   const FLOOR = 238, HAND = { x: 440, y: 180 };
   const CHEER = [['maru', '아 좀 잘 맞혀봐'], ['haram', '형! 점프를 해서 찍어요!']];
@@ -19,7 +21,7 @@
     this.ball = { x: 380, y: 120 + ROPE, px: 380, py: 120 + ROPE };
     this.drag = null;
     this.ducks = [];
-    const n = 6, gap = (TABLE.x1 - TABLE.x0 - 24) / (n - 1);
+    const n = 8, gap = (TABLE.x1 - TABLE.x0 - 24) / (n - 1);
     for (let i = 0; i < n; i++) this.ducks.push({ x: TABLE.x0 + 12 + i * gap, y: TABLE.top, vx: 0, vy: 0, rot: 0, vr: 0, state: 'sit' });
     this.got = 0; this.say = null; this.cap = null; this.nextCheer = 6;
   };
@@ -31,6 +33,8 @@
     const vx = (b.x - b.px) * 0.995, vy = (b.y - b.py) * 0.995;
     b.px = b.x; b.py = b.y;
     b.x += vx; b.y += vy + GRAV * dt * dt;
+    // 맞는 순간의 속도는 탁자·바닥에 튕기기 전에 잼
+    const bvx = vx / dt, bvy = (vy + GRAV * dt * dt) / dt, sp = Math.hypot(bvx, bvy);
     for (let k = 0; k < 3; k++) {
       const dx = b.x - tp.x, dy = b.y - tp.y, dd = Math.hypot(dx, dy);
       if (dd > ROPE) { b.x = tp.x + (dx / dd) * ROPE; b.y = tp.y + (dy / dd) * ROPE; }
@@ -39,16 +43,15 @@
       if (b.x > TABLE.x0 - BR && b.x < TABLE.x1 + BR && b.y > TABLE.top - BR && b.py <= TABLE.top - BR + 2) { b.y = TABLE.top - BR; b.py = b.y + (b.y - b.py) * 0.3; }
       b.x = G.clamp(b.x, BR, G.W - BR);
     }
-    const bvx = (b.x - b.px) / dt, bvy = (b.y - b.py) / dt, sp = Math.hypot(bvx, bvy);
     // 오리
     for (const d of this.ducks) {
       if (d.state === 'sit') {
         const dx = d.x - b.x, dy = d.y - 7 - b.y;
         if (Math.abs(dx) < 8 + BR && Math.abs(dy) < 7 + BR) {
-          if (sp > 140) { // 세게 맞으면 날아감
+          if (sp > HIT_SPEED && bvy > HIT_DOWN) { // 위에서 세게 내리찍으면 날아감
             d.state = 'fly'; d.vx = bvx * 0.6 + (dx >= 0 ? 60 : -60); d.vy = Math.min(-120, bvy * 0.4 - 160); d.vr = (Math.random() - 0.5) * 18;
             G.sfx('jump'); G.shake(0.1);
-          } else { d.x += Math.sign(dx || 1) * 1.5; } // 살짝 밀림
+          } else { d.x += Math.sign(dx || 1) * 0.5; d.wob = 0.3; } // 약하면 살짝 흔들리기만
           if (d.x < TABLE.x0 - 4 || d.x > TABLE.x1 + 4) { d.state = 'fly'; d.vx = Math.sign(dx || 1) * 40; d.vy = -20; d.vr = 4; }
         }
       } else if (d.state === 'fly') {
@@ -85,7 +88,7 @@
     G.rect(TABLE.x0 - 4, TABLE.top, TABLE.x1 - TABLE.x0 + 8, 6, '#1b1630'); G.rect(TABLE.x0 - 3, TABLE.top + 1, TABLE.x1 - TABLE.x0 + 6, 4, '#e3c08a');
     G.rect(TABLE.x0 + 2, TABLE.top + 6, 4, FLOOR - TABLE.top - 6, '#2a2430'); G.rect(TABLE.x1 - 6, TABLE.top + 6, 4, FLOOR - TABLE.top - 6, '#2a2430');
     // 오리
-    for (const d of this.ducks) drawDuck(ctx, d.x, d.y, d.rot, d.state === 'down');
+    for (const d of this.ducks) { d.wob = Math.max(0, (d.wob || 0) - dt); drawDuck(ctx, d.x, d.y, d.rot + (d.wob ? Math.sin(this.t * 40) * 0.15 : 0), d.state === 'down'); }
     // 조세호(막대를 든 사람)
     G.art.char(ctx, D().cast.dochi, HAND.x + 18, FLOOR, 2.2, { t: this.t, flip: true, mood: this.state === 'end' ? (this.got >= this.ducks.length ? 'happy' : 'shock') : 'normal' });
     // 막대 · 줄 · 공
@@ -110,9 +113,10 @@
       // 조작: 누른 채 끌면 막대 끝이 따라옴 (손가락 위치로 바로 가지 않고 끈 만큼 움직임 → 손가락이 공을 가리지 않음)
       const p = inp.pos;
       if (inp.down && p) {
-        if (!this.drag) this.drag = { x: p.x, y: p.y, tx: tp.x, ty: tp.y };
-        tp.x = this.drag.tx + (p.x - this.drag.x) * 1.2; tp.y = this.drag.ty + (p.y - this.drag.y) * 1.2;
-      } else this.drag = null;
+        if (!this.drag) this.drag = { x: p.x, y: p.y, tx: this.aim ? this.aim.x : tp.x, ty: this.aim ? this.aim.y : tp.y };
+        this.aim = { x: this.drag.tx + (p.x - this.drag.x) * 1.2, y: this.drag.ty + (p.y - this.drag.y) * 1.2 };
+      } else { this.drag = null; this.aim = this.autoAim || null; } // autoAim: 자동 시험용
+      if (this.aim) { const k = Math.min(1, dt * FOLLOW); tp.x += (this.aim.x - tp.x) * k; tp.y += (this.aim.y - tp.y) * k; }
       const K = inp.keys, sp = 260 * dt;
       if (K.has('ArrowLeft') || K.has('KeyA')) tp.x -= sp;
       if (K.has('ArrowRight') || K.has('KeyD')) tp.x += sp;
@@ -128,8 +132,8 @@
       if (this.left <= 0) { this.left = 0; this.finish(false); }
       this.nextCheer -= dt;
       if (this.nextCheer <= 0 && !this.say) { const [id, line] = CHEER[Math.floor(this.t / 7) % CHEER.length]; this.say = { id, line, t: 2 }; this.nextCheer = 9; }
-      if (this.t < 7 && !G.isTouch) G.text('마우스로 끌거나 방향키로 막대를 휘둘러요', W / 2, 300, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
-      if (this.t < 7 && G.isTouch) G.text('화면을 누른 채 끌어서 막대를 휘둘러요', W / 2, 300, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
+      if (this.t < 9 && !G.isTouch) G.text('마우스로 끌거나 방향키로 · 공을 들어 올렸다가 위에서 세게 내리찍어야 떨어져요', W / 2, 300, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
+      if (this.t < 9 && G.isTouch) G.text('누른 채 끌어서 휘둘러요 · 위에서 세게 내리찍어야 떨어져요', W / 2, 300, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
     } else if (this.state === 'end') {
       this.st += dt;
       for (let i = 0; i < 2; i++) this.physics(dt / 2);
