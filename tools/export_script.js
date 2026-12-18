@@ -29,7 +29,7 @@ P();
 P('### 섭외 카드 프로필 한 줄 (인터뷰에서 발췌)');
 D.members.forEach((id) => P('- **' + name(id) + '**: ' + D.cast[id].quote));
 P();
-script('cast_outro', '섭외 끝 [멤버 대사 다섯 줄은 원작 대사 — 사용자 확인]');
+script('cast_outro', '섭외 끝 [멤버 대사 다섯 줄은 원작 대사 — 홍김동전 비긴즈, 사용자 확인]');
 P('## 2. 0화 홍김동전 비긴즈');
 script('ep0_intro', '시작'); script('ep0_mid', '두 게임 사이'); script('ep0_outro', '끝');
 const eo = consts('js/scenes/eonhaeng.js', ['AI_FAIL', 'MY_OK', 'MY_NG']);
