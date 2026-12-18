@@ -20,6 +20,13 @@ python3 -m http.server 8000
 - **테스트 빌드:** 지금은 모든 회차와 도라이버 시즌 탭이 처음부터 열려 있습니다(`js/scenes/menus.js`의 `G.TEST_UNLOCK_ALL`, 정식 공개 때 `false`로).
 - 진행은 브라우저 `localStorage`에 저장됩니다. 타이틀의 **처음부터 하기** 또는 **설정 → 초기화**로 지울 수 있습니다.
 
+## 웹에 올리기 (Netlify)
+
+`netlify.toml`과 `tools/netlify_build.sh`가 들어 있어서 저장소를 Netlify에 연결하면 바로 올라갑니다. 빌드는 게임에 필요한 파일(`index.html`, `manifest.webmanifest`, `assets/`, `js/`)만 `dist/`로 복사합니다(문서·도구·데스크톱 설정은 올리지 않음). 설정 파일 형식: [File-based configuration](https://docs.netlify.com/build/configure-builds/file-based-configuration/)
+
+- 환경 변수 `HK_TEST_UNLOCK`: 없거나 `true`면 모든 회차가 열린 **테스트 버전**, `false`면 차례대로 열리는 **공개 버전**. Netlify 사이트 설정의 환경 변수에서 바꾸고 다시 배포하면 적용됩니다([Build environment variables](https://docs.netlify.com/build/configure-builds/environment-variables/)).
+- 테스트 주소와 공개 주소를 따로 두려면 브랜치를 나누고 Netlify의 브랜치 배포를 켭니다([Branch deploys](https://docs.netlify.com/deploy/deploy-types/branch-deploys/)).
+
 ## 휴대폰·태블릿
 
 - **가로 화면 전용**입니다. 세로로 들면 "가로로 돌려 주세요" 안내가 뜹니다.
