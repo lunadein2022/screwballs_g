@@ -38,24 +38,25 @@
   // sfx: 효과음 / shake: 화면 흔들림 / banner: 전광판 문구
   D.scripts = {
     prologue: [
-      { bg: 'office', show: ['me'], pose: { me: 'back' }, text: '어느 여름, KBS 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
+      { bg: 'office', show: ['me'], pose: { me: 'back' }, text: '어느 날의 KBS 예능국.\n회의실 화이트보드엔 아직 아무것도 적혀 있지 않다.' },
       { show: ['cp', 'me'], who: 'cp', pose: { cp: 'tablet', me: null }, text: 'PD님, 새 예능 기획안 이번 주까지래요. 뭐 있어요?' },
       { who: 'me', pose: { me: 'point' }, text: '…동전이요.' },
       { who: 'cp', mood: { cp: 'shock' }, pose: { cp: null }, text: '동전?' },
       { who: 'me', mood: { cp: 'normal' }, pose: { me: null }, text: '출연자가 뭘 하든, 마지막 결정은 동전이 하는 거예요. 앞면이냐, 뒷면이냐.' },
       { sfx: 'coin', text: '테이블 위로 굴러간 동전 하나가, 회의실 공기를 바꿨다.' },
-      { who: 'cp', text: '운에 맡기는 예능이라… 웃기기만 하면 되죠. 멤버는요?' },
-      { who: 'me', mood: { me: 'happy' }, text: '다섯 명이요. 이상하게 안 어울리는데, 같이 있으면 웃긴 사람들.' },
-      { who: 'cp', mood: { cp: 'happy' }, pose: { cp: 'write' }, text: '좋아요. 섭외부터 해요! 대본은 제가 쓸게요.' },
+      { who: 'cp', text: '운에 맡기는 예능이라… 좋은데요? 멤버는요?' },
+      { who: 'me', mood: { me: 'happy' }, text: '다섯 명이요. 각자도 너무 재밌지만, 함께 있으면 세상에서 제일 웃긴 사람들.' },
+      { who: 'cp', mood: { cp: 'happy' }, pose: { cp: 'write' }, text: '좋아요. 섭외부터 시작할까요!' },
     ],
     cast_outro: [
-      { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], text: '첫 녹화 날. 스튜디오 조명이 켜졌다.' },
-      { who: 'maru', text: '잘 부탁해요, PD님. 근데 진짜 다 동전으로 정해요?' },
-      { who: 'dochi', pose: { dochi: 'idea' }, text: '동전 던지는 건 제가 할게요. 제가 손맛이 좀 있어서.' },
-      { who: 'yoon', pose: { dochi: null }, text: '손맛이랑 동전이 무슨 상관인데요.' },
-      { who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'cheer' }, text: '파이팅!!! 아, 아직 시작 안 했어요?' },
-      { who: 'bomi', mood: { bomi: 'happy', haram: 'normal' }, pose: { haram: null, bomi: 'wink' }, text: '우영아, 그 텐션 첫 회에 다 쓰면 안 돼~' },
-      { pose: { bomi: null }, text: '그렇게 다섯 명과 동전 하나가 모였다.\n아무도 몰랐다. 이 동전이 몇 번이나 공중에서 돌게 될지.' },
+      // 사용자가 고쳐 쓴 대사(2026-12-18). 멤버들이 비긴즈 분장(백운도사·양반·미래에서 온 홍길동)으로 등장하는 장면이라 비긴즈 세트·의상으로 보여 줌
+      { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], text: '첫 녹화 날. 스튜디오 조명이 켜졌다.' },
+      { who: 'bomi', mood: { bomi: 'happy' }, pose: { bomi: 'wink' }, text: '안녕하세요~ 어 여기 계셨어요 피디님? 나 봐봐.. 은근 곱지 않아요?' },
+      { who: 'maru', mood: { maru: 'shock', bomi: 'normal' }, pose: { bomi: null }, text: '아니.. 사람을.. 사람을.. 이게 뭐하자는 거야~ 저는 오늘 백운도사입니다.' },
+      { who: 'dochi', mood: { maru: 'normal' }, pose: { dochi: 'idea' }, text: '아잇.. 괜찮으세요? 아 이 시계와 금붙이는 뺄 수가 없습니다. 근데 멤버가 누구예요?' },
+      { who: 'yoon', pose: { dochi: null }, text: '자고로 양반이라 함은.. 항시 매사에 어떤 일이 있어도 서두르지 않아.. 어 저 누나 왜 저래 ㅋㅋㅋ' },
+      { who: 'haram', mood: { haram: 'happy' }, pose: { haram: 'cheer' }, text: '2PM 우영입니다. 저는 미래에서 온 홍길동입니다.' },
+      { pose: { haram: null }, mood: { haram: 'normal' }, text: '그렇게 다섯 명과 동전 하나가 모였다.\n아무도 몰랐다. 이 동전이 몇 번이나 공중에서 돌게 될지.' },
     ],
     ep0_intro: [
       { bg: 'beginz', show: [], text: '홍김동전, 그 시작.\n붉은 벽돌 방에 의자 다섯 개가 놓였다.' },
@@ -63,7 +64,7 @@
       { who: 'dochi', mood: { dochi: 'happy' }, text: '자, 첫 게임 갑니다! 이름하여 조세호 게임, 언행불일치!' },
       { who: 'yoon', mood: { yoon: 'shock', dochi: 'normal' }, text: '게임 이름에 본인 이름을 붙인다고요?' },
       { who: 'dochi', text: '앞사람이 손가락으로 보여 준 숫자를 말하고, 내 손가락은 다른 숫자! 말이랑 손이 같으면 탈락!' },
-      { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, text: '헷갈리라고 만든 거지? 좋아, 해 보자!' },
+      { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, text: '헷갈리라고 만든 거지? 좋아, 나 이거 잘해. 해 보자!' },
     ],
     ep0_mid: [
       { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'haram', mood: { haram: 'happy' }, text: '다음은 제 게임입니다. 장우영 게임 — 탐관오리를 잡아라!' },
@@ -78,7 +79,7 @@
     ],
     ep1_intro: [
       { bg: 'studio', show: ['cp', 'me'], who: 'me', pose: { me: 'clap' }, text: '자, 첫 녹화 슛 들어갑니다!' },
-      { who: 'cp', pose: { cp: 'radio' }, text: '출연자분들 입장할게요~ 큐!' },
+      { who: 'cp', pose: { cp: 'radio' }, text: '출연자분들 입장할게요~!' },
       { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '오늘 녹화는 미션 다섯 개! 미션마다 누가 나설지 카드로 정합니다.' },
       { who: 'yoon', mood: { yoon: 'shock' }, text: '카드로요? 저희가 무슨 트럼프예요?' },
       { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, pose: { bomi: 'cheer' }, text: '뽑히는 사람이 임자지! 재밌겠다!' },
@@ -200,7 +201,7 @@
 
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
   // 대본별 의상 (회차 의상: js/art.js의 COSTUMES)
-  D.scriptCostume = { ep0_intro: 'beginz', ep0_mid: 'beginz', ep0_outro: 'beginz' };
+  D.scriptCostume = { cast_outro: 'beginz', ep0_intro: 'beginz', ep0_mid: 'beginz', ep0_outro: 'beginz' };
   // 섭외 인터뷰: 사용자가 전달한 멤버별 섭외·참여 이유 대사(2026-12-18, 출처 회차: 홍김동전 비긴즈 — 사용자 확인). 글자는 받은 그대로.
   // who: 말하는 사람(me = PD, caption = 자막) · act: 화면 연출
   D.interviews = {
@@ -220,7 +221,7 @@
       { who: 'yoon', act: 'happy', text: '진짜 예능적인 예능이라고 해야하나? 진짜 운에 맡기는 거잖아요.' },
     ],
     haram: [
-      { who: 'haram', act: 'happy', text: '진짜 큰 마음 먹고 출연했는데, 전체적인 콘셉이 복잡하지가 않아서.. 좋았어요.' },
+      { who: 'haram', act: 'happy', text: '예능이라는게.. 저는 참 어렵거든요.., 근데 전체적인 콘셉이 복잡하지가 않아서.. 좋았어요.' },
     ],
     dochi: [
       { who: 'dochi', act: 'bow', text: '대단히 반갑습니다 상당히 고맙습니다' },
