@@ -9,19 +9,19 @@
     // 외모 특징(헤어·체형)은 사용자가 정해 준 내용: 김숙(단발·키 작음), 홍진경(짧은 머리·키 아주 큼·마름),
     // 조세호(키 작음·통통), 주우재(마름·키 아주 큼), 장우영(보통 체형·키 큰 편)
     maru:  { id: 'maru',  name: '김숙', role: '멤버', hair: '#2b1d14', hairStyle: 'bob', tall: -2, top: '#e85d75', bottom: '#3a3a5a', phase: 0,
-             quote: '다 좋은데… 동전이 나 싫어하면 어떡해?', desc: '단발 · 키 작음',
+             quote: '이제 바지를 좀 사려고요.', desc: '단발 · 키 작음',
              face: { prefix: 'kim', map: { normal: 'happy', happy: 'happy', shock: 'shock', sad: 'sad', love: 'love' } } },
     bomi:  { id: 'bomi',  name: '홍진경', role: '멤버', hair: '#8a3b22', hairStyle: 'short', tall: 6, top: '#ffb13b', bottom: '#4a5a8a', phase: 1,
-             quote: '저 이런 거 진짜 잘해요. 아마도요!', desc: '짧은 머리 · 키 아주 큼 · 마름',
+             quote: '피디님이 그러셨잖아요. 다리좀 움직이라고..', desc: '짧은 머리 · 키 아주 큼 · 마름',
              face: { prefix: 'hong', map: { normal: 'happy', happy: 'happy', shock: 'shock', sad: 'sad', wink: 'wink' } } },
     dochi: { id: 'dochi', name: '조세호', role: '멤버', hair: '#151515', hairStyle: 'short', glasses: true, tall: -2, top: '#5aa469', bottom: '#2e2e3a', phase: 2,
-             quote: '동전으로 정한다고요? 계약서에 그런 말 없었는데.', desc: '키 작음 · 통통',
+             quote: '대단히 반갑습니다 상당히 고맙습니다', desc: '키 작음 · 통통',
              face: { prefix: 'jo', map: { normal: 'smug', happy: 'happy', shock: 'shock', sad: 'sad' } } },
     yoon:  { id: 'yoon',  name: '주우재', role: '멤버', hair: '#3b2a4a', hairStyle: 'swept', tall: 6, top: '#3f6fd8', bottom: '#22223a', phase: 3,
-             quote: '저 키 크다고 다 잘하는 거 아니에요.', desc: '마름 · 키 아주 큼',
+             quote: '진짜 운에 맡기는 거잖아요.', desc: '마름 · 키 아주 큼',
              face: { prefix: 'joo', map: { normal: 'normal', happy: 'happy', shock: 'puzzled', sad: 'normal', smug: 'smug' } } },
     haram: { id: 'haram', name: '장우영', role: '멤버', hair: '#f0c84a', hairStyle: 'spiky', tall: 3, top: '#ffffff', bottom: '#5a8ad8', phase: 4,
-             quote: '형, 누나들! 시키면 다 해요!', desc: '보통 체형 · 키 큰 편',
+             quote: '전체적인 콘셉이 복잡하지가 않아서.. 좋았어요.', desc: '보통 체형 · 키 큰 편',
              face: { prefix: 'woo', map: { normal: 'normal', happy: 'happy', shock: 'shock', sad: 'puzzled' } } },
     // 제작진: PD(나)와 작가님 — 사용자가 준 시트 그림 사용, 이름은 직함으로만
     me:    { id: 'me',    name: '나 (PD)', hair: '#4a2e1e', hairStyle: 'short', glasses: true, top: '#222', bottom: '#333', headset: true, phase: 5,
@@ -201,6 +201,34 @@
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
   // 대본별 의상 (회차 의상: js/art.js의 COSTUMES)
   D.scriptCostume = { ep0_intro: 'beginz', ep0_mid: 'beginz', ep0_outro: 'beginz' };
+  // 섭외 인터뷰: 사용자가 전달한 멤버별 섭외·참여 이유 대사(2026-12-18, 회차·방송일 정보 없음). 글자는 받은 그대로.
+  // who: 말하는 사람(me = PD, caption = 자막) · act: 화면 연출
+  D.interviews = {
+    maru: [
+      { who: 'me', act: 'upper', text: '저희 기획안에 정확히 이렇게 적혀있어요. 김숙. 방송에서 하반신을 잃었다.' },
+      { who: 'caption', act: 'upper', text: '(관찰예능.. 스튜디오 예능의 반복출연으로 상반신만 방송에 나옴..)' },
+      { who: 'maru', act: 'legs', text: '저도 이제 생각을 해봤어요. 드디어 나갈 때가 됐다. 이제 바지를 좀 사려고요.' },
+      { who: 'maru', act: 'happy', text: '근데 힘들면 중도하차 할 수도 있어. 진경이랑 애들 노는걸 스튜디오에서 제가 좀 볼게요.' },
+    ],
+    bomi: [
+      { who: 'bomi', act: 'walk', text: '피디님이 그러셨잖아요. 다리좀 움직이라고.. 야외예능좀 하자고..' },
+    ],
+    yoon: [
+      { who: 'yoon', act: 'reason', text: '숙이 누나가 하신다고 하니까... 그리고 제가 본 기획안 중에 제일 성의 없는 기획안이었어요.' },
+      { who: 'yoon', act: 'ppt', text: '고등학생이 PPT로 만들어도..이것보단..잘 만들겠는데 하는 그런..PPT를..' },
+      { who: 'yoon', act: 'ppt', text: '근데 그걸 보니까 이거 이렇게 성의 없어도 될 만한 내용이구나! (?)' },
+      { who: 'yoon', act: 'happy', text: '진짜 예능적인 예능이라고 해야하나? 진짜 운에 맡기는 거잖아요.' },
+    ],
+    haram: [
+      { who: 'haram', act: 'happy', text: '진짜 큰 마음 먹고 출연했는데, 전체적인 콘셉이 복잡하지가 않아서.. 좋았어요.' },
+    ],
+    dochi: [
+      { who: 'dochi', act: 'bow', text: '대단히 반갑습니다 상당히 고맙습니다' },
+      { who: 'dochi', act: 'normal', text: '프로그램에 제 이름은 없지만 제목보다는 함께하는 분들이 누구냐에 더..솔깃해서 이 프로그램을 시작하게 됐고..' },
+      { who: 'dochi', act: 'title', text: '사실 "하겠습니다!" 하고 나서 제가.. 프로그램 제목을 들었어요.' },
+      { who: 'dochi', act: 'title2', text: '그리고는 아 조금! 놀랐습니다. 약간의 아쉬움이 있던 것도 사실이죠!' },
+    ],
+  };
   D.stages = [
     // 0화 「홍김동전 비긴즈」: 사용자 제공 정보(1화 전, 영화 같은 느낌의 회차). 방송 화면 자막의 코너 이름을 따름. 원작 시청률 자료가 없어 시청률은 매기지 않음
     { id: 'ep0', no: 0, label: '비긴즈', title: '홍김동전 비긴즈', sub: '언행불일치 · 탐관오리를 잡아라', game: 'eonhaeng', games: ['eonhaeng', 'tamgwan'], mids: ['ep0_mid'], coinInLevel: true, noRating: true, costume: 'beginz', intro: 'ep0_intro', outro: 'ep0_outro', stars: [150, 230, 300] },
@@ -211,8 +239,6 @@
         { q: '500원 동전에 그려진 새는?', a: ['학', '까치', '독수리', '비둘기'] },
         { q: '10원 동전에 그려진 탑은?', a: ['다보탑', '석가탑', '첨성대', '숭례문'] },
         { q: '50원 동전에 그려진 것은?', a: ['벼 이삭', '무궁화', '소나무', '거북선'] },
-        { q: '섭외 때 "키 크다고 다 잘하는 거 아니에요"라고 한 멤버는?', a: ['주우재', '조세호', '장우영', '김숙'] },
-        { q: '섭외 때 "시키면 다 해요!"라고 한 멤버는?', a: ['장우영', '홍진경', '주우재', '조세호'] },
       ] },
     { id: 'ep2', no: 2, title: '줄넘기 대소동', sub: '타이밍 액션', game: 'jumprope', intro: 'ep2_intro', outro: 'ep2_outro', stars: [30, 60, 90] },
     { id: 'ep3', no: 3, title: '눈치 한 판', sub: '심리전', game: 'nunchi', intro: 'ep3_intro', outro: 'ep3_outro', stars: [40, 80, 120] },

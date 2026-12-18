@@ -134,10 +134,86 @@
   // ---------------- 섭외 (튜토리얼) ----------------
   const CS = (G.scenes.casting = {});
   const CW = 104, CH = 150, CX0 = 36, CY = 46;
-  CS.enter = function () { this.t = 0; this.open = []; this.sel = null; this.flip = {}; };
+  CS.enter = function () { this.t = 0; this.open = []; this.sel = null; this.flip = {}; this.iv = null; };
+  // 섭외 인터뷰 장면: 카드를 뒤집으면 멤버가 무대로 들어와 섭외 대사를 함 (대사: D.interviews, 사용자 제공)
+  CS.startInterview = function (id) { this.iv = { id, page: 0, t: 0, pt: 0, enter: 0 }; };
+  CS.drawInterview = function (dt) {
+    const ctx = G.ctx, W = G.W, H = G.H, c = C(), iv = this.iv, pages = D().interviews[iv.id] || [];
+    iv.t += dt; iv.pt += dt;
+    const pg = pages[iv.page] || { who: iv.id, text: '' };
+    // 배경: 어두운 인터뷰 세트 + 핀 조명
+    G.rect(0, 0, W, H, '#1b1630');
+    const g = ctx.createRadialGradient(190, 170, 10, 190, 170, 210); g.addColorStop(0, 'rgba(255,236,170,0.35)'); g.addColorStop(1, 'rgba(255,236,170,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) G.rect(0, 40 + i * 34, W, 1, 'rgba(255,255,255,0.04)');
+    G.rect(0, 246, W, 2, 'rgba(255,255,255,0.12)');
+    G.ui.chip(14, 10, '   섭외 인터뷰', { bg: c.coral, fg: '#fff', size: 10, border: '#fff' });
+    if (Math.sin(this.t * 5) > -0.3) G.rect(20, 17, 4, 4, '#fff');
+    G.text((iv.page + 1) + ' / ' + pages.length, W - 14, 14, { size: 10, align: 'right', color: '#b8b0d8', shadow: false, bold: true });
+    // 멤버: 왼쪽에서 미끄러져 들어옴
+    const ch = D().cast[iv.id], k = G.ui.ease(Math.min(1, iv.t / 0.45)), mx = -60 + k * 250, feet = 246;
+    const act = pg.act || 'normal';
+    const mood = act === 'happy' || act === 'reason' ? 'happy' : act === 'title2' ? 'shock' : 'normal';
+    if (act === 'upper') {
+      // 상반신만: TV 화면 틀 안에 허리 위만 보임
+      const top = feet - G.art.height(ch, 4) - 6, cut = feet - 44;
+      ctx.save(); ctx.beginPath(); ctx.rect(mx - 70, top, 140, cut - top); ctx.clip();
+      G.art.char(ctx, ch, mx, feet, 4, { t: this.t, mood });
+      ctx.restore();
+      G.rect(mx - 74, cut, 148, 4, '#1b1630'); G.ui.shape(mx - 74, top - 4, 148, 6, '#2c2550', 2);
+      ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.strokeRect(mx - 74, top - 4, 148, cut - top + 8);
+      G.ui.chip(mx, cut + 10, 'ON AIR · 상반신만', { align: 'center', bg: c.coral, fg: '#fff', size: 9 });
+    } else {
+      const o = { t: this.t, mood };
+      if (act === 'walk') Object.assign(o, { run: this.t });
+      if (act === 'legs') { const d = Math.min(1, iv.pt / 0.5); o.lift = Math.round((1 - G.ui.ease(d)) * 12); }
+      if (act === 'bow') o.lift = Math.round(Math.max(0, Math.sin(this.t * 4)) * -6);
+      G.art.char(ctx, ch, mx + (act === 'walk' ? Math.sin(this.t * 3) * 30 : 0), feet, 4, o);
+      if (act === 'legs' && iv.pt < 1.2) for (let i = 0; i < 4; i++) { const a = this.t * 6 + i * 1.6; G.rect(mx + Math.cos(a) * 26, feet - 20 + Math.sin(a) * 10, 3, 3, c.sun); }
+    }
+    // PD가 말할 때는 오른쪽에 PD
+    if (pg.who === 'me') G.art.char(ctx, D().cast.me, 520, feet, 3, { t: this.t, pose: 'point' });
+    // 연출 소품: 성의 없는 PPT · 프로그램 제목
+    if (act === 'ppt') {
+      const px = 400, py = 70, sh = Math.min(1, iv.pt / 0.3);
+      ctx.save(); ctx.translate(px + 90, py + 60); ctx.rotate(-0.06); ctx.scale(sh, sh); ctx.translate(-90, -60);
+      G.rect(4, 4, 180, 120, 'rgba(0,0,0,0.4)'); G.rect(0, 0, 180, 120, '#ffffff'); G.rect(0, 0, 180, 3, '#3b6fd8');
+      G.text('홍김동전 기획안', 10, 12, { size: 13, color: '#111', shadow: false });
+      G.text('- 동전을 던진다', 12, 40, { size: 10, color: '#333', shadow: false });
+      G.text('- 운에 맡긴다', 12, 56, { size: 10, color: '#333', shadow: false });
+      G.text('- 끝', 12, 72, { size: 10, color: '#333', shadow: false });
+      G.text('1 / 1', 160, 104, { size: 8, align: 'right', color: '#999', shadow: false });
+      ctx.restore();
+    }
+    if (act === 'title' || act === 'title2') {
+      const sh = G.ui.ease(Math.min(1, iv.pt / 0.4));
+      ctx.save(); ctx.translate(470, 110); ctx.scale(sh, sh); ctx.rotate(-0.05);
+      G.outline('홍김동전', 0, 0, { size: 34, color: '#fff', stroke: c.navy, sw: 7, depth: 4 });
+      ctx.restore();
+      if (act === 'title2') G.ui.caption('…조?', 560, 64, iv.pt - 0.3, { size: 18, color: c.coral, rot: 0.1 });
+    }
+    // 자막 상자 (타자 치듯)
+    const box = { x: 16, y: 262, w: W - 32, h: 84 };
+    G.ui.panel(box.x, box.y, box.w, box.h, { shadow: 4 });
+    const who = pg.who === 'me' ? 'PD' : pg.who === 'caption' ? '자막' : D().cast[pg.who] ? D().cast[pg.who].name : '';
+    if (act === 'reason' && iv.page === 0) G.ui.chip(box.x + box.w - 10, box.y - 10, '홍김동전 참여 이유', { align: 'right', bg: c.sun, size: 10 });
+    if (who) G.ui.chip(box.x + 10, box.y - 10, who, { bg: pg.who === 'me' ? c.navy2 : pg.who === 'caption' ? c.purple : c.coral, fg: '#fff', size: 11 });
+    const full = pg.text, n = Math.min(full.length, Math.floor(iv.pt * 32)), shown = full.slice(0, n);
+    G.wrap(shown, box.w - 28, 13).slice(0, 3).forEach((ln, i) => G.text(ln, box.x + 14, box.y + 16 + i * 20, { size: 13, color: pg.who === 'caption' ? c.sub : c.navy, shadow: false, bold: pg.who !== 'caption' }));
+    if (n >= full.length && Math.sin(this.t * 6) > 0) G.text('▼', box.x + box.w - 18, box.y + box.h - 18, { size: 11, color: c.coral, shadow: false, bold: true });
+    if (G.ui.button(W - 92, 6, 80, 22, '건너뛰기', { variant: 'dark', size: 10, key: 'Escape', noEnter: true })) { this.iv = null; return; }
+    if (G.input.tap || G.pressed('Enter', 'Space')) {
+      G.input.tap = null;
+      if (n < full.length) iv.pt = 999; // 다 보여 주기
+      else if (iv.page + 1 < pages.length) { iv.page++; iv.pt = 0; G.sfx('blip'); }
+      else { this.iv = null; G.sfx('coin'); }
+    }
+    if (n < full.length && Math.floor(iv.pt * 32) % 3 === 0) G.sfx('type');
+  };
   CS.frame = function (dt) {
     this.t += dt;
     const ctx = G.ctx, W = G.W, c = C();
+    if (this.iv) { this.drawInterview(dt); G.ui.drawParticles(dt); return; }
     G.art.bg(ctx, 'office', this.t);
     G.rect(0, 0, W, G.H, 'rgba(255,246,224,0.35)');
     header('튜토리얼 · 멤버 섭외', '카드를 눌러 다섯 명을 모두 섭외하세요');
@@ -169,12 +245,14 @@
       }
       ctx.restore();
       if (hs.clicked) {
-        if (!opened) { this.open.push(id); this.flip[id] = this.t; G.sfx('coin'); G.ui.burst(x + CW / 2, y + CH / 2, 18); }
-        else G.sfx('blip');
+        if (!opened) { this.open.push(id); this.flip[id] = this.t; G.sfx('coin'); G.ui.burst(x + CW / 2, y + CH / 2, 18); this.pendingIv = { id, at: this.t + 0.45 }; }
+        else { G.sfx('blip'); this.startInterview(id); } // 열린 카드를 다시 누르면 인터뷰 다시 보기
         this.sel = id;
       }
     });
 
+    // 카드가 다 뒤집히면 섭외 인터뷰 시작
+    if (this.pendingIv && this.t >= this.pendingIv.at) { this.startInterview(this.pendingIv.id); this.pendingIv = null; }
     // 프로필
     const py = 208;
     G.ui.panel(36, py, 568, 92);
