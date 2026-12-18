@@ -68,8 +68,8 @@
     ep0_mid: [
       { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'haram', mood: { haram: 'happy' }, text: '다음은 제 게임입니다. 장우영 게임 — 탐관오리를 잡아라!' },
       { who: 'yoon', mood: { yoon: 'shock', haram: 'normal' }, text: '탐관오리요? 오리… 아, 고무 오리?' },
-      { who: 'haram', text: '막대에 매달린 공으로 탁자 위 오리를 전부 떨어뜨리면 됩니다. 60초!' },
-      { who: 'dochi', mood: { dochi: 'happy' }, text: '이건 내가 해 볼게. 공 좀 줘 봐!' },
+      { who: 'haram', text: '탁자 위 오리를 전부 밖으로 떨어뜨리면 됩니다. 기회는 열 번!' },
+      { who: 'dochi', mood: { dochi: 'happy' }, text: '이건 내가 해 볼게. 동전 하나만 줘 봐!' },
     ],
     ep0_outro: [
       { bg: 'beginz', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '처음 만난 날인데 벌써 정신이 하나도 없네.' },
