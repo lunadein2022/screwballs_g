@@ -106,6 +106,11 @@
       }
       if (G.ui.button(76, y, 180, 22, '설정', { variant: 'soft', size: 12 })) G.go('settings', { back: 'title' });
     }
+    // 소리가 아직 안 풀렸으면 안내 (브라우저는 화면을 한 번 눌러야 소리를 허락함)
+    if (!G.audioOn() && !G.settings.mute && t > 1) {
+      const a = 0.6 + Math.sin(t * 4) * 0.4;
+      ctx.globalAlpha = a; G.ui.chip(W / 2 + 110, 12, '♪ 화면을 누르면 소리가 나요', { align: 'center', bg: '#fff', size: 10 }); ctx.globalAlpha = 1;
+    }
     G.text('비공식 팬메이드 · 비상업 · v0.3' + (G.TEST_UNLOCK_ALL ? ' · 테스트: 모든 회차 열림' : ''), 12, H - 16, { size: 9, color: 'rgba(255,255,255,0.9)', shadow: false });
     G.ui.hints([['↑↓', '선택'], ['Enter', '결정'], ['F11', '전체 화면']], { x: W - 236, y: H - 19, color: '#fff' });
   };

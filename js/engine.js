@@ -10,6 +10,8 @@
     ctx = canvas.getContext('2d');
     G.ctx = ctx;
     window.addEventListener('resize', resize);
+    // 소리 풀기를 여러 사람 입력에서 시도 (아이폰은 touchend·click만 인정)
+    for (const ev of ['touchend', 'click', 'mousedown']) window.addEventListener(ev, () => G.unlockAudio(), { passive: true });
     window.addEventListener('orientationchange', () => setTimeout(resize, 200));
     resize();
     canvas.addEventListener('pointerdown', (e) => {
@@ -251,14 +253,26 @@
 
   // ---------- 효과음 (WebAudio, 외부 파일 없음) ----------
   let ac = null;
+  // 소리 풀기: 브라우저는 사람이 화면을 누르거나 키를 눌러야 소리를 허락함.
+  // 아이폰 사파리는 '누르기 시작'(touchstart)이 아니라 '손을 뗄 때'(touchend)·클릭에서만 허락하므로 여러 이벤트에서 시도.
+  // 무음 스위치가 켜져 있어도 게임 소리가 나도록 재생 모드로(지원하는 사파리) + 무음 오디오를 한 번 재생.
+  const SILENT = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  let silentDone = false;
   G.unlockAudio = function () {
     try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+      if (!silentDone) { silentDone = true; const el = new Audio(SILENT); el.playsInline = true; const r = el.play(); if (r && r.catch) r.catch(() => { silentDone = false; }); }
+    } catch (e) { /* 미지원 */ }
+    try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      // 빈 소리를 한 번 재생해 오디오를 깨움 (예전 아이폰)
+      if (!ac.__poked) { ac.__poked = true; const b = ac.createBuffer(1, 1, 22050), s0 = ac.createBufferSource(); s0.buffer = b; s0.connect(ac.destination); s0.start(0); }
       const kick = () => G.bgm && G.bgm.kick();
       if (ac.state === 'suspended') { const r = ac.resume(); if (r && r.then) r.then(kick, () => {}); } else kick();
     } catch (e) { /* 오디오 미지원 환경 */ }
   };
   G.audioContext = () => ac;
+  G.audioOn = () => !!ac && ac.state === 'running';
   // 앱을 내리거나 화면이 꺼지면 소리를 멈추고, 돌아오면 다시
   document.addEventListener('visibilitychange', () => {
     if (!ac) return;
