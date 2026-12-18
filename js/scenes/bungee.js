@@ -1,5 +1,5 @@
 // EP.1 번지점프 게임 (사용자 기획, 2026-12-18)
-// 장우영 한 명. 화면에는 방송처럼 동그란 얼굴 클로즈업만 나오고, 떨어지기 직전일수록 표정이 일그러짐.
+// 장우영 한 명이 번지대 끝에 서 있고, 떨어지기 직전일수록 표정·몸짓이 일그러짐(사용자 수정: 얼굴 클로즈업 대신 서 있는 모습).
 // 게이지 게임: 화면을 누르고 있거나 Space/↑를 누르고 있으면 표시가 올라가고, 떼면 내려감.
 // 움직이는 초록 칸 안에 표시를 두면 '버티기'가 차고, 칸 밖에 있으면 '아찔' 게이지가 참.
 // 버티기를 끝까지 채우면 성공, 아찔 게이지가 끝까지 차면 떨어짐(번지!).
@@ -7,8 +7,10 @@
   const ID = 'haram';
   const HOLD_NEED = 10; // 칸 안에서 버텨야 하는 시간(초, 누적)
   const FACES = 5;
-  const faces = [];
-  for (let k = 0; k < FACES; k++) { const im = new Image(); im.onload = () => { faces[k] = im; }; im.onerror = () => {}; im.src = `assets/ep1/bungee_face${k}.png`; }
+  const bodies = [];
+  for (let k = 0; k < FACES; k++) { const im = new Image(); im.onload = () => { bodies[k] = im; }; im.onerror = () => {}; im.src = `assets/ep1/bungee_body${k}.png`; }
+  // 배경: 옆에서 본 번지대 그림을 2배로 키워 발판 끝이 화면 (400, 290)쯤 오게
+  const DECK_Y = 290, TIP_X = 400, PX = 372;
 
   const B = (G.scenes.ep1_bungee = {});
   const GX = 508, GY = 62, GH = 236, GW = 34;
@@ -27,12 +29,13 @@
     const shakeAmt = this.state === 'play' ? Math.max(0, this.fear - 0.45) * 5 : this.state === 'fall' ? 3 : 0;
     ctx.save();
     if (shakeAmt > 0) ctx.translate(Math.round(G.rand(-shakeAmt, shakeAmt)), Math.round(G.rand(-shakeAmt, shakeAmt)));
-    G.art.bg(ctx, 'ep1_bungee', this.t);
-    if (this.state === 'fall') drawFall(ctx, this.st);
+    if (this.state === 'fall' && this.st > 0.9) drawWide(ctx, this.st - 0.9);
+    else drawScene(ctx);
+    if (this.state === 'fall') { if (this.st <= 0.9) drawFall(ctx, this.st); }
+    else drawBody(ctx, this.fear, this.t, this.state === 'done');
     ctx.restore();
 
     const prog = this.hold / HOLD_NEED;
-    if (this.state !== 'fall') drawFace(ctx, 230, 196, 112, this.fear, this.t, this.state === 'done');
 
     G.gameHud(this);
     G.ui.chip(16, 40, '동전이 정해준 첫 번째 운명', { bg: c.purple, fg: '#fff', size: 10 });
@@ -69,10 +72,10 @@
       if (inZone) { this.hold += dt; this.fear = Math.max(0, this.fear - 0.1 * dt); }
       else this.fear = Math.min(1, this.fear + 0.33 * dt);
       this.score = Math.round(prog * 50);
-      if (this.hold >= HOLD_NEED) { this.state = 'done'; this.st = 0; this.score = 60 + Math.round((1 - this.fear) * 40); G.sfx('win'); G.ui.burst(230, 196, 30, [c.sun, '#fff', c.mint]); }
+      if (this.hold >= HOLD_NEED) { this.state = 'done'; this.st = 0; this.score = 60 + Math.round((1 - this.fear) * 40); G.sfx('win'); G.ui.burst(PX, 180, 30, [c.sun, '#fff', c.mint]); }
       else if (this.fear >= 1) { this.state = 'fall'; this.st = 0; G.sfx('bad'); G.shake(0.4); }
     } else if (this.state === 'done') {
-      G.ui.caption('버텼다!', 230, 70, this.st, { size: 30, color: c.mint, rot: -0.04 });
+      G.ui.caption('버텼다!', PX, 80, this.st, { size: 30, color: c.mint, rot: -0.04 });
       if (this.st > 2) G.finishGame(this);
     } else if (this.st > 0.4) {
       G.ui.caption('번지~!!', 320, 90, this.st - 0.4, { size: 40, color: c.coral, rot: -0.05 });
@@ -82,34 +85,45 @@
     G.ui.hints([['누르기 · Space', '올라가기'], ['떼기', '내려가기']]);
   };
 
-  // 방송 화면처럼 동그란 얼굴 클로즈업 (아찔할수록 표정이 일그러짐)
-  function drawFace(ctx, x, y, r, fear, t, ok) {
-    const k = ok ? 0 : Math.min(FACES - 1, Math.floor(fear * FACES));
-    const im = faces[k] || faces[0];
-    ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = '#9cc6de'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    if (im) {
-      ctx.imageSmoothingEnabled = false;
-      const s = 2, w = im.width * s, h = im.height * s;
-      const jit = fear > 0.6 && !ok ? Math.round(Math.sin(t * 40) * 1.5) : 0;
-      ctx.drawImage(im, Math.round(x - w / 2) + jit, Math.round(y - h / 2 + 18), w, h);
-    } else G.art.char(ctx, G.data.cast[ID], x, y + r, 6, { t, still: true });
-    ctx.restore();
-    // 식은땀
-    if (!ok && fear > 0.3) for (let i = 0; i < 3; i++) {
-      const ph = (t * (0.8 + i * 0.3) + i * 0.37) % 1;
-      G.rect(Math.round(x + r * 0.55 + i * 8), Math.round(y - r * 0.5 + ph * 50), 3, 5, '#7fc8ff');
-    }
+  function drawScene(ctx) {
+    const im = G.art.bgImages.ep1_bungee;
+    G.rect(0, 0, G.W, G.H, '#68b3e9');
+    if (im) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -200, 50, im.width * 2, im.height * 2); ctx.restore(); }
   }
 
-  // 떨어지는 장면: 발판 끝에서 작은 장우영이 줄에 매달려 떨어졌다 튕김
+  // 번지대 끝에 선 장우영 (2배). 아찔할수록 다음 단계 그림 + 더 떨고 식은땀
+  function drawBody(ctx, fear, t, ok) {
+    const k = ok ? 0 : Math.min(FACES - 1, Math.floor(fear * FACES));
+    const im = bodies[k] || bodies[0];
+    const shake = ok ? 0 : fear > 0.4 ? Math.round(Math.sin(t * (20 + fear * 30)) * fear * 2.5) : 0;
+    ctx.fillStyle = 'rgba(27,22,48,0.3)'; ctx.beginPath(); ctx.ellipse(PX, DECK_Y, 46, 6, 0, 0, Math.PI * 2); ctx.fill();
+    if (im) {
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      const w = im.width * 2, h = im.height * 2;
+      ctx.drawImage(im, Math.round(PX - w / 2) + shake, DECK_Y - h, w, h); ctx.restore();
+      if (!ok && fear > 0.25) for (let i = 0; i < 2 + Math.floor(fear * 3); i++) {
+        const ph = (t * (0.9 + i * 0.25) + i * 0.31) % 1;
+        G.rect(Math.round(PX + (i % 2 ? 34 : -38) + shake), Math.round(DECK_Y - h + 30 + ph * 40), 3, 5, '#7fc8ff');
+      }
+    } else G.art.char(ctx, G.data.cast[ID], PX, DECK_Y, 6, { t, still: true });
+  }
+
+  // 넓은 화면(원래 크기 배경): 강 위로 줄에 매달려 출렁이는 작은 장우영
+  function drawWide(ctx, t) {
+    const im = G.art.bgImages.ep1_bungee, body = bodies[FACES - 1] || bodies[0];
+    if (im) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, 0, 0); ctx.restore(); } else G.rect(0, 0, G.W, G.H, '#68b3e9');
+    const ax = 296, ay = 124;
+    const y = ay + 150 + Math.sin(t * 4.5) * 70 * Math.exp(-t * 0.9) - 70 * Math.exp(-t * 3);
+    ctx.strokeStyle = '#2f3bd0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, y - 28); ctx.stroke();
+    if (body) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(ax, y); ctx.rotate(Math.PI); ctx.drawImage(body, -body.width / 4, -31, body.width / 2, 62); ctx.restore(); }
+  }
+
+  // 떨어지는 장면: 맨 마지막 표정 그대로 줄에 매달려 아래로 (화면 밖까지 떨어졌다 살짝 튕김)
   function drawFall(ctx, st) {
-    const x0 = 330, y0 = 186;
-    const drop = st < 1.1 ? 0.5 * 380 * st * st : 230 + Math.sin((st - 1.1) * 6) * 40 * Math.exp(-(st - 1.1) * 1.2);
-    const y = y0 + Math.min(95, drop * 0.36);
-    ctx.strokeStyle = '#2f3bd0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y); ctx.stroke();
-    ctx.save(); ctx.translate(x0, y); ctx.rotate(Math.PI); G.art.char(ctx, G.data.cast[ID], 0, 0, 1.2, { still: true }); ctx.restore();
+    const im = bodies[FACES - 1] || bodies[0];
+    const drop = st < 0.9 ? 0.5 * 700 * st * st : 283 + Math.sin((st - 0.9) * 5) * 60 * Math.exp(-(st - 0.9) * 1.1);
+    const y = DECK_Y - 200 + drop * 1.2;
+    ctx.strokeStyle = '#2f3bd0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(TIP_X, DECK_Y - 4); ctx.lineTo(PX + 10, y + 120); ctx.stroke();
+    if (im) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(PX + 10, y + 124); ctx.rotate(Math.PI * Math.min(1, st * 1.4)); ctx.drawImage(im, -im.width, -124, im.width * 2, 248); ctx.restore(); }
   }
 })();
