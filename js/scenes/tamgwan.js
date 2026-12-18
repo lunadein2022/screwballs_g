@@ -1,164 +1,189 @@
-// 비긴즈 두 번째 게임: 「장우영 게임 – 탐관오리를 잡아라」 (가로 640×360, 터치 우선)
-// 방송(사용자가 보낸 화면 녹화)에서 본 것: 막대 끝에 줄로 매단 공을 휘둘러, 60초 안에 탁자 위 고무 오리(탐관'오리')를 떨어뜨림.
-// 조작: 화면을 누른 채 끌면 막대 끝이 손가락을 따라감 → 줄에 매달린 공이 흔들려 오리를 침. 키보드는 방향키.
+// 비긴즈 두 번째 게임: 「장우영 게임 – 탐관오리를 잡아라」 — 알까기 판 (가로 640×360, 터치 우선)
+// 방송(사용자가 보낸 화면 녹화)에서는 막대에 매단 공으로 탁자 위 고무 오리를 떨어뜨렸고,
+// 휴대폰에서는 사용자 제안대로 탁자를 위에서 내려다보는 '알까기'로 바꿈:
+//   손가락으로 화면을 누른 채 뒤로 당겼다 놓으면 500원 동전이 튕겨 나가 오리를 밀어냄. 탁자 밖으로 떨어진 오리 = 잡음.
+//   동전은 멈춘 자리에서 다시 쏨. 동전이 탁자 밖으로 떨어지면 처음 자리로 돌아옴(그 한 번은 잃음).
 // 말풍선 중 「아 좀 잘 맞혀봐」「형! 점프를 해서 찍어요!」는 같은 녹화 속 자막 대사(README 출처), 나머지는 창작.
 (function () {
   const D = () => G.data;
-  const TIME = 60, ROPE = 88, BR = 6, GRAV = 900;
-  // 난이도: 오리는 무거워서 위에서 내리찍듯 세게 맞혀야 날아감(방송 속 '점프를 해서 찍어요'), 막대는 손을 한 박자 늦게 따라옴
-  const HIT_SPEED = 300, HIT_DOWN = 120, FOLLOW = 7;
-  const TABLE = { x0: 206, x1: 360, top: 196 }; // 막대+줄이 닿는 범위 안에 (맨 왼쪽 오리까지 닿게)
-  const FLOOR = 238, HAND = { x: 440, y: 180 };
+  const SHOTS = 10, N_DUCK = 8, CR = 10, DR = 10, MAXPULL = 110, MAXV = 760;
+  const TB = { x0: 128, y0: 48, x1: 512, y1: 328 }; // 탁자 (위에서 본 모습)
+  const START = { x: 320, y: 296 };
   const CHEER = [['maru', '아 좀 잘 맞혀봐'], ['haram', '형! 점프를 해서 찍어요!']];
   const MINE = ['잡았다!', '탐관오리 퇴치!', '하나 더!'];
+  const MISS = ['아 이건 아니지…', '동전이 도망갔어!', '다시!'];
 
   const T = (G.scenes.tamgwan = {});
   T.enter = function (arg) {
     this.stage = arg.stage; this.gi = arg.gi || 0; this.acc = arg.acc || 0;
     this.mod = { type: 'luck', label: '탐관오리를 잡아라', scoreMul: 1, hard: 1, fandom: 'A' };
-    this.t = 0; this.cd = undefined; this.finished = false; this.score = 0; this.left = TIME; this.state = 'play';
-    this.tip = { x: 380, y: 120 };
-    this.ball = { x: 380, y: 120 + ROPE, px: 380, py: 120 + ROPE };
-    this.drag = null;
+    this.t = 0; this.cd = undefined; this.finished = false; this.score = 0; this.state = 'aim';
+    this.shots = SHOTS; this.got = 0; this.say = null; this.cap = null; this.nextCheer = 5;
+    this.coin = { x: START.x, y: START.y, vx: 0, vy: 0, fall: 0 };
+    this.pull = null; this.drag = null; this.kPow = 0;
+    // 오리: 탁자 위쪽에 서로 겹치지 않게 흩뿌림 (처음 세 마리는 가운데 뭉쳐 있게)
     this.ducks = [];
-    const n = 8, gap = (TABLE.x1 - TABLE.x0 - 24) / (n - 1);
-    for (let i = 0; i < n; i++) this.ducks.push({ x: TABLE.x0 + 12 + i * gap, y: TABLE.top, vx: 0, vy: 0, rot: 0, vr: 0, state: 'sit' });
-    this.got = 0; this.say = null; this.cap = null; this.nextCheer = 6;
+    let tries = 0;
+    while (this.ducks.length < N_DUCK && tries++ < 800) {
+      const cluster = this.ducks.length < 3;
+      const x = cluster ? 320 + G.rand(-40, 40) : G.rand(TB.x0 + 26, TB.x1 - 26);
+      const y = cluster ? 150 + G.rand(-30, 30) : G.rand(TB.y0 + 24, TB.y1 - 110);
+      if (this.ducks.every((d) => Math.hypot(d.x - x, d.y - y) > DR * 2 + 6)) this.ducks.push({ x, y, vx: 0, vy: 0, a: G.rand(0, Math.PI * 2), va: 0, fall: 0 });
+    }
   };
   const name = (id) => D().cast[id].name;
+  const onTable = (o) => o.x > TB.x0 && o.x < TB.x1 && o.y > TB.y0 && o.y < TB.y1;
+  const moving = (o) => Math.hypot(o.vx, o.vy) > 4;
 
+  T.shoot = function (vx, vy) {
+    this.coin.vx = vx; this.coin.vy = vy; this.shots--; this.state = 'roll'; this.rollT = 0;
+    this.hitThisShot = 0; G.sfx('jump');
+  };
   T.physics = function (dt) {
-    const b = this.ball, tp = this.tip;
-    // 공: 베를레 적분 (줄은 늘어나지 않고, 짧아질 수는 있음)
-    const vx = (b.x - b.px) * 0.995, vy = (b.y - b.py) * 0.995;
-    b.px = b.x; b.py = b.y;
-    b.x += vx; b.y += vy + GRAV * dt * dt;
-    // 맞는 순간의 속도는 탁자·바닥에 튕기기 전에 잼
-    const bvx = vx / dt, bvy = (vy + GRAV * dt * dt) / dt, sp = Math.hypot(bvx, bvy);
-    for (let k = 0; k < 3; k++) {
-      const dx = b.x - tp.x, dy = b.y - tp.y, dd = Math.hypot(dx, dy);
-      if (dd > ROPE) { b.x = tp.x + (dx / dd) * ROPE; b.y = tp.y + (dy / dd) * ROPE; }
-      // 바닥 · 탁자 윗면 · 화면 가장자리
-      if (b.y > FLOOR - BR) { b.y = FLOOR - BR; b.py = b.y + (b.y - b.py) * 0.3; }
-      if (b.x > TABLE.x0 - BR && b.x < TABLE.x1 + BR && b.y > TABLE.top - BR && b.py <= TABLE.top - BR + 2) { b.y = TABLE.top - BR; b.py = b.y + (b.y - b.py) * 0.3; }
-      b.x = G.clamp(b.x, BR, G.W - BR);
+    const bodies = [this.coin].concat(this.ducks.filter((d) => !d.fall));
+    for (const o of bodies) {
+      if (o.fall) continue;
+      o.x += o.vx * dt; o.y += o.vy * dt;
+      // 마찰: 천천히 멈춤
+      const s = Math.hypot(o.vx, o.vy);
+      if (s > 0) { const ns = Math.max(0, s - 240 * dt) * Math.exp(-0.9 * dt); o.vx *= ns / s; o.vy *= ns / s; }
+      if (o.va) { o.a += o.va * dt; o.va *= Math.exp(-3 * dt); }
     }
-    // 오리
-    for (const d of this.ducks) {
-      if (d.state === 'sit') {
-        const dx = d.x - b.x, dy = d.y - 7 - b.y;
-        if (Math.abs(dx) < 8 + BR && Math.abs(dy) < 7 + BR) {
-          if (sp > HIT_SPEED && bvy > HIT_DOWN) { // 위에서 세게 내리찍으면 날아감
-            d.state = 'fly'; d.vx = bvx * 0.6 + (dx >= 0 ? 60 : -60); d.vy = Math.min(-120, bvy * 0.4 - 160); d.vr = (Math.random() - 0.5) * 18;
-            G.sfx('jump'); G.shake(0.1);
-          } else { d.x += Math.sign(dx || 1) * 0.5; d.wob = 0.3; } // 약하면 살짝 흔들리기만
-          if (d.x < TABLE.x0 - 4 || d.x > TABLE.x1 + 4) { d.state = 'fly'; d.vx = Math.sign(dx || 1) * 40; d.vy = -20; d.vr = 4; }
-        }
-      } else if (d.state === 'fly') {
-        d.vy += GRAV * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.vr * dt;
-        // 다시 탁자 위에 떨어지면 그대로 앉음
-        if (d.vy > 0 && d.x > TABLE.x0 && d.x < TABLE.x1 && d.y >= TABLE.top && d.y < TABLE.top + 10) { d.y = TABLE.top; d.state = 'sit'; d.rot = 0; d.vx = 0; d.vy = 0; }
-        else if (d.y >= FLOOR) { d.y = FLOOR; d.state = 'down'; this.caught(d); }
-      }
+    // 원끼리 부딪힘 (동전 1, 오리 1.3 무게)
+    for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i], b = bodies[j]; if (a.fall || b.fall) continue;
+      const ra = a === this.coin ? CR : DR, rb = DR;
+      const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), min = ra + rb;
+      if (dd >= min || dd === 0) continue;
+      const nx = dx / dd, ny = dy / dd, ma = a === this.coin ? 1 : 1.3, mb = 1.3;
+      const ov = (min - dd) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+      const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      if (rel <= 0) continue;
+      const imp = (1.85 * rel) / (1 / ma + 1 / mb);
+      a.vx -= (imp / ma) * nx; a.vy -= (imp / ma) * ny; b.vx += (imp / mb) * nx; b.vy += (imp / mb) * ny;
+      b.va = (Math.random() - 0.5) * 12;
+      if (rel > 120) G.sfx('blip');
     }
+    // 탁자 밖으로 나가면 떨어짐
+    for (const d of this.ducks) if (!d.fall && !onTable(d)) { d.fall = 0.001; this.caught(d); }
+    if (!this.coin.fall && !onTable(this.coin)) { this.coin.fall = 0.001; G.sfx('bad'); this.say = { id: 'dochi', line: G.pick(MISS), t: 1.3 }; }
   };
   T.caught = function (d) {
     const c = G.ui.C;
-    this.got++; this.score += 15; G.sfx('good');
-    G.ui.burst(d.x, FLOOR - 6, 12, [c.sun, '#fff', c.coral]);
+    this.got++; this.hitThisShot++; this.score += 15; G.sfx('good');
+    if (this.hitThisShot > 1) this.score += 5; // 한 번에 여러 마리 보너스
+    G.ui.burst(d.x, d.y, 12, [c.sun, '#fff', c.coral]);
     this.say = { id: 'dochi', line: G.pick(MINE), t: 1.2 };
-    this.cap = { str: '탐관오리 ' + this.got + ' / ' + this.ducks.length, t: 0, color: c.sun };
-    if (this.got >= this.ducks.length) this.finish(true);
+    this.cap = { str: (this.hitThisShot > 1 ? this.hitThisShot + '마리 한꺼번에! ' : '') + '탐관오리 ' + this.got + ' / ' + N_DUCK, t: 0, color: c.sun };
   };
-  T.finish = function (all) {
-    if (this.state !== 'play') return;
+  T.finish = function () {
+    if (this.state === 'end') return;
+    const all = this.got >= N_DUCK;
     this.state = 'end'; this.st = 0;
-    if (all) this.score += Math.round(this.left) * 2;
+    if (all) this.score += this.shots * 10; // 남은 기회 보너스
     this.mod.type = all ? 'luck' : 'penalty'; this.mod.fandom = all ? 'A' : 'B';
     G.sfx(all ? 'win' : 'bad');
   };
 
   T.frame = function (dt) {
     this.t += dt;
-    const ctx = G.ctx, W = G.W, c = G.ui.C, inp = G.input;
-    G.art.bg(ctx, 'beginz', this.t);
-    // 구경하는 멤버들 (왼쪽 뒤)
-    ['haram', 'maru', 'bomi', 'yoon'].forEach((id, k) => G.art.char(ctx, D().cast[id], 34 + k * 40, FLOOR - 2, 1.7, { t: this.t + k, mood: this.got ? 'happy' : 'normal' }));
-    // 탁자
-    G.rect(TABLE.x0 - 4, TABLE.top, TABLE.x1 - TABLE.x0 + 8, 6, '#1b1630'); G.rect(TABLE.x0 - 3, TABLE.top + 1, TABLE.x1 - TABLE.x0 + 6, 4, '#e3c08a');
-    G.rect(TABLE.x0 + 2, TABLE.top + 6, 4, FLOOR - TABLE.top - 6, '#2a2430'); G.rect(TABLE.x1 - 6, TABLE.top + 6, 4, FLOOR - TABLE.top - 6, '#2a2430');
-    // 오리
-    for (const d of this.ducks) { d.wob = Math.max(0, (d.wob || 0) - dt); drawDuck(ctx, d.x, d.y, d.rot + (d.wob ? Math.sin(this.t * 40) * 0.15 : 0), d.state === 'down'); }
-    // 조세호(막대를 든 사람)
-    G.art.char(ctx, D().cast.dochi, HAND.x + 18, FLOOR, 2.2, { t: this.t, flip: true, mood: this.state === 'end' ? (this.got >= this.ducks.length ? 'happy' : 'shock') : 'normal' });
-    // 막대 · 줄 · 공
-    const tp = this.tip, b = this.ball;
-    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(HAND.x, HAND.y); ctx.lineTo(tp.x, tp.y); ctx.stroke();
-    ctx.strokeStyle = '#a4774a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(HAND.x, HAND.y - 1); ctx.lineTo(tp.x, tp.y - 1); ctx.stroke();
-    ctx.strokeStyle = '#efe6d6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tp.x, tp.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.fillStyle = '#1b1630'; ctx.beginPath(); ctx.arc(b.x, b.y, BR + 1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f2b6c4'; ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(Math.round(b.x - 3), Math.round(b.y - 4), 2, 2);
+    const ctx = G.ctx, W = G.W, H = G.H, c = G.ui.C, inp = G.input;
+    // 바닥(위에서 본 밝은 회색 바닥) + 탁자(나뭇결)
+    G.rect(0, 0, W, H, '#d9d9de');
+    for (let y = 0; y < H; y += 24) G.rect(0, y, W, 1, '#cfcfd5');
+    G.rect(TB.x0 + 6, TB.y0 + 8, TB.x1 - TB.x0, TB.y1 - TB.y0, 'rgba(27,22,48,0.22)');
+    G.rect(TB.x0 - 3, TB.y0 - 3, TB.x1 - TB.x0 + 6, TB.y1 - TB.y0 + 6, '#1b1630');
+    G.rect(TB.x0, TB.y0, TB.x1 - TB.x0, TB.y1 - TB.y0, '#e3c08a');
+    for (let y = TB.y0 + 6; y < TB.y1; y += 14) G.rect(TB.x0, y, TB.x1 - TB.x0, 2, '#d6ad73');
+    G.rect(TB.x0, TB.y0, TB.x1 - TB.x0, 3, '#f0d3a2');
+    // 출발 자리 표시
+    ctx.strokeStyle = 'rgba(27,22,48,0.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(START.x, START.y, CR + 4, 0, Math.PI * 2); ctx.stroke();
+    // 구경하는 멤버들 (탁자 양옆)
+    [['maru', 54, 200], ['haram', 86, 320], ['bomi', 568, 200], ['yoon', 590, 320]].forEach(([id, x, y], k) => G.art.char(ctx, D().cast[id], x, y, 1.6, { t: this.t + k, mood: this.got ? 'happy' : 'normal' }));
+    G.art.char(ctx, D().cast.dochi, 590, 120, 1.6, { t: this.t, mood: this.state === 'end' ? (this.got >= N_DUCK ? 'happy' : 'shock') : 'normal' });
+    // 오리 (떨어지는 중이면 작아지며 사라짐)
+    for (const d of this.ducks) {
+      if (d.fall) { d.fall += dt; if (d.fall > 0.5) continue; }
+      drawDuckTop(ctx, d.x, d.y, d.a, d.fall ? 1 - d.fall * 2 : 1);
+    }
+    // 조준선 (당긴 반대 방향으로 나감) · 힘 막대
+    const cn = this.coin;
+    if (this.pull && this.state === 'aim') {
+      const k = this.pull.len / MAXPULL;
+      for (let i = 1; i <= 8; i++) { const r = i * 10 * (0.4 + k); G.rect(cn.x + this.pull.ux * r - 1, cn.y + this.pull.uy * r - 1, 3, 3, i % 2 ? c.coral : '#fff'); }
+      G.ui.bar(cn.x - 24, cn.y + 16, 48, 6, k, { fill: k > 0.8 ? c.coral : c.sun });
+    }
+    // 동전 (500원)
+    if (cn.fall) { cn.fall += dt; if (cn.fall < 0.5) G.art.coin(ctx, cn.x, cn.y, CR * (1 - cn.fall * 2), 0, '앞'); }
+    else G.art.coin(ctx, cn.x, cn.y, CR, 0, '앞');
 
     G.gameHud(this);
-    this.mod.label = '탐관오리 ' + this.got + '/' + this.ducks.length;
-    // 남은 시간 (방송 자막처럼 빨간 틀 시계)
-    const sec = Math.max(0, this.left);
-    G.ui.shape(W - 112, 40, 96, 24, '#1b1630', 2); G.ui.shape(W - 110, 42, 92, 20, '#7a1d22', 2);
-    G.text('00:' + String(Math.floor(sec)).padStart(2, '0') + '.' + String(Math.floor((sec % 1) * 100)).padStart(2, '0'), W - 64, 52, { size: 13, align: 'center', base: 'middle', color: '#fff', shadow: false, bold: true });
+    this.mod.label = '탐관오리 ' + this.got + '/' + N_DUCK;
+    // 남은 기회
+    G.text('남은 기회 ' + this.shots, 14, 40, { size: 10, color: c.navy, shadow: false, bold: true });
+    for (let i = 0; i < SHOTS; i++) { if (i < this.shots) G.art.coin(ctx, 20 + i * 10, 60, 4, 0, ''); else G.rect(17 + i * 10, 57, 7, 7, '#c2c2ca'); }
 
-    if (!G.countdown(this, dt)) { G.ui.caption('60초 START!', W / 2, 110, 1, { size: 26, color: c.mint }); return; }
-    if (this.state === 'play') {
-      // 조작: 누른 채 끌면 막대 끝이 따라옴 (손가락 위치로 바로 가지 않고 끈 만큼 움직임 → 손가락이 공을 가리지 않음)
+    if (!G.countdown(this, dt)) return;
+    if (this.state === 'aim') {
+      // 조작: 화면 아무 곳이나 누른 채 끌어 당겼다 놓기 (당긴 반대 방향으로, 많이 당길수록 세게)
       const p = inp.pos;
       if (inp.down && p) {
-        if (!this.drag) this.drag = { x: p.x, y: p.y, tx: this.aim ? this.aim.x : tp.x, ty: this.aim ? this.aim.y : tp.y };
-        this.aim = { x: this.drag.tx + (p.x - this.drag.x) * 1.2, y: this.drag.ty + (p.y - this.drag.y) * 1.2 };
-      } else { this.drag = null; this.aim = this.autoAim || null; } // autoAim: 자동 시험용
-      if (this.aim) { const k = Math.min(1, dt * FOLLOW); tp.x += (this.aim.x - tp.x) * k; tp.y += (this.aim.y - tp.y) * k; }
-      const K = inp.keys, sp = 260 * dt;
-      if (K.has('ArrowLeft') || K.has('KeyA')) tp.x -= sp;
-      if (K.has('ArrowRight') || K.has('KeyD')) tp.x += sp;
-      if (K.has('ArrowUp') || K.has('KeyW')) tp.y -= sp;
-      if (K.has('ArrowDown') || K.has('KeyS')) tp.y += sp;
-      // 막대 길이 제한 (손에서 막대 끝까지 40~190)
-      const dx = tp.x - HAND.x, dy = tp.y - HAND.y, dd = Math.hypot(dx, dy);
-      if (dd > 190) { tp.x = HAND.x + (dx / dd) * 190; tp.y = HAND.y + (dy / dd) * 190; }
-      if (dd < 40) { tp.x = HAND.x + (dx / (dd || 1)) * 40; tp.y = HAND.y + (dy / (dd || 1)) * 40; }
-      tp.y = Math.max(40, tp.y);
-      const steps = 3; for (let i = 0; i < steps; i++) this.physics(dt / steps);
-      this.left -= dt;
-      if (this.left <= 0) { this.left = 0; this.finish(false); }
-      this.nextCheer -= dt;
-      if (this.nextCheer <= 0 && !this.say) { const [id, line] = CHEER[Math.floor(this.t / 7) % CHEER.length]; this.say = { id, line, t: 2 }; this.nextCheer = 9; }
-      if (this.t < 9 && !G.isTouch) G.text('마우스로 끌거나 방향키로 · 공을 들어 올렸다가 위에서 세게 내리찍어야 떨어져요', W / 2, 300, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
-      if (this.t < 9 && G.isTouch) G.text('누른 채 끌어서 휘둘러요 · 위에서 세게 내리찍어야 떨어져요', W / 2, 300, { size: 11, align: 'center', color: c.navy, shadow: false, bold: true });
+        if (!this.drag) this.drag = { x: p.x, y: p.y };
+        const dx = this.drag.x - p.x, dy = this.drag.y - p.y, raw = Math.hypot(dx, dy), len = Math.min(MAXPULL, raw);
+        this.pull = len > 6 ? { ux: dx / raw, uy: dy / raw, len } : null;
+      } else if (this.drag) {
+        if (this.pull) { const v = (this.pull.len / MAXPULL) * MAXV; this.shoot(this.pull.ux * v, this.pull.uy * v); }
+        this.drag = null; this.pull = null;
+      } else {
+        // 키보드: ←→ 방향, Space를 누르고 있으면 힘이 모이고 떼면 발사
+        const K = inp.keys;
+        if (this.kAng === undefined) this.kAng = -Math.PI / 2;
+        if (K.has('ArrowLeft')) this.kAng -= 2 * dt;
+        if (K.has('ArrowRight')) this.kAng += 2 * dt;
+        if (K.has('Space')) { this.kPow = Math.min(MAXPULL, this.kPow + 110 * dt); this.pull = { ux: Math.cos(this.kAng), uy: Math.sin(this.kAng), len: this.kPow }; }
+        else if (this.kPow > 0) { const v = (this.kPow / MAXPULL) * MAXV; this.shoot(Math.cos(this.kAng) * v, Math.sin(this.kAng) * v); this.kPow = 0; this.pull = null; }
+        else if (K.has('ArrowLeft') || K.has('ArrowRight')) this.pull = { ux: Math.cos(this.kAng), uy: Math.sin(this.kAng), len: 20 };
+      }
+      if (this.t < 12) G.text(G.isTouch ? '화면을 누른 채 뒤로 당겼다 놓으면 동전이 튕겨 나가요' : '마우스로 당겼다 놓기 · 또는 ←→로 방향, Space를 누르고 있다가 떼기', W / 2, H - 12, { size: 10, align: 'center', color: c.navy, shadow: false, bold: true });
+    } else if (this.state === 'roll') {
+      this.rollT += dt;
+      for (let i = 0; i < 4; i++) this.physics(dt / 4);
+      const still = !moving(this.coin) && this.ducks.every((d) => d.fall || !moving(d));
+      if ((still && (!this.coin.fall || this.coin.fall > 0.5)) || this.rollT > 6) {
+        for (const d of this.ducks) { d.vx = 0; d.vy = 0; }
+        if (this.coin.fall) this.coin = { x: START.x, y: START.y, vx: 0, vy: 0, fall: 0 };
+        this.coin.vx = 0; this.coin.vy = 0;
+        if (this.got >= N_DUCK || this.shots <= 0) this.finish();
+        else this.state = 'aim';
+      }
     } else if (this.state === 'end') {
       this.st += dt;
-      for (let i = 0; i < 2; i++) this.physics(dt / 2);
-      G.ui.caption(this.got >= this.ducks.length ? '탐관오리 소탕!' : '시간 종료!', W / 2, 130, this.st, { size: 30, color: this.got >= this.ducks.length ? c.sun : c.coral });
-      G.text('잡은 오리 ' + this.got + ' / ' + this.ducks.length, W / 2, 162, { size: 12, align: 'center', color: c.navy, shadow: false, bold: true });
+      G.ui.caption(this.got >= N_DUCK ? '탐관오리 소탕!' : '기회 끝!', W / 2, 140, this.st, { size: 30, color: this.got >= N_DUCK ? c.sun : c.coral });
+      G.text('잡은 오리 ' + this.got + ' / ' + N_DUCK, W / 2, 172, { size: 12, align: 'center', color: c.navy, shadow: false, bold: true });
       if (this.st > 1.8) G.finishGame(this);
     }
+    // 응원 · 말풍선 · 자막
+    this.nextCheer -= dt;
+    if (this.nextCheer <= 0 && !this.say && this.state !== 'end') { const [id, line] = CHEER[Math.floor(this.t / 6) % CHEER.length]; this.say = { id, line, t: 2 }; this.nextCheer = 8; }
     if (this.say) {
       this.say.t -= dt;
-      const sx = this.say.id === 'dochi' ? HAND.x + 18 : 34 + ['haram', 'maru', 'bomi', 'yoon'].indexOf(this.say.id) * 40;
-      if (this.say.t > 0) G.ui.bubble(name(this.say.id) + ': ' + this.say.line, sx, this.say.id === 'dochi' ? 140 : 180, { size: 10 }); else this.say = null;
+      const pos = { dochi: [590, 84], maru: [54, 164], haram: [86, 284], bomi: [568, 164], yoon: [590, 284] }[this.say.id];
+      if (this.say.t > 0) G.ui.bubble(name(this.say.id) + ': ' + this.say.line, pos[0], pos[1], { size: 10 }); else this.say = null;
     }
-    if (this.cap) { this.cap.t += dt; G.ui.caption(this.cap.str, W / 2, 84, this.cap.t, { size: 20, color: this.cap.color }); if (this.cap.t > 1.2) this.cap = null; }
+    if (this.cap) { this.cap.t += dt; G.ui.caption(this.cap.str, W / 2, 90, this.cap.t, { size: 20, color: this.cap.color }); if (this.cap.t > 1.3) this.cap = null; }
     G.ui.drawParticles(dt);
   };
 
-  // 노란 고무 오리 (발 위치 x,y 기준)
-  function drawDuck(ctx, x, y, rot, down) {
-    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(rot);
-    const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
-    R(-8, -9, 15, 9, '#1b1630'); R(-7, -8, 13, 7, '#ffd23f'); R(-6, -8, 6, 2, '#ffe98a');
-    R(-1, -15, 9, 8, '#1b1630'); R(0, -14, 7, 6, '#ffd23f');
-    R(6, -12, 4, 3, '#1b1630'); R(7, -11, 3, 1, '#ff8a3d');
-    R(3, -13, 2, 2, '#1b1630');
-    if (down) R(-6, -5, 2, 2, '#ff8a3d');
+  // 위에서 본 노란 고무 오리 (가운데 x,y, 바라보는 방향 a, 크기 s)
+  function drawDuckTop(ctx, x, y, a, s) {
+    if (s <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+    const E = (cx, cy, rx, ry, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+    E(1, 2, 11, 9, 'rgba(27,22,48,0.25)');
+    E(-1, 0, 11, 9, '#1b1630'); E(-1, 0, 10, 8, '#ffd23f'); E(-4, -3, 4, 2, '#ffe98a');
+    E(6, 0, 6, 6, '#1b1630'); E(6, 0, 5, 5, '#ffd23f');
+    ctx.fillStyle = '#1b1630'; ctx.fillRect(10, -2, 5, 4); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(11, -1, 3, 2);
+    ctx.fillStyle = '#1b1630'; ctx.fillRect(6, -4, 2, 2); ctx.fillRect(6, 2, 2, 2);
     ctx.restore();
   }
 })();
