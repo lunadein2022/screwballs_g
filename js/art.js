@@ -413,8 +413,15 @@
   // ---------- 배경 (640 × 360) ----------
   // 인물은 FLOOR 선에 발을 딛고, 그 아래는 대사창·안내가 들어갈 자리
   A.FLOOR = 262;
+  // 그림 배경 (PixelLab으로 만든 640×360): assets/bg/<이름>.png — 있으면 코드 배경 대신 이 그림
+  A.bgImages = {};
+  A.loadBackgrounds = function (names) {
+    for (const n of names) { const img = new Image(); img.onload = () => { A.bgImages[n] = img; }; img.onerror = () => {}; img.src = `assets/bg/${n}.png`; }
+  };
   A.bg = function (ctx, name, t) {
     const R = G.rect, W = G.W, H = G.H, F = A.FLOOR;
+    if (A.bgImages[name]) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(A.bgImages[name], 0, 0, W, H); ctx.restore(); return; }
+    if (name && name.startsWith('ep1_')) name = 'office';
     const sunburst = (cx, cy, c1, c2, n, spd) => {
       R(0, 0, W, H, c1);
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * spd); ctx.fillStyle = c2;

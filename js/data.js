@@ -77,13 +77,17 @@
       { who: 'haram', mood: { haram: 'happy' }, text: '근데… 재밌는데요?' },
       { text: '어색함은 손가락 숫자 사이로 사라졌다.\n이 다섯이라면 — 뭔가 될 것 같았다.' },
     ],
+    // EP.1 오프닝: 다섯 멤버가 각자 다른 장소에서 시작(장우영 → 홍진경 → 조세호 → 주우재 → 김숙). 드레스코드 '레드'
+    // 아래 대사는 사용자가 준 1화 대사(원작 대사 — 홍김동전 1화, 사용자 제공). 장소 소개 내레이션만 창작
     ep1_intro: [
-      { bg: 'studio', show: ['cp', 'me'], who: 'me', pose: { me: 'clap' }, text: '자, 첫 녹화 슛 들어갑니다!' },
-      { who: 'cp', pose: { cp: 'radio' }, text: '출연자분들 입장할게요~!' },
-      { show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'me', text: '오늘 녹화는 미션 다섯 개! 미션마다 누가 나설지 카드로 정합니다.' },
-      { who: 'yoon', mood: { yoon: 'shock' }, text: '카드로요? 저희가 무슨 트럼프예요?' },
-      { who: 'bomi', mood: { bomi: 'happy', yoon: 'normal' }, pose: { bomi: 'cheer' }, text: '뽑히는 사람이 임자지! 재밌겠다!' },
-      { who: 'me', pose: { bomi: null }, text: '카드마다 앞면, 뒷면이 있어요. 동전이랑 같으면 행운, 다르면… 벌칙이에요.' },
+      { bg: 'ep1_haram', show: ['haram'], text: '1화의 드레스코드는 레드. 다섯 멤버는 서로 다른 곳에서 녹화를 시작했다.' },
+      { bg: 'ep1_bomi', show: ['bomi'], text: '각자의 자리에서, 오늘의 첫 미션이 공개된다.' },
+      { bg: 'ep1_dochi', show: ['dochi'], who: 'me', text: '첫 번째 미션입니다. 구개념 버라이어티의 끝판왕. 번지점프 VS 간주점프입니다.' },
+      { who: 'dochi', mood: { dochi: 'shock' }, text: '가세요. 딴 멤버 찾아봐요.' },
+      { bg: 'ep1_yoon', show: ['yoon'], who: 'yoon', mood: { yoon: 'shock' }, text: '미쳤다' },
+      { bg: 'ep1_bomi', show: ['bomi'], who: 'bomi', mood: { bomi: 'sad' }, text: '피할 기회가 세 번은 있었는데.. 내가 왜 여기 있지..?' },
+      { bg: 'ep1_haram', show: ['haram'], who: 'me', text: '여기서 중요한 게 있습니다. 저희는 한 팀이 되었잖아요 다른 출연자들도 각각 다른 장소에서 동전을 던지실 거예요.' },
+      { bg: 'ep1_maru', show: ['maru'], who: 'me', text: '과반 3명이 앞면일 경우 번지점프, 과반 3명이 뒷면일 경우 간주점프입니다.' },
     ],
     ep1_outro: [
       { bg: 'studio', show: ['maru', 'bomi', 'dochi', 'yoon', 'haram'], who: 'maru', mood: { maru: 'happy' }, text: '생각보다… 재밌네?' },
@@ -201,7 +205,7 @@
 
   // 스테이지(회차) 정의 — 실제 게임에선 이 배열이 회차 수만큼 늘어납니다.
   // 대본별 의상 (회차 의상: js/art.js의 COSTUMES)
-  D.scriptCostume = { cast_outro: 'beginz', ep0_intro: 'beginz', ep0_mid: 'beginz', ep0_outro: 'beginz' };
+  D.scriptCostume = { cast_outro: 'beginz', ep0_intro: 'beginz', ep0_mid: 'beginz', ep0_outro: 'beginz', ep1_intro: 'red', ep1_outro: 'red' };
   // 섭외 인터뷰: 사용자가 전달한 멤버별 섭외·참여 이유 대사(2026-12-18, 출처 회차: 홍김동전 비긴즈 — 사용자 확인). 글자는 받은 그대로.
   // who: 말하는 사람(me = PD, caption = 자막) · act: 화면 연출
   D.interviews = {
@@ -233,7 +237,7 @@
   D.stages = [
     // 0화 「홍김동전 비긴즈」: 사용자 제공 정보(1화 전, 영화 같은 느낌의 회차). 방송 화면 자막의 코너 이름을 따름. 원작 시청률 자료가 없어 시청률은 매기지 않음
     { id: 'ep0', no: 0, label: '비긴즈', title: '홍김동전 비긴즈', sub: '언행불일치 · 탐관오리를 잡아라', game: 'eonhaeng', games: ['eonhaeng', 'tamgwan'], mids: ['ep0_mid'], coinInLevel: true, noRating: true, costume: 'beginz', intro: 'ep0_intro', outro: 'ep0_outro', stars: [150, 230, 300] },
-    { id: 'ep1', no: 1, title: '첫 녹화', sub: '동전 카드 녹화', game: 'cards', coinInLevel: true, intro: 'ep1_intro', outro: 'ep1_outro', stars: [55, 80, 95],
+    { id: 'ep1', no: 1, title: '첫 녹화', sub: '번지점프 VS 간주점프', game: 'ep1coin', coinInLevel: true, costume: 'red', intro: 'ep1_intro', outro: 'ep1_outro', stars: [55, 80, 95],
       quiz: [
         // 동전 도안 출처: 한국은행 화폐 안내 (README 참고)
         { q: '100원 동전 앞면에 새겨진 인물은?', a: ['이순신 장군', '세종대왕', '신사임당', '율곡 이이'] },

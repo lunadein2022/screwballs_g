@@ -52,10 +52,12 @@
   <script src="js/scenes/cards.js"></script>
   <script src="js/scenes/eonhaeng.js"></script>
   <script src="js/scenes/tamgwan.js"></script>
+  <script src="js/scenes/ep1coin.js"></script>
   <script>
     G.art.loadFaces(G.data.cast); G.art.loadWalk(); G.art.loadPoses(); G.art.loadIdle();
     G.art.loadOverrides(Object.keys(G.data.cast).concat(['group', 'fan0', 'fan1', 'fan2', 'fan3', 'fan4', 'fan5', 'fan6', 'fan7']));
-    G.art.loadCostumes('beginz', G.data.members, 6); G.art.loadCostumes('base', ['me', 'cp'], 0);
+    G.art.loadCostumes('beginz', G.data.members, 6); G.art.loadCostumes('base', ['me', 'cp'], 0); G.art.loadCostumes('red', G.data.members, 0);
+    G.art.loadBackgrounds(['ep1_haram', 'ep1_bomi', 'ep1_dochi', 'ep1_yoon', 'ep1_maru']);
     const start = () => G.init('title');
     if (document.fonts && document.fonts.load) {
       Promise.race([Promise.all([document.fonts.load('12px "Galmuri11"'), document.fonts.load('bold 12px "Galmuri11"'), document.fonts.load('14px "Galmuri14"')]), new Promise((r) => setTimeout(r, 1500))]).then(start, start);

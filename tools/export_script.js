@@ -47,7 +47,7 @@ P('- 조세호가 잡았을 때: ' + tg.MINE.join(' / '));
 P('- 동전이 떨어졌을 때: ' + tg.MISS.join(' / '));
 P();
 P('## 3. 홍김동전 회차');
-for (const st of D.stages.filter((s) => s.no >= 1)) { P('### EP.' + st.no + ' ' + st.title); script(st.intro, '시작'); script(st.outro, '끝'); }
+for (const st of D.stages.filter((s) => s.no >= 1)) { P('### EP.' + st.no + ' ' + st.title); script(st.intro, st.id === 'ep1' ? '시작 [PD·조세호·주우재·홍진경 대사는 원작 대사 — 홍김동전 1화, 사용자 제공. 내레이션 두 줄만 창작]' : '시작'); script(st.outro, '끝'); }
 const cd = consts('js/scenes/cards.js', ['LUCK', 'PEN', 'PEN_OK']);
 P('### EP.1 동전 카드 녹화 (말풍선)');
 P('- 행운: ' + cd.LUCK.join(' / ')); P('- 벌칙: ' + cd.PEN.join(' / ')); P('- 벌칙 버팀: ' + cd.PEN_OK.join(' / '));
